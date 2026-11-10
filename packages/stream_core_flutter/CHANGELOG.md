@@ -10,6 +10,8 @@
   variant, and `StreamSelectInputTheme`, both exported from `video.dart`.
 - Added `StreamRadioButton<T>`, used under a `RadioGroup<T>`, `StreamRadioIndicator` for rows that own
   the tap, and `StreamRadioButtonTheme` to `video.dart`.
+- Added `StreamAdaptiveMenuAnchor` and `StreamAdaptiveMenuAnchorTheme`, which present menu sections as an
+  anchored menu on desktop and web and as a bottom sheet on Android and iOS, to `video.dart`.
 - Added `StreamContextMenuHeading`, a section heading for `StreamContextMenu`, and
   `StreamContextMenuHeadingTheme` to `video.dart`.
 - Added `StreamContextMenuAnchor` and `StreamContextMenuAnchorTheme`, which open a
