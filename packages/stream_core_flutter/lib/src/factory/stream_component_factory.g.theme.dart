@@ -44,6 +44,7 @@ mixin _$StreamComponentBuilders {
       checkbox: t < 0.5 ? a.checkbox : b.checkbox,
       commandChip: t < 0.5 ? a.commandChip : b.commandChip,
       contextMenuAction: t < 0.5 ? a.contextMenuAction : b.contextMenuAction,
+      contextMenuHeading: t < 0.5 ? a.contextMenuHeading : b.contextMenuHeading,
       emoji: t < 0.5 ? a.emoji : b.emoji,
       emojiButton: t < 0.5 ? a.emojiButton : b.emojiButton,
       emojiChip: t < 0.5 ? a.emojiChip : b.emojiChip,
@@ -126,6 +127,8 @@ mixin _$StreamComponentBuilders {
     Widget Function(BuildContext, StreamCommandChipProps)? commandChip,
     Widget Function(BuildContext, StreamContextMenuActionProps<Object?>)?
     contextMenuAction,
+    Widget Function(BuildContext, StreamContextMenuHeadingProps)?
+    contextMenuHeading,
     Widget Function(BuildContext, StreamEmojiProps)? emoji,
     Widget Function(BuildContext, StreamEmojiButtonProps)? emojiButton,
     Widget Function(BuildContext, StreamEmojiChipProps)? emojiChip,
@@ -211,6 +214,7 @@ mixin _$StreamComponentBuilders {
       checkbox: checkbox ?? _this.checkbox,
       commandChip: commandChip ?? _this.commandChip,
       contextMenuAction: contextMenuAction ?? _this.contextMenuAction,
+      contextMenuHeading: contextMenuHeading ?? _this.contextMenuHeading,
       emoji: emoji ?? _this.emoji,
       emojiButton: emojiButton ?? _this.emojiButton,
       emojiChip: emojiChip ?? _this.emojiChip,
@@ -296,6 +300,7 @@ mixin _$StreamComponentBuilders {
       checkbox: other.checkbox,
       commandChip: other.commandChip,
       contextMenuAction: other.contextMenuAction,
+      contextMenuHeading: other.contextMenuHeading,
       emoji: other.emoji,
       emojiButton: other.emojiButton,
       emojiChip: other.emojiChip,
@@ -373,6 +378,7 @@ mixin _$StreamComponentBuilders {
         _other.checkbox == _this.checkbox &&
         _other.commandChip == _this.commandChip &&
         _other.contextMenuAction == _this.contextMenuAction &&
+        _other.contextMenuHeading == _this.contextMenuHeading &&
         _other.emoji == _this.emoji &&
         _other.emojiButton == _this.emojiButton &&
         _other.emojiChip == _this.emojiChip &&
@@ -445,6 +451,7 @@ mixin _$StreamComponentBuilders {
       _this.checkbox,
       _this.commandChip,
       _this.contextMenuAction,
+      _this.contextMenuHeading,
       _this.emoji,
       _this.emojiButton,
       _this.emojiChip,
