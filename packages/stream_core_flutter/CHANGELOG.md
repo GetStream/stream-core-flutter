@@ -23,6 +23,8 @@
   `StreamModalDialogTheme` and `StreamModalHeaderTheme`, a centered modal with a header and footer over a blurred
   scrim, to `video.dart`.
 - `StreamModalDialog` uses the design's mobile metrics on Android and iOS and its web metrics on desktop and the web.
+- Added `StreamModalWindow`, `StreamModalWindowTab` and `StreamModalWindowTheme`, a modal with a sidebar of tabs that
+  shows one tab at a time, to `video.dart`.
 - Added `fontFamily` and `fontFamilyFallback` to `StreamTheme`.
 - Added `semanticLabel` to `StreamTextInput`, a screen-reader label that
   replaces `labelText` without changing what is drawn.

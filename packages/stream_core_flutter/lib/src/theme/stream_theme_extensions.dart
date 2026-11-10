@@ -34,6 +34,7 @@ import 'components/stream_message_composer_unsupported_attachment_theme.dart';
 import 'components/stream_message_item_theme.dart';
 import 'components/stream_modal_dialog_theme.dart';
 import 'components/stream_modal_header_theme.dart';
+import 'components/stream_modal_window_theme.dart';
 import 'components/stream_online_indicator_theme.dart';
 import 'components/stream_playback_speed_toggle_theme.dart';
 import 'components/stream_progress_bar_theme.dart';
@@ -224,6 +225,8 @@ extension StreamThemeExtension on BuildContext {
 
   /// Returns the [StreamModalHeaderThemeData] from the nearest ancestor.
   StreamModalHeaderThemeData get streamModalHeaderTheme => StreamModalHeaderTheme.of(this);
+  /// Returns the [StreamModalWindowThemeData] from the nearest ancestor.
+  StreamModalWindowThemeData get streamModalWindowTheme => StreamModalWindowTheme.of(this);
 
   /// Returns the [StreamOnlineIndicatorThemeData] from the nearest ancestor.
   StreamOnlineIndicatorThemeData get streamOnlineIndicatorTheme => StreamOnlineIndicatorTheme.of(this);

@@ -62,6 +62,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
     StreamMessageItemThemeData? messageItemTheme,
     StreamModalDialogThemeData? modalDialogTheme,
     StreamModalHeaderThemeData? modalHeaderTheme,
+    StreamModalWindowThemeData? modalWindowTheme,
     StreamTextInputThemeData? textInputTheme,
     StreamOnlineIndicatorThemeData? onlineIndicatorTheme,
     StreamPlaybackSpeedToggleThemeData? playbackSpeedToggleTheme,
@@ -148,6 +149,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       messageItemTheme: messageItemTheme ?? _this.messageItemTheme,
       modalDialogTheme: modalDialogTheme ?? _this.modalDialogTheme,
       modalHeaderTheme: modalHeaderTheme ?? _this.modalHeaderTheme,
+      modalWindowTheme: modalWindowTheme ?? _this.modalWindowTheme,
       textInputTheme: textInputTheme ?? _this.textInputTheme,
       onlineIndicatorTheme: onlineIndicatorTheme ?? _this.onlineIndicatorTheme,
       playbackSpeedToggleTheme:
@@ -368,6 +370,11 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _this.modalHeaderTheme,
         other.modalHeaderTheme,
         t,
+      ),
+      modalWindowTheme: StreamModalWindowThemeData.lerp(
+        _this.modalWindowTheme,
+        other.modalWindowTheme,
+        t,
       )!,
       textInputTheme: StreamTextInputThemeData.lerp(
         _this.textInputTheme,
@@ -521,6 +528,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _other.messageItemTheme == _this.messageItemTheme &&
         _other.modalDialogTheme == _this.modalDialogTheme &&
         _other.modalHeaderTheme == _this.modalHeaderTheme &&
+        _other.modalWindowTheme == _this.modalWindowTheme &&
         _other.textInputTheme == _this.textInputTheme &&
         _other.onlineIndicatorTheme == _this.onlineIndicatorTheme &&
         _other.playbackSpeedToggleTheme == _this.playbackSpeedToggleTheme &&
@@ -590,6 +598,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       _this.messageItemTheme,
       _this.modalDialogTheme,
       _this.modalHeaderTheme,
+      _this.modalWindowTheme,
       _this.textInputTheme,
       _this.onlineIndicatorTheme,
       _this.playbackSpeedToggleTheme,
