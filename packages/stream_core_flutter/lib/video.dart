@@ -5,9 +5,8 @@ import 'package:meta/meta.dart';
 
 export 'core.dart';
 
-// Move StreamSplitButton, StreamSelectInput, StreamRadioButton and StreamTabBar to core when stable
+// Move StreamSplitButton and StreamSelectInput to core when stable
 export 'src/components/buttons/stream_split_button.dart';
-// Move StreamSelectInput, StreamRadioButton, StreamTabBar and StreamContextMenuHeading to core when stable
 export 'src/components/common/stream_select_input.dart';
 export 'src/components/context_menu/stream_context_menu_heading.dart';
 export 'src/components/controls/stream_radio_button.dart';
