@@ -13,7 +13,7 @@
 - Added `StreamContextMenuHeading`, a section heading for `StreamContextMenu`, and
   `StreamContextMenuHeadingTheme` to `video.dart`.
 - Added `StreamContextMenuAnchor` and `StreamContextMenuAnchorTheme`, which open a
-  `StreamContextMenu` from an anchor widget, to `video.dart`.
+  `StreamContextMenu` from an anchor widget the way `MenuAnchor` does, to `video.dart`.
 - Added `StreamModalDialog`, `StreamModalHeader`, `showStreamModalDialog`, `StreamBlurScrim`,
   `StreamModalDialogTheme` and `StreamModalHeaderTheme`, a centered modal with a header and footer over a blurred
   scrim, to `video.dart`.
