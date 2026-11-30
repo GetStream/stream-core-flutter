@@ -80,6 +80,9 @@ jobs:
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ matrix.repository }}
+          # Only what pushing the branch and opening the pull request need.
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: 📚 Checkout ${{ matrix.repository }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
