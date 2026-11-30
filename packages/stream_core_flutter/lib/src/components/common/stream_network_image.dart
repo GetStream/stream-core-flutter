@@ -194,8 +194,8 @@ class StreamNetworkImageProps {
   /// The image is fitted within [cacheWidth] and [cacheHeight], keeping its
   /// aspect ratio even when both are set, and is never enlarged. If both are
   /// null, it is decoded for [width] and [height] times the device pixel
-  /// ratio. Except on web, where the image is decoded at its full size, it is
-  /// never decoded wider than 4096 pixels.
+  /// ratio. It is never decoded wider than 4096 pixels. None of this applies
+  /// on web or to animated images, which are decoded at their full size.
   final int? cacheWidth;
 
   /// The largest height, in physical pixels, to decode the image to.
@@ -203,8 +203,8 @@ class StreamNetworkImageProps {
   /// The image is fitted within [cacheWidth] and [cacheHeight], keeping its
   /// aspect ratio even when both are set, and is never enlarged. If both are
   /// null, it is decoded for [width] and [height] times the device pixel
-  /// ratio. Except on web, where the image is decoded at its full size, it is
-  /// never decoded taller than 4096 pixels.
+  /// ratio. It is never decoded taller than 4096 pixels. None of this applies
+  /// on web or to animated images, which are decoded at their full size.
   final int? cacheHeight;
 
   /// How the image should be inscribed into the space allocated for it.

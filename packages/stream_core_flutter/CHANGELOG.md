@@ -22,7 +22,7 @@
 - Fixed component text ignoring the app's font family (`ThemeData.fontFamily`).
 - Fixed `StreamSheet` painting lighter than `backgroundElevation1` in dark mode under Material 3.
 - Fixed `StreamNetworkImage`, and so `StreamAvatar`, decoding images at full size instead of at the size shown,
-  capped at 4096 pixels on a side, except on web.
+  capped at 4096 pixels on a side, except on web and for animated images.
 - Fixed `StreamNetworkImage` ignoring its `opacity`, `semanticLabel` and `excludeFromSemantics`.
 - Fixed `StreamMessageText` showing nothing when a mention's id is not valid percent-encoding. The mention now
   shows, and `onTapMention` receives the id as written.
