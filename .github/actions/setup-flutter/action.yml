@@ -27,6 +27,10 @@ inputs:
     description: The Java version to set up, for Android builds. Empty skips Java.
     required: false
     default: ""
+  java-distribution:
+    description: The Java distribution, as actions/setup-java's `distribution`.
+    required: false
+    default: zulu
 
 outputs:
   version:
@@ -40,7 +44,7 @@ runs:
       if: ${{ inputs.java-version != '' }}
       uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
-        distribution: zulu
+        distribution: ${{ inputs.java-distribution }}
         java-version: ${{ inputs.java-version }}
 
     - name: 🐦 Resolve Flutter
