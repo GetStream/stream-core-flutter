@@ -25,8 +25,6 @@ jobs:
   analyze:
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    env:
-      IS_CI: 'true'
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,8 +61,6 @@ jobs:
       contents: read
       # Codecov authenticates the coverage upload with a GitHub OIDC token.
       id-token: write
-    env:
-      IS_CI: 'true'
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
