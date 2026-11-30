@@ -59,9 +59,34 @@ runs:
         flutter-version: ${{ inputs.flutter-version }}
         cache-key: "flutter-:os:-:channel:-:version:-:arch:"
 
+    # Linux only: a macOS or Windows SDK would take a large share of the 10 GB
+    # for builds that run far less often.
+    - name: 🔎 Decide Whether To Save The SDK
+      id: save
+      if: ${{ inputs.cache == 'true' && github.event_name == 'push' && runner.os == 'Linux' }}
+      shell: bash
+      env:
+        BRANCHES: ${{ inputs.cache-save-branches || github.event.repository.default_branch }}
+        BRANCH: ${{ github.ref_name }}
+        REF_TYPE: ${{ github.ref_type }}
+      run: |
+        save=false
+        if [[ $REF_TYPE == branch && " $BRANCHES " == *" $BRANCH "* ]]; then save=true; fi
+        echo "save=$save" >> "$GITHUB_OUTPUT"
+
+    # Saved after the job, not now: the first `flutter` commands download more
+    # into the SDK (the web SDK, engine artifacts), and saving the bare archive
+    # would leave every later job downloading them again. actions/cache skips
+    # the save on an exact hit.
+    - name: 📦 Restore Flutter SDK, Saved After The Job
+      if: ${{ steps.save.outputs.save == 'true' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.flutter.outputs.CACHE-PATH }}
+        key: ${{ steps.flutter.outputs.CACHE-KEY }}
+
     - name: 📦 Restore Flutter SDK
-      id: sdk-cache
-      if: ${{ inputs.cache == 'true' }}
+      if: ${{ inputs.cache == 'true' && steps.save.outputs.save != 'true' }}
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.flutter.outputs.CACHE-PATH }}
@@ -75,25 +100,3 @@ runs:
         channel: ${{ steps.flutter.outputs.CHANNEL }}
         flutter-version: ${{ steps.flutter.outputs.VERSION }}
         pub-cache: ${{ inputs.cache }}
-
-    # Linux only: a macOS or Windows SDK would take a large share of the 10 GB
-    # for builds that run far less often.
-    - name: 🔎 Decide Whether To Save The SDK
-      id: save
-      if: ${{ inputs.cache == 'true' && steps.sdk-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && runner.os == 'Linux' }}
-      shell: bash
-      env:
-        BRANCHES: ${{ inputs.cache-save-branches || github.event.repository.default_branch }}
-        BRANCH: ${{ github.ref_name }}
-        REF_TYPE: ${{ github.ref_type }}
-      run: |
-        save=false
-        if [[ $REF_TYPE == branch && " $BRANCHES " == *" $BRANCH "* ]]; then save=true; fi
-        echo "save=$save" >> "$GITHUB_OUTPUT"
-
-    - name: 💾 Save Flutter SDK
-      if: ${{ steps.save.outputs.save == 'true' }}
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ steps.flutter.outputs.CACHE-PATH }}
-        key: ${{ steps.flutter.outputs.CACHE-KEY }}

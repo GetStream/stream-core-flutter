@@ -35,9 +35,9 @@ jobs:
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
-          # Only what pushing the branch and opening the pull request need.
-          permission-contents: write
-          permission-pull-requests: write
+          # Not narrowed with permission-*: create-pull-request resets its branch
+          # onto the latest base, and when the base has gained workflow changes
+          # that ref update needs the app's `workflows` permission too.
 
       # Opened with the CI bot's app token so the pull request's checks run, which
       # they don't for one opened with the workflow's own token.
