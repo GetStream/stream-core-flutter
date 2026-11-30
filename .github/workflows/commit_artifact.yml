@@ -64,8 +64,10 @@ on:
         description: "`true` when the branch moved past `expected-head-sha`, so nothing was committed."
         value: ${{ jobs.commit.outputs.moved }}
 
-permissions:
-  contents: read
+# Nothing here uses GITHUB_TOKEN: the app key mints the token that commits, and
+# the artifact comes from the current run. Asking for nothing also lets a caller
+# that grants nothing use this workflow.
+permissions: {}
 
 jobs:
   commit:
