@@ -52,5 +52,5 @@ jobs:
         with:
           flutter-version: ${{ env.flutter_version }}
 
-      - name: 📊 Analyze and test packages
+      - name: 📊 Analyze and Test Packages
         uses: ./.github/actions/package_analysis

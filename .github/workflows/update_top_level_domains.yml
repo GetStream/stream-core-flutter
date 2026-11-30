@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: 🎯 Install Dart
+      - name: 🎯 Setup Dart
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
       # Leaves the file untouched when nothing changed, so no PR is opened.

@@ -37,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: 🎯 Install Dart
+      - name: 🎯 Setup Dart
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
       - name: 🔗 Check Guide Links
@@ -86,7 +86,7 @@ jobs:
           path: target
           token: ${{ steps.ci-bot-token.outputs.token }}
 
-      - name: 🎯 Install Dart
+      - name: 🎯 Setup Dart
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
       - name: 📝 Copy Style Guides

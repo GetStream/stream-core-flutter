@@ -26,7 +26,7 @@ jobs:
         with:
           flutter-channel: beta
 
-      - name: 📊 Analyze and test packages
+      - name: 📊 Analyze and Test Packages
         uses: ./.github/actions/package_analysis
 
   slack:

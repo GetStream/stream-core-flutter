@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: 🏷️ Parse package and version from tag
+      - name: 🏷️ Parse Package and Version From Tag
         id: parse
         shell: bash
         run: |
@@ -88,7 +88,7 @@ jobs:
         env:
           MELOS_PACKAGES: ${{ steps.parse.outputs.package }}
 
-      - name: ⏳ Wait for in-workspace dependencies
+      - name: ⏳ Wait for In-Workspace Dependencies
         # pub.dev rejects a package whose in-workspace dependency it hasn't indexed yet.
         # The per-version endpoint is fresh, unlike what `melos --published` reads.
         shell: bash
@@ -153,7 +153,7 @@ jobs:
           done
           echo "✅ $PKG v$VERSION is live on pub.dev."
 
-      - name: 📝 Extract CHANGELOG section
+      - name: 📝 Extract CHANGELOG Section
         id: notes
         shell: bash
         env:
