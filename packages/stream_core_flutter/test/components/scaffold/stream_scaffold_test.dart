@@ -514,6 +514,39 @@ void main() {
     });
   });
 
+  testWidgets('a docked (regular) bottom lays out without overflowing when the keyboard leaves it too little room', (
+    tester,
+  ) async {
+    const bottomHeight = 64.0;
+    const roomAboveKeyboard = 40.0;
+    final surfaceHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+
+    await _pumpStreamScaffold(
+      tester,
+      bottom: const SizedBox(height: bottomHeight),
+      viewInsets: EdgeInsets.only(bottom: surfaceHeight - roomAboveKeyboard),
+      body: const SizedBox.expand(),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a docked (regular) bottom keeps its top at the top of the room the keyboard leaves', (tester) async {
+    const barKey = ValueKey('bar');
+    const bottomHeight = 64.0;
+    const roomAboveKeyboard = 40.0;
+    final surfaceHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+
+    await _pumpStreamScaffold(
+      tester,
+      bottom: const SizedBox(key: barKey, height: bottomHeight),
+      viewInsets: EdgeInsets.only(bottom: surfaceHeight - roomAboveKeyboard),
+      body: const SizedBox.expand(),
+    );
+
+    expect(tester.getRect(find.byKey(barKey)).top, 0);
+  });
+
   testWidgets('a docked (regular) bottom strips the bottom system inset from the body', (tester) async {
     final captured = _CapturedInsets();
     await _pumpStreamScaffold(
@@ -526,6 +559,18 @@ void main() {
     // The docked bottom owns the home-indicator inset, so the body sees 0 — its
     // scrollables rest on the bottom widget, not 34px above it.
     expect(captured.padding!.bottom, 0);
+  });
+
+  testWidgets('a docked (regular) bottom strips the bottom view padding from the body', (tester) async {
+    final captured = _CapturedInsets();
+    await _pumpStreamScaffold(
+      tester,
+      bottom: const SizedBox(height: 64),
+      devicePadding: const EdgeInsets.only(bottom: 34),
+      body: _InsetProbe(captured),
+    );
+
+    expect(captured.viewPadding!.bottom, 0);
   });
 
   testWidgets('extends the body regardless of whether the app bar floats', (tester) async {

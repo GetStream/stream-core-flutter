@@ -85,6 +85,24 @@ void main() {
     expect(_bodyPadding(tester).bottom, _kHomeIndicator + _kAccessoryHeight + _gap(tester));
   });
 
+  testWidgets('StreamScaffold rests the bottom accessory on the bottom inset above a shorter floating bottom', (
+    tester,
+  ) async {
+    _setViewPadding(tester, bottom: _kHomeIndicator);
+
+    await _pumpApp(
+      tester,
+      home: const StreamScaffold(
+        bottomSurfaceStyle: StreamSurfaceStyle.floating,
+        body: _Body(),
+        bottomAccessory: _Accessory(),
+        bottom: SizedBox(height: _kHomeIndicator / 2),
+      ),
+    );
+
+    expect(_accessoryRect(tester).bottom, _screenHeight(tester) - _kHomeIndicator);
+  });
+
   testWidgets('StreamScaffold floats the bottom accessory over the body', (tester) async {
     final bodyKey = GlobalKey();
 

@@ -24,6 +24,7 @@
 - Fixed `StreamSheet` painting lighter than `backgroundElevation1` in dark mode under Material 3.
 - Fixed `StreamMessageText` showing nothing when a mention's id is not valid percent-encoding. The mention now
   shows, and `onTapMention` receives the id as written.
+- Fixed a regular `StreamScaffold.bottom` overflowing when the on-screen keyboard leaves it less room than its height.
 
 ### 🔄 Changed
 

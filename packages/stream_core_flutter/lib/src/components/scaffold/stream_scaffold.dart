@@ -262,21 +262,19 @@ class StreamScaffold extends StatelessWidget {
       extendBodyBehindAppBar: appBarFloating,
       body: StreamSnackbarSurface(
         builder: (context, snackbar) => _StreamScaffoldBody(
-          floating: bottomFloating,
+          bottomFloating: bottomFloating,
           bottom: bottom,
-          child: _StreamScaffoldContent(
-            accessory: bottomAccessory,
-            snackbar: snackbar,
-            child: body,
-          ),
+          bottomAccessory: bottomAccessory,
+          snackbar: snackbar,
+          child: body,
         ),
       ),
     );
   }
 }
 
-// Layout slot identifiers used by the body and content delegates.
-enum _Slot { body, bottom, accessory, snackbar }
+// Layout slot identifiers, named after the scaffold's properties.
+enum _Slot { body, bottom, bottomAccessory, snackbar }
 
 // Custom BoxConstraints that carries the measured bottomHeight so a
 // LayoutBuilder inside the body can read it synchronously within the same
@@ -293,7 +291,7 @@ class _BodyBoxConstraints extends BoxConstraints {
     required this.bottomHeight,
   }) : assert(bottomHeight >= 0, 'bottomHeight must be non-negative');
 
-  // The measured height of the floating bottom slot.
+  // The height, up from where the body ends, that the bottom widgets cover.
   final double bottomHeight;
 
   @override
@@ -306,175 +304,62 @@ class _BodyBoxConstraints extends BoxConstraints {
   int get hashCode => Object.hash(super.hashCode, bottomHeight);
 }
 
-// Measures the floating bottom, then lays the body out at full size annotated
-// with the bottom's height via _BodyBoxConstraints, in a single pass.
-class _StreamScaffoldBodyDelegate extends MultiChildLayoutDelegate {
-  @override
-  void performLayout(Size size) {
-    final bottomSize = layoutChild(_Slot.bottom, BoxConstraints.loose(size));
-    final bottomHeight = bottomSize.height;
-    positionChild(_Slot.bottom, Offset(0, size.height - bottomHeight));
-
-    // Tight constraints so a shrink-wrapping body fills the area instead of
-    // sizing to its intrinsic extent.
-    layoutChild(
-      _Slot.body,
-      _BodyBoxConstraints(
-        minWidth: size.width,
-        maxWidth: size.width,
-        minHeight: size.height,
-        maxHeight: size.height,
-        bottomHeight: bottomHeight,
-      ),
-    );
-    positionChild(_Slot.body, Offset.zero);
-  }
-
-  @override
-  bool shouldRelayout(_StreamScaffoldBodyDelegate oldDelegate) => false;
-}
-
-// Composes the scaffold body with its optional bottom slot.
+// Lays the body out with its bottom, bottom accessory and snackbar.
 //
-//  * No bottom -> the body fills the region.
-//  * Regular bottom -> the body sits above it in a Column, never in the
-//    Scaffold's bottomNavigationBar slot: that slot is not lifted above the
-//    on-screen keyboard on Android and would hide a text-input composer behind
-//    the IME.
-//  * Floating bottom -> the bottom overlaps the body via a CustomMultiChildLayout
-//    that measures its height and enlarges the body's MediaQuery padding so
-//    scrollables clear it, in a single layout pass.
+// The bottom never goes in the Scaffold's bottomNavigationBar slot: that slot
+// is not lifted above the on-screen keyboard on Android and would hide a
+// text-input composer behind the IME.
 class _StreamScaffoldBody extends StatelessWidget {
   const _StreamScaffoldBody({
-    required this.floating,
+    required this.bottomFloating,
     required this.bottom,
-    required this.child,
-  }) : assert(!floating || bottom != null, 'A floating body requires a bottom widget.');
-
-  final bool floating;
-  final Widget? bottom;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!floating) {
-      final bottom = this.bottom;
-      if (bottom == null) return child;
-
-      // The docked bottom sits below the body and owns the bottom safe-area
-      // inset (it draws over the home indicator). Strip that inset from the body
-      // so its scrollables rest on the bottom widget instead of reserving space
-      // for the home indicator a second time.
-      return Column(
-        children: [
-          Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeBottom: true,
-              child: child,
-            ),
-          ),
-          bottom,
-        ],
-      );
-    }
-
-    return CustomMultiChildLayout(
-      delegate: _StreamScaffoldBodyDelegate(),
-      children: [
-        LayoutId(
-          id: _Slot.body,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final bottomHeight = constraints is _BodyBoxConstraints ? constraints.bottomHeight : 0.0;
-
-              // Publish the floating bottom bar's height through
-              // MediaQuery.padding.bottom so standard scrollables (ListView /
-              // GridView) and SafeArea inset their content automatically. The top
-              // inset already arrives through MediaQuery.padding.top when the app
-              // bar floats, so only the bottom is added here. math.max never
-              // shrinks an existing system inset.
-              final mediaQuery = MediaQuery.of(context);
-              final effectivePadding = mediaQuery.padding.copyWith(
-                bottom: math.max(mediaQuery.padding.bottom, bottomHeight),
-              );
-
-              return MediaQuery(
-                data: mediaQuery.copyWith(padding: effectivePadding),
-                child: child,
-              );
-            },
-          ),
-        ),
-        LayoutId(id: _Slot.bottom, child: bottom!),
-      ],
-    );
-  }
-}
-
-// Lays the body out and rests the accessory, then the snackbar, on the body's
-// bottom inset.
-//
-// Always built, even without an accessory or a snackbar, so the body keeps its
-// element when one comes and goes.
-class _StreamScaffoldContent extends StatelessWidget {
-  const _StreamScaffoldContent({
-    required this.accessory,
+    required this.bottomAccessory,
     required this.snackbar,
     required this.child,
   });
 
-  final Widget? accessory;
+  final bool bottomFloating;
+  final Widget? bottom;
+  final Widget? bottomAccessory;
   final Widget? snackbar;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final accessory = this.accessory;
+    final bottom = this.bottom;
+    final bottomAccessory = this.bottomAccessory;
     final snackbar = this.snackbar;
+    final isDocked = bottom != null && !bottomFloating;
 
     return CustomMultiChildLayout(
-      delegate: _StreamScaffoldContentDelegate(
-        bottomInset: MediaQuery.paddingOf(context).bottom,
+      delegate: _StreamScaffoldLayout(
+        bottomFloating: bottomFloating,
+        systemBottomInset: MediaQuery.paddingOf(context).bottom,
         accessoryGap: context.streamSpacing.md,
       ),
       children: [
+        // Always first and always built, so the body keeps its element when
+        // the other slots come and go.
         LayoutId(
           id: _Slot.body,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final bottomHeight = constraints is _BodyBoxConstraints ? constraints.bottomHeight : 0.0;
-
-              // Publish the height from the bottom up to the accessory's top
-              // through MediaQuery.padding.bottom, so scrollables rest clear of
-              // it.
-              final mediaQuery = MediaQuery.of(context);
-              final effectivePadding = mediaQuery.padding.copyWith(
-                bottom: math.max(mediaQuery.padding.bottom, bottomHeight),
-              );
-
-              return MediaQuery(
-                data: mediaQuery.copyWith(padding: effectivePadding),
-                child: child,
-              );
-            },
-          ),
+          child: _BodyInsets(isDocked: isDocked, child: child),
         ),
-        if (accessory != null)
+        if (bottom != null) LayoutId(id: _Slot.bottom, child: bottom),
+        // The accessory and snackbar are already placed clear of the vertical
+        // insets, so they must not inset themselves a second time.
+        if (bottomAccessory != null)
           LayoutId(
-            id: _Slot.accessory,
+            id: _Slot.bottomAccessory,
             child: MediaQuery.removePadding(
               context: context,
               removeTop: true,
               removeBottom: true,
-              child: accessory,
+              child: bottomAccessory,
             ),
           ),
         if (snackbar != null)
           LayoutId(
             id: _Slot.snackbar,
-            // The accessory and snackbar are already placed clear of the
-            // vertical insets, so they must not inset themselves a second time.
             child: MediaQuery.removePadding(
               context: context,
               removeTop: true,
@@ -487,19 +372,56 @@ class _StreamScaffoldContent extends StatelessWidget {
   }
 }
 
-// Fills the region, rests the accessory on [bottomInset], lays the body out
-// within the region's constraints, [accessoryGap] clear of the accessory, and
-// stacks the snackbar upwards from the accessory.
-class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
-  _StreamScaffoldContentDelegate({
-    required this.bottomInset,
+// Publishes the height the bottom widgets cover through
+// MediaQuery.padding.bottom, so standard scrollables (ListView / GridView) and
+// SafeArea inset their content automatically. The top inset already arrives
+// through MediaQuery.padding.top when the app bar floats.
+//
+// A docked bottom sits below the body and owns the bottom safe-area inset (it
+// draws over the home indicator), so the body doesn't reserve it a second
+// time. Otherwise the published inset never drops below the system inset.
+class _BodyInsets extends StatelessWidget {
+  const _BodyInsets({required this.isDocked, required this.child});
+
+  final bool isDocked;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bottomHeight = constraints is _BodyBoxConstraints ? constraints.bottomHeight : 0.0;
+
+        final ambient = MediaQuery.of(context);
+        final mediaQuery = isDocked ? ambient.removePadding(removeBottom: true) : ambient;
+        final effectivePadding = mediaQuery.padding.copyWith(
+          bottom: math.max(mediaQuery.padding.bottom, bottomHeight),
+        );
+
+        return MediaQuery(
+          data: mediaQuery.copyWith(padding: effectivePadding),
+          child: child,
+        );
+      },
+    );
+  }
+}
+
+// Lays out the bottom, then the bottom accessory resting on it, then the body
+// inset by both, then the snackbar resting on the accessory, in a single pass.
+class _StreamScaffoldLayout extends MultiChildLayoutDelegate {
+  _StreamScaffoldLayout({
+    required this.bottomFloating,
+    required this.systemBottomInset,
     required this.accessoryGap,
   });
 
-  final double bottomInset;
+  final bool bottomFloating;
+  final double systemBottomInset;
   final double accessoryGap;
 
-  // The constraints the region was given, recorded for the body.
+  // The constraints the region was given, recorded for a body without a
+  // bottom.
   var _constraints = const BoxConstraints();
 
   @override
@@ -510,32 +432,62 @@ class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
 
   @override
   void performLayout(Size size) {
-    var accessoryHeight = 0.0;
-    if (hasChild(_Slot.accessory)) {
-      // Full width, and no taller than the space above the bottom inset.
-      final accessoryConstraints = BoxConstraints.tightFor(width: size.width).copyWith(
-        maxHeight: math.max(0, size.height - bottomInset),
-      );
-      accessoryHeight = layoutChild(_Slot.accessory, accessoryConstraints).height;
-      positionChild(_Slot.accessory, Offset(0, math.max(0, size.height - bottomInset - accessoryHeight)));
+    final hasBottom = hasChild(_Slot.bottom);
+    var bottomHeight = 0.0;
+    if (hasBottom) {
+      final bottomSize = layoutChild(_Slot.bottom, BoxConstraints.loose(size));
+      bottomHeight = bottomSize.height;
+      final bottomLeft = bottomFloating ? 0.0 : (size.width - bottomSize.width) / 2;
+      positionChild(_Slot.bottom, Offset(bottomLeft, size.height - bottomHeight));
     }
 
-    // The body takes the region's constraints as they came, so a body that
-    // shrink-wraps does so exactly as it would without the other slots.
-    final bodyConstraints = _BodyBoxConstraints(
-      minWidth: _constraints.minWidth,
-      maxWidth: size.width,
-      minHeight: _constraints.minHeight,
-      maxHeight: size.height,
-      // An accessory with no height adds no gap either.
-      bottomHeight: bottomInset + accessoryHeight + (accessoryHeight > 0 ? accessoryGap : 0),
-    );
+    final isDocked = hasBottom && !bottomFloating;
+    final contentBottom = isDocked ? size.height - bottomHeight : size.height;
+
+    // How far above where the body ends the accessory rests.
+    final restInset = isDocked ? 0.0 : math.max(systemBottomInset, bottomHeight);
+    final restLine = math.max<double>(0, contentBottom - restInset);
+
+    var accessoryHeight = 0.0;
+    if (hasChild(_Slot.bottomAccessory)) {
+      final constraints = BoxConstraints.tightFor(width: size.width).copyWith(maxHeight: restLine);
+      accessoryHeight = layoutChild(_Slot.bottomAccessory, constraints).height;
+      positionChild(_Slot.bottomAccessory, Offset(0, restLine - accessoryHeight));
+    }
+
+    final gap = accessoryHeight > 0 ? accessoryGap : 0.0;
+    final bodyBottomHeight = restInset + accessoryHeight + gap;
+    final bodyConstraints = switch ((hasBottom, bottomFloating)) {
+      // Keeps its own width, as it would without a bottom.
+      (true, false) => _BodyBoxConstraints(
+        maxWidth: size.width,
+        minHeight: contentBottom,
+        maxHeight: contentBottom,
+        bottomHeight: bodyBottomHeight,
+      ),
+      (true, true) => _BodyBoxConstraints(
+        minWidth: size.width,
+        maxWidth: size.width,
+        minHeight: size.height,
+        maxHeight: size.height,
+        bottomHeight: bodyBottomHeight,
+      ),
+      // Takes the region's constraints as they came, so a body that
+      // shrink-wraps does so exactly as it would without the other slots.
+      (false, _) => _BodyBoxConstraints(
+        minWidth: _constraints.minWidth,
+        maxWidth: size.width,
+        minHeight: _constraints.minHeight,
+        maxHeight: size.height,
+        bottomHeight: bodyBottomHeight,
+      ),
+    };
     layoutChild(_Slot.body, bodyConstraints);
     positionChild(_Slot.body, Offset.zero);
 
     if (!hasChild(_Slot.snackbar)) return;
     final snackbarSize = layoutChild(_Slot.snackbar, BoxConstraints.tightFor(width: size.width));
-    final snackbarTop = size.height - bottomInset - accessoryHeight - snackbarSize.height;
+    final snackbarTop = restLine - accessoryHeight - snackbarSize.height;
     positionChild(_Slot.snackbar, Offset(0, snackbarTop));
 
     assert(() {
@@ -558,7 +510,9 @@ class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_StreamScaffoldContentDelegate oldDelegate) {
-    return bottomInset != oldDelegate.bottomInset || accessoryGap != oldDelegate.accessoryGap;
+  bool shouldRelayout(_StreamScaffoldLayout oldDelegate) {
+    return bottomFloating != oldDelegate.bottomFloating ||
+        systemBottomInset != oldDelegate.systemBottomInset ||
+        accessoryGap != oldDelegate.accessoryGap;
   }
 }
