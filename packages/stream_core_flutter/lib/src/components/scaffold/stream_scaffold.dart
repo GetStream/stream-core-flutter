@@ -12,10 +12,11 @@ import '../toolbar/stream_app_bar.dart';
 
 /// A scaffold for full-page surfaces in the Stream design system.
 ///
-/// [StreamScaffold] composes three slots — [appBar], [body], and [bottom] —
-/// and enlarges the body's [MediaQuery] padding by the extent of any floating
-/// bar so that standard scrollables ([ListView]/[GridView]) and [SafeArea]
-/// inset their content automatically, without knowing about the layout.
+/// [StreamScaffold] composes four slots — [appBar], [body], [bottom] and
+/// [bottomAccessory] — and enlarges the body's [MediaQuery] padding by the
+/// extent of any floating bar or accessory so that standard scrollables
+/// ([ListView]/[GridView]) and [SafeArea] inset their content automatically,
+/// without knowing about the layout.
 ///
 /// ## Floating vs. regular
 ///
@@ -50,7 +51,7 @@ import '../toolbar/stream_app_bar.dart';
 /// ## Snackbars
 ///
 /// Snackbars shown through the nearest enclosing [StreamSnackbarScope] rest
-/// above [bottom], and above the on-screen keyboard while
+/// above [bottom] and [bottomAccessory], and above the on-screen keyboard while
 /// [resizeToAvoidBottomInset] is true. A scaffold nested in another scaffold
 /// under the same scope leaves them to the outer one, while scaffolds side by
 /// side each show them.
@@ -94,6 +95,7 @@ class StreamScaffold extends StatelessWidget {
     this.appBar,
     required this.body,
     this.bottom,
+    this.bottomAccessory,
     this.drawer,
     this.onDrawerChanged,
     this.endDrawer,
@@ -132,6 +134,14 @@ class StreamScaffold extends StatelessWidget {
   /// being covered by it — intended for a composer, though a nav bar placed
   /// here lifts with the keyboard too.
   final Widget? bottom;
+
+  /// An optional widget that floats over the [body], right above [bottom].
+  ///
+  /// It floats whatever the [bottomSurfaceStyle], and the body's bottom padding
+  /// grows by its height, so scrollables and snackbars rest clear of it. It
+  /// spans the full width with no vertical [MediaQuery] padding, so consider
+  /// wrapping it in a [Padding] for margins.
+  final Widget? bottomAccessory;
 
   /// A panel displayed to the side of the [body], often hidden on mobile
   /// devices. Swipes in from either [TextDirection.ltr] start side or
@@ -253,7 +263,11 @@ class StreamScaffold extends StatelessWidget {
         builder: (context, snackbar) => _StreamScaffoldBody(
           floating: bottomFloating,
           bottom: bottom,
-          child: _StreamScaffoldContent(snackbar: snackbar, child: body),
+          child: _StreamScaffoldContent(
+            accessory: bottomAccessory,
+            snackbar: snackbar,
+            child: body,
+          ),
         ),
       ),
     );
@@ -261,38 +275,37 @@ class StreamScaffold extends StatelessWidget {
 }
 
 // Layout slot identifiers used by the body and content delegates.
-enum _Slot { body, bottom, snackbar }
+enum _Slot { body, bottom, accessory, snackbar }
 
-// Custom BoxConstraints that carries the measured bottomHeight so a
-// LayoutBuilder inside the body can read it synchronously within the same
+// BoxConstraints that carry the measured height of a widget overlapping the
+// body's bottom, so a LayoutBuilder in the body can read it within the same
 // layout pass.
 //
-// == and hashCode are overridden to trigger a child re-layout whenever
-// bottomHeight changes, even when the outer size constraints are unchanged.
-class _BodyBoxConstraints extends BoxConstraints {
-  const _BodyBoxConstraints({
+// == and hashCode include it, so the body lays out again whenever it changes.
+class _OverlapBoxConstraints extends BoxConstraints {
+  const _OverlapBoxConstraints({
     super.minWidth,
     super.maxWidth,
     super.minHeight,
     super.maxHeight,
-    required this.bottomHeight,
-  }) : assert(bottomHeight >= 0, 'bottomHeight must be non-negative');
+    required this.overlap,
+  }) : assert(overlap >= 0, 'overlap must be non-negative');
 
-  // The measured height of the floating bottom slot.
-  final double bottomHeight;
+  // The measured height overlapping the body's bottom.
+  final double overlap;
 
   @override
   bool operator ==(Object other) {
     if (super != other) return false;
-    return other is _BodyBoxConstraints && other.bottomHeight == bottomHeight;
+    return other is _OverlapBoxConstraints && other.overlap == overlap;
   }
 
   @override
-  int get hashCode => Object.hash(super.hashCode, bottomHeight);
+  int get hashCode => Object.hash(super.hashCode, overlap);
 }
 
 // Measures the floating bottom, then lays the body out at full size annotated
-// with the bottom's height via _BodyBoxConstraints, in a single pass.
+// with the bottom's height via _OverlapBoxConstraints, in a single pass.
 class _StreamScaffoldBodyDelegate extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
@@ -304,12 +317,12 @@ class _StreamScaffoldBodyDelegate extends MultiChildLayoutDelegate {
     // sizing to its intrinsic extent.
     layoutChild(
       _Slot.body,
-      _BodyBoxConstraints(
+      _OverlapBoxConstraints(
         minWidth: size.width,
         maxWidth: size.width,
         minHeight: size.height,
         maxHeight: size.height,
-        bottomHeight: bottomHeight,
+        overlap: bottomHeight,
       ),
     );
     positionChild(_Slot.body, Offset.zero);
@@ -371,7 +384,7 @@ class _StreamScaffoldBody extends StatelessWidget {
           id: _Slot.body,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final bottomHeight = constraints is _BodyBoxConstraints ? constraints.bottomHeight : 0.0;
+              final bottomHeight = constraints is _OverlapBoxConstraints ? constraints.overlap : 0.0;
 
               // Publish the floating bottom bar's height through
               // MediaQuery.padding.bottom so standard scrollables (ListView /
@@ -397,18 +410,25 @@ class _StreamScaffoldBody extends StatelessWidget {
   }
 }
 
-// Lays the body out and rests the snackbar on the body's bottom inset.
+// Lays the body out and rests the accessory, then the snackbar, on the body's
+// bottom inset.
 //
-// Always built, even without a snackbar, so the body keeps its element when
-// one comes and goes.
+// Always built, even without an accessory or a snackbar, so the body keeps its
+// element when one comes and goes.
 class _StreamScaffoldContent extends StatelessWidget {
-  const _StreamScaffoldContent({required this.snackbar, required this.child});
+  const _StreamScaffoldContent({
+    required this.accessory,
+    required this.snackbar,
+    required this.child,
+  });
 
+  final Widget? accessory;
   final Widget? snackbar;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final accessory = this.accessory;
     final snackbar = this.snackbar;
 
     return CustomMultiChildLayout(
@@ -416,12 +436,42 @@ class _StreamScaffoldContent extends StatelessWidget {
         bottomInset: MediaQuery.paddingOf(context).bottom,
       ),
       children: [
-        LayoutId(id: _Slot.body, child: child),
+        LayoutId(
+          id: _Slot.body,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final accessoryHeight = constraints is _OverlapBoxConstraints ? constraints.overlap : 0.0;
+
+              // Grows the body's bottom inset by the accessory, so its
+              // scrollables rest clear of it.
+              final mediaQuery = MediaQuery.of(context);
+              final padding = mediaQuery.padding;
+              final effectivePadding = padding.copyWith(
+                bottom: padding.bottom + accessoryHeight,
+              );
+
+              return MediaQuery(
+                data: mediaQuery.copyWith(padding: effectivePadding),
+                child: child,
+              );
+            },
+          ),
+        ),
+        if (accessory != null)
+          LayoutId(
+            id: _Slot.accessory,
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              removeBottom: true,
+              child: accessory,
+            ),
+          ),
         if (snackbar != null)
           LayoutId(
             id: _Slot.snackbar,
-            // The snackbar is already placed clear of the vertical insets, so
-            // it must not inset itself a second time.
+            // The accessory and snackbar are already placed clear of the
+            // vertical insets, so they must not inset themselves a second time.
             child: MediaQuery.removePadding(
               context: context,
               removeTop: true,
@@ -434,8 +484,9 @@ class _StreamScaffoldContent extends StatelessWidget {
   }
 }
 
-// Fills the region, lays the body out within the region's constraints and
-// stacks the snackbar upwards from [bottomInset].
+// Fills the region, rests the accessory on [bottomInset], lays the body out
+// within the region's constraints and stacks the snackbar upwards from the
+// accessory.
 class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
   _StreamScaffoldContentDelegate({required this.bottomInset});
 
@@ -452,20 +503,28 @@ class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
 
   @override
   void performLayout(Size size) {
+    var accessoryHeight = 0.0;
+    if (hasChild(_Slot.accessory)) {
+      final accessorySize = layoutChild(_Slot.accessory, BoxConstraints.tightFor(width: size.width));
+      accessoryHeight = accessorySize.height;
+      positionChild(_Slot.accessory, Offset(0, size.height - bottomInset - accessoryHeight));
+    }
+
     // The body takes the region's constraints as they came, so a body that
-    // shrink-wraps does so exactly as it would without the snackbar slot.
-    final bodyConstraints = BoxConstraints(
+    // shrink-wraps does so exactly as it would without the other slots.
+    final bodyConstraints = _OverlapBoxConstraints(
       minWidth: _constraints.minWidth,
       maxWidth: size.width,
       minHeight: _constraints.minHeight,
       maxHeight: size.height,
+      overlap: accessoryHeight,
     );
     layoutChild(_Slot.body, bodyConstraints);
     positionChild(_Slot.body, Offset.zero);
 
     if (!hasChild(_Slot.snackbar)) return;
     final snackbarSize = layoutChild(_Slot.snackbar, BoxConstraints.tightFor(width: size.width));
-    final snackbarTop = size.height - bottomInset - snackbarSize.height;
+    final snackbarTop = size.height - bottomInset - accessoryHeight - snackbarSize.height;
     positionChild(_Slot.snackbar, Offset(0, snackbarTop));
 
     assert(() {
@@ -474,11 +533,15 @@ class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
       throw FlutterError.fromParts([
         ErrorSummary('StreamSnackbar presented off screen.'),
         ErrorDescription(
-          'A snackbar shown in a StreamScaffold rests above its bottom, but '
-          'the bottom leaves no room for it: its top edge would sit at '
-          '${snackbarTop.toStringAsFixed(1)}, above the top of the scaffold body.',
+          'A snackbar shown in a StreamScaffold rests above its bottom and '
+          'bottom accessory, but they leave no room for it: its top edge would '
+          'sit at ${snackbarTop.toStringAsFixed(1)}, above the top of the '
+          'scaffold body.',
         ),
-        ErrorHint('Consider making the bottom shorter, or giving the StreamScaffold more height.'),
+        ErrorHint(
+          'Consider making the bottom or the bottom accessory shorter, or giving '
+          'the StreamScaffold more height.',
+        ),
       ]);
     }());
   }
