@@ -344,10 +344,6 @@ PreferredSizeWidget _demoAppBar(
   );
 }
 
-/// A stateful [StreamBottomNavBar] demo for the scaffold's bottom slot. When
-/// [floating] it renders as a translucent pill over the content whose measured
-/// height becomes the body's bottom inset; otherwise it's a docked bar below the
-/// body.
 // A banner floating above the bottom slot, inset from the edges.
 class _DemoAccessory extends StatelessWidget {
   const _DemoAccessory();
@@ -363,6 +359,10 @@ class _DemoAccessory extends StatelessWidget {
   }
 }
 
+/// A stateful [StreamBottomNavBar] demo for the scaffold's bottom slot. When
+/// [floating] it renders as a translucent pill over the content whose measured
+/// height becomes the body's bottom inset; otherwise it's a docked bar below the
+/// body.
 class _DemoBottomNav extends StatefulWidget {
   const _DemoBottomNav({required this.floating});
 

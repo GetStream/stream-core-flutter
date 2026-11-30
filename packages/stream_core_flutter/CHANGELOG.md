@@ -28,8 +28,8 @@
 
 ### 🔄 Changed
 
-- `StreamSnackbarPopup` inside a `StreamScaffold` leaves its snackbars to the scaffold, unless created with
-  `StreamSnackbarPopup.withState`.
+- `StreamSnackbarPopup` inside a `StreamScaffold` now shows its snackbars above the scaffold's `bottom`, ignoring
+  `placement`. Use `StreamSnackbarPopup.withState` to keep them next to the popup.
 - `StreamMessageMetadata` reverses an end-aligned row to edited, status and
   timestamp, then username (previously username first). Start-aligned rows
   are unchanged.

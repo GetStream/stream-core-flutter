@@ -409,7 +409,8 @@ enum StreamSnackbarPopupPlacement {
 /// usage, construct with [withState] and hold a reference yourself.
 ///
 /// Inside a `StreamScaffold`, a popup created without [withState] leaves its
-/// snackbars to the scaffold, which shows them above its bottom.
+/// snackbars to the scaffold, which shows them above its bottom and ignores
+/// [placement].
 ///
 /// {@tool snippet}
 ///

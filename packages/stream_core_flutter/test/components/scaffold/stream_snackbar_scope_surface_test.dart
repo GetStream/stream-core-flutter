@@ -46,6 +46,50 @@ void main() {
     expect(_snackbarRect(tester).bottom, _rectOf(tester, accessoryKey).top - _kMargin);
   });
 
+  testWidgets('StreamScaffold shows the snackbars of a popup in its body above its bottom', (tester) async {
+    final popupKey = GlobalKey();
+    final bottomKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: Center(
+          child: StreamSnackbarPopup(
+            child: SizedBox(key: popupKey, height: _kBarHeight),
+          ),
+        ),
+        bottom: SizedBox(key: bottomKey, height: _kBarHeight),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_snackbarRect(tester).bottom, _rectOf(tester, bottomKey).top - _kMargin);
+  });
+
+  testWidgets('StreamScaffold leaves the snackbars of a popup under another messenger to the popup', (tester) async {
+    final outerMessenger = StreamSnackbarMessenger();
+    addTearDown(outerMessenger.dispose);
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: StreamSnackbarPopup.withState(
+          messenger: outerMessenger,
+          child: Center(
+            child: StreamSnackbarPopup(
+              child: SizedBox(key: popupKey, height: _kBarHeight),
+            ),
+          ),
+        ),
+        bottom: const SizedBox(height: _kBarHeight),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_snackbarRect(tester).bottom, _rectOf(tester, popupKey).top - _kMargin);
+  });
+
   testWidgets('StreamScaffold leaves the snackbars of a popup with its own messenger to the popup', (tester) async {
     final popupMessenger = StreamSnackbarMessenger();
     addTearDown(popupMessenger.dispose);

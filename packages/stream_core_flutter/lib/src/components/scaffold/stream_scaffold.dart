@@ -36,11 +36,14 @@ import '../toolbar/stream_app_bar.dart';
 /// * [StreamSurfaceStyle.floating] on the app bar — the body extends *behind*
 ///   the app bar; the body's `MediaQuery.padding.top` is set to the app-bar
 ///   height so content rests clear of the bar.
-/// * [StreamSurfaceStyle.floating] on the bottom widget — the body extends *behind* the bottom
-///   widget; the body's `MediaQuery.padding.bottom` is set to the measured height
-///   of that widget.
+/// * [StreamSurfaceStyle.floating] on the bottom widget — the body extends
+///   *behind* the bottom widget; the body's `MediaQuery.padding.bottom` is set
+///   to the measured height of that widget.
 /// * `regular` for either slot — no overlap; the slot occupies its own space
-///   and the corresponding inset is `0.0`.
+///   and adds no inset of its own.
+///
+/// A [bottomAccessory] adds its height plus a gap to the bottom inset in either
+/// style.
 ///
 /// This resolution does not read a `style` set directly on the slot widget. A bar
 /// or composer that pins its own `surfaceStyle` can float while this scaffold
@@ -122,7 +125,8 @@ class StreamScaffold extends StatelessWidget {
   /// The primary content of the scaffold.
   ///
   /// The body's [MediaQuery] padding is enlarged by the extent of any floating
-  /// bar so standard scrollables inset their content automatically.
+  /// bar and the [bottomAccessory] so standard scrollables inset their content
+  /// automatically.
   final Widget body;
 
   /// An optional widget displayed at the bottom of the scaffold.
@@ -137,10 +141,10 @@ class StreamScaffold extends StatelessWidget {
 
   /// An optional widget that floats over the [body], right above [bottom].
   ///
-  /// It floats whatever the [bottomSurfaceStyle]. The body's bottom padding
-  /// grows by its height plus a gap, so scrollables rest clear of it, and
-  /// snackbars rest on it. It spans the full width with no vertical
-  /// [MediaQuery] padding, so consider wrapping it in a [Padding] for side
+  /// It floats whatever the [bottomSurfaceStyle], resting on the bottom safe
+  /// area when there is no [bottom]. Snackbars rest on it, and the body's
+  /// bottom padding grows by its height plus a gap so scrollables clear it. It
+  /// spans the full width, so consider wrapping it in a [Padding] for side
   /// margins.
   final Widget? bottomAccessory;
 
@@ -338,8 +342,8 @@ class _StreamScaffoldBody extends StatelessWidget {
         accessoryGap: context.streamSpacing.md,
       ),
       children: [
-        // Always first and always built, so the body keeps its element when
-        // the other slots come and go.
+        // Always wrapped, so the body keeps its state when the other slots
+        // come and go.
         LayoutId(
           id: _Slot.body,
           child: _BodyInsets(isDocked: isDocked, child: child),
