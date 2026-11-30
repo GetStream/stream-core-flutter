@@ -408,6 +408,9 @@ enum StreamSnackbarPopupPlacement {
 /// `StreamSnackbarMessenger.of(context).show(...)`. For fire-from-outside
 /// usage, construct with [withState] and hold a reference yourself.
 ///
+/// Inside a `StreamScaffold`, a popup created without [withState] leaves its
+/// snackbars to the scaffold, which shows them above its bottom.
+///
 /// {@tool snippet}
 ///
 /// Auto-managed state — descendants fire via context:
@@ -491,9 +494,24 @@ class _StreamSnackbarPopupState extends State<StreamSnackbarPopup> {
     super.dispose();
   }
 
+  // The messenger of the StreamScaffold this popup leaves its snackbars to, or
+  // null when it shows them itself.
+  StreamSnackbarMessenger? _surfaceMessengerOf(BuildContext context) {
+    if (widget.externalMessenger != null) return null;
+    final scope = _SnackbarSurfaceMarker.maybeOf(context);
+    if (scope == null) return null;
+
+    final messenger = scope._effectiveMessenger;
+    // A host between the scaffold and this popup keeps its snackbars here.
+    if (StreamSnackbarMessenger.maybeOf(context) != messenger) return null;
+    return messenger;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final messenger = _effectiveMessenger;
+    final surfaceMessenger = _surfaceMessengerOf(context);
+    final messenger = surfaceMessenger ?? _effectiveMessenger;
+    // Built the same either way, so the child keeps its state.
     return _StreamSnackbarHostProvider(
       messenger: messenger,
       child: CompositedTransformTarget(
@@ -501,6 +519,7 @@ class _StreamSnackbarPopupState extends State<StreamSnackbarPopup> {
         child: OverlayPortal(
           controller: _portalController,
           overlayChildBuilder: (overlayContext) {
+            if (surfaceMessenger != null) return const SizedBox.shrink();
             return _StreamSnackbarHostProvider(
               messenger: messenger,
               child: _SnackbarStage(
