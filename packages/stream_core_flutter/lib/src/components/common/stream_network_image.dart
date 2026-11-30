@@ -25,7 +25,8 @@ typedef StreamNetworkImageErrorBuilder = Widget Function(BuildContext context, O
 /// [StreamNetworkImage] loads and displays an image from a URL with built-in
 /// caching. If the image fails to load, it shows an error widget that can be
 /// tapped to retry the request. Except on web, an image with more pixels than
-/// 8192 by 8192 fails to load.
+/// 8192 by 8192, or an animated image with more than 4096 by 4096, fails to
+/// load.
 ///
 /// {@tool snippet}
 ///

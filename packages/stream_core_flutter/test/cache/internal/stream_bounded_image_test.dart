@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_core_flutter/src/cache/internal/stream_bounded_image.dart';
 
+import '../../helpers/animated_gif.dart';
 import '../../helpers/blank_png.dart';
 
 void main() {
@@ -34,6 +35,32 @@ void main() {
       _load(StreamBoundedImage(MemoryImage(blankPng(8193, 8193)), width: 100, height: 100)),
       throwsA(isA<Exception>().having((e) => '$e', 'message', contains('8193x8193'))),
     );
+  });
+
+  test('fails to load an animated image with more pixels than 4096 by 4096', () async {
+    await expectLater(
+      _load(StreamBoundedImage(MemoryImage(animatedGif(4097, 4097)), width: 100, height: 100)),
+      throwsA(isA<Exception>().having((e) => '$e', 'message', contains('4097x4097'))),
+    );
+  });
+
+  testWidgets('loads an animated image within 4096 by 4096', (tester) async {
+    ui.Image? image;
+    final stream = StreamBoundedImage(
+      MemoryImage(animatedGif(64, 64)),
+      width: 100,
+      height: 100,
+    ).resolve(ImageConfiguration.empty);
+    final listener = ImageStreamListener((info, _) => image ??= info.image);
+    stream.addListener(listener);
+    addTearDown(() => stream.removeListener(listener));
+
+    for (var i = 0; i < 100 && image == null; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+
+    expect((image?.width, image?.height), (64, 64));
   });
 
   test('decodes an image to fill a box it covers, keeping its aspect ratio', () async {

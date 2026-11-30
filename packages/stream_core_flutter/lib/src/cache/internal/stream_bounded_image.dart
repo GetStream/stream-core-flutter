@@ -25,7 +25,8 @@ class _ImageTooLargeException implements Exception {
 /// is decoded large enough to fill it, and with [BoxFit.none] it is decoded at
 /// its own size.
 ///
-/// An image with more pixels than [maxSourcePixels] fails to load.
+/// An image with more pixels than [maxSourcePixels], or an animated image with
+/// more than [maxAnimatedPixels], fails to load.
 ///
 /// See also:
 ///
@@ -60,6 +61,13 @@ class StreamBoundedImage extends ImageProvider<StreamBoundedImageKey> {
 
   /// The largest number of pixels an image can have and still be decoded.
   static const maxSourcePixels = 8192 * 8192;
+
+  /// The largest number of pixels an animated image can have and still be
+  /// decoded.
+  ///
+  /// Lower than [maxSourcePixels] because an animated image is decoded at its
+  /// full size, whatever size it is shown at.
+  static const maxAnimatedPixels = 4096 * 4096;
 
   /// The largest width or height an image is decoded to.
   static const maxDecodeSize = 4096;
@@ -117,12 +125,24 @@ class StreamBoundedImage extends ImageProvider<StreamBoundedImageKey> {
   @override
   ImageStreamCompleter loadImage(StreamBoundedImageKey key, ImageDecoderCallback decode) {
     _track(key._providerKey, key);
-    Future<ui.Codec> decodeBounded(ui.ImmutableBuffer buffer, {ui.TargetImageSizeCallback? getTargetSize}) {
+    Future<ui.Codec> decodeBounded(ui.ImmutableBuffer buffer, {ui.TargetImageSizeCallback? getTargetSize}) async {
       assert(
         getTargetSize == null,
         'StreamBoundedImage cannot be composed with another ImageProvider that applies getTargetSize.',
       );
-      return decode(buffer, getTargetSize: (width, height) => _targetSize(width, height, key));
+      var (sourceWidth, sourceHeight) = (0, 0);
+      final codec = await decode(
+        buffer,
+        getTargetSize: (width, height) {
+          (sourceWidth, sourceHeight) = (width, height);
+          return _targetSize(width, height, key);
+        },
+      );
+      if (codec.frameCount > 1 && sourceWidth * sourceHeight > maxAnimatedPixels) {
+        codec.dispose();
+        throw _ImageTooLargeException(sourceWidth, sourceHeight);
+      }
+      return codec;
     }
 
     return imageProvider.loadImage(key._providerKey, decodeBounded)..addEphemeralErrorListener(

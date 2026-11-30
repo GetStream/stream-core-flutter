@@ -37,7 +37,8 @@
   allows them; an `imageBuilder` alone no longer shows them.
 - Stream text now follows Material's default font family when the app sets
   none, which can render differently on web and desktop.
-- `StreamNetworkImage` fails to load an image with more pixels than 8192 by 8192, except on web.
+- `StreamNetworkImage` fails to load an image with more pixels than 8192 by 8192, or an animated image with more
+  than 4096 by 4096, except on web.
 - `StreamNetworkImage` given both `cacheWidth` and `cacheHeight` fits the image within them, keeping its aspect ratio,
   instead of stretching it to that size.
 - `StreamColors.transparent` is now `Colors.transparent` (transparent black)
