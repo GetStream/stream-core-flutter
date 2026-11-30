@@ -113,6 +113,23 @@ void main() {
     expect(_accessoryRect(tester).bottom, _screenHeight(tester) - _kKeyboard - _kBarHeight);
   });
 
+  testWidgets('StreamScaffold fits a bottom accessory taller than the space above a docked bottom', (tester) async {
+    final accessoryKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: const _Body(),
+        bottomAccessory: SizedBox(key: accessoryKey, height: 10000),
+        bottom: const SizedBox(height: _kBarHeight),
+      ),
+    );
+
+    final accessoryRect = _rectOf(tester, accessoryKey);
+    expect(accessoryRect.top, 0);
+    expect(accessoryRect.bottom, _screenHeight(tester) - _kBarHeight);
+  });
+
   testWidgets('StreamScaffold adds no inset for a bottom accessory with no height', (tester) async {
     await _pumpApp(
       tester,

@@ -277,35 +277,36 @@ class StreamScaffold extends StatelessWidget {
 // Layout slot identifiers used by the body and content delegates.
 enum _Slot { body, bottom, accessory, snackbar }
 
-// BoxConstraints that carry the measured height of a widget overlapping the
-// body's bottom, so a LayoutBuilder in the body can read it within the same
+// Custom BoxConstraints that carries the measured bottomHeight so a
+// LayoutBuilder inside the body can read it synchronously within the same
 // layout pass.
 //
-// == and hashCode include it, so the body lays out again whenever it changes.
-class _OverlapBoxConstraints extends BoxConstraints {
-  const _OverlapBoxConstraints({
+// == and hashCode are overridden to trigger a child re-layout whenever
+// bottomHeight changes, even when the outer size constraints are unchanged.
+class _BodyBoxConstraints extends BoxConstraints {
+  const _BodyBoxConstraints({
     super.minWidth,
     super.maxWidth,
     super.minHeight,
     super.maxHeight,
-    required this.overlap,
-  }) : assert(overlap >= 0, 'overlap must be non-negative');
+    required this.bottomHeight,
+  }) : assert(bottomHeight >= 0, 'bottomHeight must be non-negative');
 
-  // The measured height overlapping the body's bottom.
-  final double overlap;
+  // The measured height of the floating bottom slot.
+  final double bottomHeight;
 
   @override
   bool operator ==(Object other) {
     if (super != other) return false;
-    return other is _OverlapBoxConstraints && other.overlap == overlap;
+    return other is _BodyBoxConstraints && other.bottomHeight == bottomHeight;
   }
 
   @override
-  int get hashCode => Object.hash(super.hashCode, overlap);
+  int get hashCode => Object.hash(super.hashCode, bottomHeight);
 }
 
 // Measures the floating bottom, then lays the body out at full size annotated
-// with the bottom's height via _OverlapBoxConstraints, in a single pass.
+// with the bottom's height via _BodyBoxConstraints, in a single pass.
 class _StreamScaffoldBodyDelegate extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
@@ -317,12 +318,12 @@ class _StreamScaffoldBodyDelegate extends MultiChildLayoutDelegate {
     // sizing to its intrinsic extent.
     layoutChild(
       _Slot.body,
-      _OverlapBoxConstraints(
+      _BodyBoxConstraints(
         minWidth: size.width,
         maxWidth: size.width,
         minHeight: size.height,
         maxHeight: size.height,
-        overlap: bottomHeight,
+        bottomHeight: bottomHeight,
       ),
     );
     positionChild(_Slot.body, Offset.zero);
@@ -384,7 +385,7 @@ class _StreamScaffoldBody extends StatelessWidget {
           id: _Slot.body,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final bottomHeight = constraints is _OverlapBoxConstraints ? constraints.overlap : 0.0;
+              final bottomHeight = constraints is _BodyBoxConstraints ? constraints.bottomHeight : 0.0;
 
               // Publish the floating bottom bar's height through
               // MediaQuery.padding.bottom so standard scrollables (ListView /
@@ -440,14 +441,14 @@ class _StreamScaffoldContent extends StatelessWidget {
           id: _Slot.body,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final accessoryHeight = constraints is _OverlapBoxConstraints ? constraints.overlap : 0.0;
+              final bottomHeight = constraints is _BodyBoxConstraints ? constraints.bottomHeight : 0.0;
 
-              // Grows the body's bottom inset by the accessory, so its
-              // scrollables rest clear of it.
+              // Publish the height from the bottom up to the accessory's top
+              // through MediaQuery.padding.bottom, so scrollables rest clear of
+              // it.
               final mediaQuery = MediaQuery.of(context);
-              final padding = mediaQuery.padding;
-              final effectivePadding = padding.copyWith(
-                bottom: padding.bottom + accessoryHeight,
+              final effectivePadding = mediaQuery.padding.copyWith(
+                bottom: math.max(mediaQuery.padding.bottom, bottomHeight),
               );
 
               return MediaQuery(
@@ -505,19 +506,22 @@ class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
   void performLayout(Size size) {
     var accessoryHeight = 0.0;
     if (hasChild(_Slot.accessory)) {
-      final accessorySize = layoutChild(_Slot.accessory, BoxConstraints.tightFor(width: size.width));
-      accessoryHeight = accessorySize.height;
-      positionChild(_Slot.accessory, Offset(0, size.height - bottomInset - accessoryHeight));
+      // Full width, and no taller than the space above the bottom inset.
+      final accessoryConstraints = BoxConstraints.tightFor(width: size.width).copyWith(
+        maxHeight: math.max(0, size.height - bottomInset),
+      );
+      accessoryHeight = layoutChild(_Slot.accessory, accessoryConstraints).height;
+      positionChild(_Slot.accessory, Offset(0, math.max(0, size.height - bottomInset - accessoryHeight)));
     }
 
     // The body takes the region's constraints as they came, so a body that
     // shrink-wraps does so exactly as it would without the other slots.
-    final bodyConstraints = _OverlapBoxConstraints(
+    final bodyConstraints = _BodyBoxConstraints(
       minWidth: _constraints.minWidth,
       maxWidth: size.width,
       minHeight: _constraints.minHeight,
       maxHeight: size.height,
-      overlap: accessoryHeight,
+      bottomHeight: bottomInset + accessoryHeight,
     );
     layoutChild(_Slot.body, bodyConstraints);
     positionChild(_Slot.body, Offset.zero);
