@@ -1,13 +1,8 @@
 name: Setup Melos
 description: >
-  Installs Melos at the version the workspace locks, then bootstraps the
-  workspace. Run setup-flutter first.
-
-# Runs on any runner: it makes no GitHub API call.
-#
-# The version comes from the root pubspec.lock unless given, so CI installs
-# what the workspace resolves, a pub dependency update moves it, and a new Melos
-# release on pub.dev never reaches CI unreviewed.
+  Installs Melos at the version the root pubspec.lock locks, so a new Melos
+  release never reaches CI unreviewed, then bootstraps the workspace. Run
+  setup-flutter first.
 
 inputs:
   melos-version:
@@ -80,9 +75,6 @@ runs:
           flutter pub global activate "$name" "$version"
         done <<< "$TOOLS"
 
-    # Through `pub global run` rather than a bare `melos`, so it does not depend
-    # on the pub-cache bin directory being on PATH, which differs between the
-    # Linux, macOS and Windows runners.
     - name: 🧩 Bootstrap Workspace
       if: ${{ inputs.bootstrap == 'true' }}
       shell: bash

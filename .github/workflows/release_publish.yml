@@ -3,23 +3,20 @@ name: release_publish
 on:
   push:
     tags:
-      # <pkg>-vX.Y.Z plus any pre-release (-…) or build (+…) suffix — matches
-      # pub.dev's suggested OIDC tag pattern; the parse step validates the rest.
+      # <pkg>-vX.Y.Z[-pre][+build]; the parse step validates the rest.
       - '*-v[0-9]+.[0-9]+.[0-9]+*'
   workflow_dispatch: # manual re-runs against a tag ref
 
 concurrency:
-  # false: don't let a re-run cancel an in-flight publish of the same tag.
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: false # never cancel a publish in flight
 
 permissions: {}
 
 jobs:
   release:
     name: Publish to pub.dev
-    # Publishing waits for a flutter-developers approval, and pub.dev only
-    # accepts uploads from this environment.
+    # Waits for a flutter-developers approval; pub.dev accepts uploads only from here.
     environment: pub.dev
     outputs:
       package: ${{ steps.parse.outputs.package }}
@@ -29,13 +26,9 @@ jobs:
       id-token: write # OIDC auth to pub.dev
     runs-on:
       group: github-public-amd64
-    # Waiting for in-workspace dependencies (up to 15 minutes) and confirming
-    # the publish (up to 5) come on top of setup.
     timeout-minutes: 30
     steps:
       - name: 📚 Checkout
-        # Default GITHUB_TOKEN: this job never pushes to git (the release step
-        # passes its own token), so no bot PAT sits in git config during setup.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -50,7 +43,6 @@ jobs:
           ref="${GITHUB_REF#refs/tags/}"
           echo "📦 Tag: $ref"
 
-          # <package>-v<semver>, with optional pre-release (-…) and build (+…) suffixes.
           if [[ ! "$ref" =~ ^([a-z0-9_]+)-v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?)$ ]]; then
             echo "::error ::Tag '$ref' does not match '<package>-v<semver>'."
             exit 1
@@ -59,22 +51,20 @@ jobs:
           pkg="${BASH_REMATCH[1]}"
           version="${BASH_REMATCH[2]}"
 
-          # Find the package's pubspec by name — melos isn't installed yet, and a
-          # package's directory may differ from its name.
+          # By name: melos isn't installed yet, and a directory may differ from its package.
           pubspec="$(grep -rlE "^name:[[:space:]]+$pkg\$" --include=pubspec.yaml packages/ 2>/dev/null | head -n1)"
           if [[ -z "$pubspec" ]]; then
             echo "::error ::No package named '$pkg' found under packages/."
             exit 1
           fi
 
-          # Guard a stray tag: pubspec version must equal the tag version.
           pubspec_version="$(grep -E '^version:' "$pubspec" | head -n1 | sed -E 's/^version:[[:space:]]*//')"
           if [[ "$pubspec_version" != "$version" ]]; then
             echo "::error ::Tag version ($version) does not match $pubspec version ($pubspec_version)."
             exit 1
           fi
 
-          # Pre-release = a hyphen suffix, ignoring any build-metadata (+…) part.
+          # A hyphen before any +build suffix.
           is_prerelease=$([[ "${version%%+*}" == *-* ]] && echo true || echo false)
 
           {
@@ -94,23 +84,20 @@ jobs:
         uses: ./.github/actions/setup-melos
 
       - name: 🌵 Dry Run
-        # MELOS_PACKAGES scopes lint:pub to the tagged package.
         run: melos run lint:pub
         env:
           MELOS_PACKAGES: ${{ steps.parse.outputs.package }}
 
       - name: ⏳ Wait for in-workspace dependencies
-        # A dependent can reach pub.dev before its dependency is indexed (each
-        # runs separately), which the server rejects. Wait via the per-version
-        # endpoint — fresh in CI, unlike the listing `melos --published` reads.
+        # pub.dev rejects a package whose in-workspace dependency it hasn't indexed yet.
+        # The per-version endpoint is fresh, unlike what `melos --published` reads.
         shell: bash
         env:
           PKG: ${{ steps.parse.outputs.package }}
         run: |
           set -euo pipefail
 
-          # Deps from the graph, versions from list --json. Skip private deps —
-          # they never publish, so waiting on one would hang until timeout.
+          # Private dependencies never publish, so they are skipped.
           info="$(melos list --json 2>/dev/null)"
           raw="$(melos list --graph 2>/dev/null | awk '/^\{/{f=1} f{print} /^\}$/{f=0}' \
             | jq -r --arg p "$PKG" '.[$p] // [] | .[]')"
@@ -137,9 +124,7 @@ jobs:
           done
 
       - name: 📢 Publish to pub.dev
-        # Idempotent by pub.dev state, not `melos --no-published` (which lags in
-        # CI): skip if the version is already live, else publish and confirm it
-        # landed before the release is cut.
+        # Idempotent by asking pub.dev; `melos --no-published` lags in CI.
         shell: bash
         env:
           PKG: ${{ steps.parse.outputs.package }}
@@ -150,7 +135,6 @@ jobs:
           enc="${VERSION//+/%2B}" # url-encode a build-metadata '+'
           url="https://pub.dev/api/packages/$PKG/versions/$enc"
 
-          # Already live? Nothing to do — a genuinely idempotent re-run.
           if curl -sfL --connect-timeout 10 --max-time 30 -o /dev/null "$url"; then
             echo "✅ $PKG v$VERSION is already on pub.dev; nothing to publish."
             exit 0
@@ -159,8 +143,7 @@ jobs:
           echo "📦 Publishing $PKG v$VERSION…"
           melos run release:pub
 
-          # Confirm it actually landed before the release is cut (guards a no-op
-          # publish from producing a Release for a version that isn't on pub.dev).
+          # So a no-op publish never cuts a Release.
           echo "⏳ Confirming $PKG v$VERSION is live…"
           deadline=$((SECONDS + 300)) # 5 minutes
           until curl -sfL --connect-timeout 10 --max-time 30 -o /dev/null "$url"; do
@@ -179,19 +162,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Resolve location from melos (dir name may differ from package name).
           pkg_path="$(melos list --json 2>/dev/null | jq -r --arg n "$PKG" '.[] | select(.name==$n) | .location')"
           rel_path="${pkg_path#"$GITHUB_WORKSPACE"/}"
           changelog="$pkg_path/CHANGELOG.md"
           notes_file="$RUNNER_TEMP/release_notes.md"
 
-          # Match the version *token* ($2) so a dated heading still matches and
-          # "0.4.0" never matches "0.4.00".
+          # By token, so a dated heading matches and 0.4.0 never matches 0.4.00.
           if [[ -f "$changelog" ]]; then
             awk -v ver="$VERSION" '/^## /{flag=($2==ver); next} flag' "$changelog" > "$notes_file"
           fi
 
-          # Publish is irreversible; never fail the release on a missing heading.
+          # The publish can't be undone, so a missing heading never fails the release.
           if [[ ! -s "$notes_file" ]]; then
             echo "See [CHANGELOG](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/$rel_path/CHANGELOG.md)." > "$notes_file"
           fi
@@ -210,7 +191,6 @@ jobs:
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
-          # Only what creating a release needs, whatever else the app may do.
           permission-contents: write
 
       - name: 🚀 Create GitHub Release
@@ -223,15 +203,11 @@ jobs:
           make_latest: false # independent versioning: no single "latest" release
           token: ${{ steps.ci-bot-token.outputs.token }}
 
-  # The gallery shows stream_core_flutter's components, so prod follows its
-  # releases: only once the approval, the pub.dev publish and the GitHub
-  # Release have gone through. Pre-releases are skipped. To redeploy prod, run
-  # this workflow again on the tag: a version already on pub.dev is skipped.
+  # Prod follows stable stream_core_flutter releases. To redeploy, re-run this on the tag.
   gallery:
     name: Deploy the Gallery to flutter.getstream.io
     needs: release
     if: needs.release.outputs.package == 'stream_core_flutter' && needs.release.outputs.prerelease == 'false'
-    # Builds and deploys to Google Cloud without a GitHub API call, so a free runner works.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:

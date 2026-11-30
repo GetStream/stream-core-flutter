@@ -1,33 +1,19 @@
 name: pr_review_labels
 
-# Reusable workflow that keeps three status labels in sync with the review
-# state of a pull request:
+# Keeps a pull request's review labels in sync:
+#   ready    - waiting for review: on open or leaving draft, or added by hand once feedback is addressed.
+#   pending  - a reviewer commented or requested changes.
+#   approved - a reviewer approved; dropped on changes requested or when no approval remains.
+# Reviews by the author or bots are ignored. Forks get a read-only token, so aren't labelled.
 #
-#   ready    - the pull request is waiting for a review. Added when it opens
-#              as or leaves draft, or by hand once review feedback has been
-#              addressed. Adding it removes "pending"; converting to draft
-#              removes it.
-#   pending  - replaces "ready" as soon as a reviewer leaves a comment or
-#              requests changes without approving.
-#   approved - replaces "ready" when a reviewer approves. Removed when a
-#              reviewer requests changes, or when the approval is dismissed
-#              and no other approval remains.
-#
-# Comments made by the pull request author or by bots never change the labels.
-# Missing labels are created on first use.
-#
-# Call it from a workflow that runs on `pull_request_review` with the types
-# `submitted` and `dismissed`, and on `pull_request` with the types `opened`,
-# `labeled`, `ready_for_review` and `converted_to_draft`, and grants `contents: read`,
-# `issues: write` and `pull-requests: write`.
-#
-# Fork pull requests get a read-only token, so they aren't labelled.
+# Call on `pull_request_review` (submitted, dismissed) and `pull_request` (opened, labeled,
+# ready_for_review, converted_to_draft), granting contents: read, issues: write, pull-requests: write.
 
 on:
   workflow_call:
 
 jobs:
-  # The author marked the pull request "ready" again, so review feedback is addressed.
+  # "ready" added by hand: feedback is addressed.
   drop_pending:
     name: Drop the Pending Label
     if: >-
@@ -65,8 +51,7 @@ jobs:
 
   sync_labels:
     name: Sync Review Labels
-    # Reviews by the pull request author or by bots never change the labels,
-    # so they're skipped here and can't cancel a run that does.
+    # Author and bot reviews are skipped here, so they can't cancel a run that matters.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       ((github.event_name == 'pull_request_review' &&
@@ -76,8 +61,7 @@ jobs:
         github.event.action == 'opened' ||
         github.event.action == 'ready_for_review' ||
         github.event.action == 'converted_to_draft')
-    # One run per pull request at a time; a newer event cancels the in-flight
-    # run. Job-level so unrelated label events never cancel it.
+    # Per job, so unrelated label events never cancel it.
     concurrency:
       group: pr-review-labels-${{ github.event.pull_request.number }}
       cancel-in-progress: true

@@ -5,15 +5,13 @@ on: workflow_dispatch
 permissions:
   contents: read
 
-# A newer run on the same branch replaces an older one; the older one's commit
-# would be refused anyway once the branch moves.
+# A newer run on the branch replaces an older one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # Renders on a free runner, the one `test` in stream_core_flutter_workflow.yml
-  # compares on; change both together.
+  # Same runner as stream_core_flutter_workflow's test job; change both together.
   render:
     name: Render Goldens
     runs-on: ubuntu-latest

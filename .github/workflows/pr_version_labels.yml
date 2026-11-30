@@ -1,18 +1,10 @@
 name: pr_version_labels
 
-# Reusable workflow that labels a pull request with the major version it
-# targets, such as `v10`:
+# Labels a pull request with the major version it targets, such as `v10`: a `v<N>` base
+# branch, the default branch's `version-file` major, or a stack's base. Forks aren't labelled.
 #
-#   - A branch named like a version (`v9`, `v11`) gives its own name.
-#   - The default branch gives the major of the version in `version-file`.
-#   - A stacked pull request gives the version of the stack's base.
-#
-# A version label that no longer matches is removed, and a missing one is
-# created. Call it from a workflow that runs on `pull_request` with at least
-# the types `opened`, `reopened` and `edited`, and grants `contents: read`,
-# `issues: write` and `pull-requests: write`.
-#
-# Fork pull requests get a read-only token, so they aren't labelled.
+# Call on `pull_request` (opened, reopened, edited), granting
+# contents: read, issues: write, pull-requests: write.
 
 on:
   workflow_call:
@@ -25,8 +17,7 @@ on:
 jobs:
   version_label:
     name: Label the Version Bump
-    # Runs when a pull request opens or changes base; other events are ignored,
-    # so it can share a caller with workflows triggered by more events.
+    # Ignores other events, so it can share a caller with other workflows.
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&

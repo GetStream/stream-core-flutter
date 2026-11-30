@@ -1,16 +1,8 @@
 name: Bootstrap Workspace
 description: >
-  Installs Flutter and the locked Melos, and bootstraps the melos workspace, so
-  every package resolves its sibling packages from this repository instead of
-  pub.dev.
-
-# NOTE: the calling job must check the repository out first — a local action
-# cannot check out the repository it lives in.
-#
-# Bootstrapping is what writes the melos-managed `pubspec_overrides.yaml` files,
-# which are gitignored. Without it, a plain `flutter pub get` in an example app
-# resolves the very plugin it is supposed to be testing from pub.dev instead of
-# from this checkout.
+  Installs Flutter and the locked Melos, and bootstraps the workspace, so every
+  package resolves its siblings from this checkout instead of pub.dev. Check the
+  repository out first.
 
 inputs:
   flutter-channel:

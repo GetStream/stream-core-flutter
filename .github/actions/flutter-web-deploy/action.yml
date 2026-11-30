@@ -4,12 +4,7 @@ description: >
   `service-account` from flutter-web-target. Prod and beta deploys also remove
   the app's pull request builds that were last deployed over 30 days ago.
 
-# The job needs `id-token: write` and the GitHub environment that
-# flutter-web-target names for the account: the identity provider only admits
-# runs in it. Fork pull requests can't deploy: their runs get no identity token.
-# It needs a Linux runner: the cleanup of old pull request builds uses GNU
-# `date -d`. It makes no GitHub API call, so a standard runner such as
-# `ubuntu-latest` works.
+# Needs `id-token: write`, the environment flutter-web-target names, and Linux (GNU `date -d`).
 
 inputs:
   path:
@@ -44,12 +39,8 @@ runs:
     - name: ☁️ Setup gcloud
       uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
-    # A prod folder holds the beta build in beta/ and the pull request builds
-    # in pr/, so the sync leaves those alone.
-    #
-    # index.html is also served for every app route, and a revalidation of
-    # such a route comes back as an empty 200. It is uploaded last, after the
-    # files it loads, and never stored by the browser.
+    # Leaves beta/ and pr/ alone. index.html goes last and uncached: a revalidated
+    # route comes back as an empty 200.
     - name: 🚀 Deploy
       shell: bash
       env:
@@ -64,9 +55,7 @@ runs:
         gcloud storage cp "$BUILD_DIR/index.html" "gs://stream-flutter-web/$WEB_PATH/index.html" \
           --cache-control="no-store"
 
-    # flutter-web-remove removes a build with its pull request; this removes
-    # the ones left behind. Every deploy uploads index.html again, so its date
-    # is the build's last deploy.
+    # Builds left behind by flutter-web-remove. index.html's date is the last deploy.
     - name: 🧹 Remove Pull Request Builds Older Than 30 Days
       if: ${{ !contains(inputs.path, '/pr/') }}
       shell: bash
@@ -76,9 +65,7 @@ runs:
         set -euo pipefail
         app=${WEB_PATH%%/*}
         cutoff=$(date -u -d '30 days ago' +%s)
-        # With no pull request build the listing fails with "matched no
-        # objects". Any other failure, here or removing a build, is a warning:
-        # the deploy itself is done.
+        # No builds fails with "matched no objects"; anything else only warns, as the deploy is done.
         errors=$(mktemp)
         if ! builds=$(gcloud storage ls --long "gs://stream-flutter-web/$app/pr/*/index.html" 2>"$errors"); then
           if ! grep -qiE 'matched no objects|no urls matched' "$errors"; then

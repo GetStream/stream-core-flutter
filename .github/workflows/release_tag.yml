@@ -10,14 +10,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
-# Tags are pushed with the CI bot's app token; GITHUB_TOKEN isn't used.
+# Tags are pushed with the CI bot's app token.
 permissions: {}
 
 jobs:
   release:
     name: Tag Unpublished Packages
-    # Manual dispatch, or a commit whose message starts `chore(<scope>): release`
-    # (no regex in GH expressions). A manual run tags whatever is unpublished.
+    # A release commit, or a manual run, which tags whatever is unpublished.
     if: "${{ github.event_name == 'workflow_dispatch' || (startsWith(github.event.head_commit.message, 'chore(') && contains(github.event.head_commit.message, '): release')) }}"
     runs-on:
       group: github-public-amd64
@@ -29,8 +28,7 @@ jobs:
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
-          # Only what pushing tags needs, whatever else the app may do. The token
-          # stays in git config for the push, so it carries no more than that.
+          # Only what pushing tags needs; this token stays in git config.
           permission-contents: write
 
       - name: 📚 Checkout
@@ -49,9 +47,7 @@ jobs:
           bootstrap: "false"
 
       - name: 🏷️ Tag Unpublished Packages
-        # Tag every unpublished package (state-derived, not from the commit msg)
-        # and push each in dependency order, one per event. An existing tag (e.g.
-        # a stale one on an old commit) fails `git tag` and is skipped with a warning.
+        # Each unpublished package, in dependency order; an existing tag is skipped.
         shell: bash
         run: |
           set -euo pipefail
