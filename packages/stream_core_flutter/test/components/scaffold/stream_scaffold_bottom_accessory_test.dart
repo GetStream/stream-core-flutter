@@ -18,7 +18,7 @@ void main() {
     expect(_accessoryRect(tester).bottom, _rectOf(tester, bottomKey).top);
   });
 
-  testWidgets('StreamScaffold insets the body by the bottom accessory above a docked bottom', (tester) async {
+  testWidgets('StreamScaffold insets the body by the bottom accessory and a gap above a docked bottom', (tester) async {
     await _pumpApp(
       tester,
       home: const StreamScaffold(
@@ -28,7 +28,7 @@ void main() {
       ),
     );
 
-    expect(_bodyPadding(tester).bottom, _kAccessoryHeight);
+    expect(_bodyPadding(tester).bottom, _kAccessoryHeight + _gap(tester));
   });
 
   testWidgets('StreamScaffold rests the bottom accessory on a floating bottom', (tester) async {
@@ -47,7 +47,7 @@ void main() {
     expect(_accessoryRect(tester).bottom, _rectOf(tester, bottomKey).top);
   });
 
-  testWidgets('StreamScaffold insets the body by a floating bottom and the bottom accessory', (tester) async {
+  testWidgets('StreamScaffold insets the body by a floating bottom, the bottom accessory and a gap', (tester) async {
     await _pumpApp(
       tester,
       home: const StreamScaffold(
@@ -58,7 +58,7 @@ void main() {
       ),
     );
 
-    expect(_bodyPadding(tester).bottom, _kBarHeight + _kAccessoryHeight);
+    expect(_bodyPadding(tester).bottom, _kBarHeight + _kAccessoryHeight + _gap(tester));
   });
 
   testWidgets('StreamScaffold without a bottom rests the bottom accessory on the bottom inset', (tester) async {
@@ -72,7 +72,9 @@ void main() {
     expect(_accessoryRect(tester).bottom, _screenHeight(tester) - _kHomeIndicator);
   });
 
-  testWidgets('StreamScaffold without a bottom insets the body by the bottom inset and the accessory', (tester) async {
+  testWidgets('StreamScaffold without a bottom insets the body by the bottom inset, the accessory and a gap', (
+    tester,
+  ) async {
     _setViewPadding(tester, bottom: _kHomeIndicator);
 
     await _pumpApp(
@@ -80,7 +82,7 @@ void main() {
       home: const StreamScaffold(body: _Body(), bottomAccessory: _Accessory()),
     );
 
-    expect(_bodyPadding(tester).bottom, _kHomeIndicator + _kAccessoryHeight);
+    expect(_bodyPadding(tester).bottom, _kHomeIndicator + _kAccessoryHeight + _gap(tester));
   });
 
   testWidgets('StreamScaffold floats the bottom accessory over the body', (tester) async {
@@ -233,6 +235,9 @@ void _setKeyboard(WidgetTester tester, {required double height}) {
 double _screenHeight(WidgetTester tester) => tester.view.physicalSize.height / tester.view.devicePixelRatio;
 
 Rect _accessoryRect(WidgetTester tester) => tester.getRect(find.byType(_Accessory));
+
+// The gap the scaffold keeps between the body and the accessory.
+double _gap(WidgetTester tester) => tester.element(find.byType(_Body)).streamSpacing.md;
 
 EdgeInsets _bodyPadding(WidgetTester tester) => MediaQuery.paddingOf(tester.element(find.byType(_Body)));
 

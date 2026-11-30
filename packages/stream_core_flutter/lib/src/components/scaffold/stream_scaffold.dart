@@ -137,10 +137,11 @@ class StreamScaffold extends StatelessWidget {
 
   /// An optional widget that floats over the [body], right above [bottom].
   ///
-  /// It floats whatever the [bottomSurfaceStyle], and the body's bottom padding
-  /// grows by its height, so scrollables and snackbars rest clear of it. It
-  /// spans the full width with no vertical [MediaQuery] padding, so consider
-  /// wrapping it in a [Padding] for margins.
+  /// It floats whatever the [bottomSurfaceStyle]. The body's bottom padding
+  /// grows by its height plus a gap, so scrollables rest clear of it, and
+  /// snackbars rest on it. It spans the full width with no vertical
+  /// [MediaQuery] padding, so consider wrapping it in a [Padding] for side
+  /// margins.
   final Widget? bottomAccessory;
 
   /// A panel displayed to the side of the [body], often hidden on mobile
@@ -435,6 +436,7 @@ class _StreamScaffoldContent extends StatelessWidget {
     return CustomMultiChildLayout(
       delegate: _StreamScaffoldContentDelegate(
         bottomInset: MediaQuery.paddingOf(context).bottom,
+        accessoryGap: context.streamSpacing.md,
       ),
       children: [
         LayoutId(
@@ -486,12 +488,16 @@ class _StreamScaffoldContent extends StatelessWidget {
 }
 
 // Fills the region, rests the accessory on [bottomInset], lays the body out
-// within the region's constraints and stacks the snackbar upwards from the
-// accessory.
+// within the region's constraints, [accessoryGap] clear of the accessory, and
+// stacks the snackbar upwards from the accessory.
 class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
-  _StreamScaffoldContentDelegate({required this.bottomInset});
+  _StreamScaffoldContentDelegate({
+    required this.bottomInset,
+    required this.accessoryGap,
+  });
 
   final double bottomInset;
+  final double accessoryGap;
 
   // The constraints the region was given, recorded for the body.
   var _constraints = const BoxConstraints();
@@ -521,7 +527,8 @@ class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
       maxWidth: size.width,
       minHeight: _constraints.minHeight,
       maxHeight: size.height,
-      bottomHeight: bottomInset + accessoryHeight,
+      // An accessory with no height adds no gap either.
+      bottomHeight: bottomInset + accessoryHeight + (accessoryHeight > 0 ? accessoryGap : 0),
     );
     layoutChild(_Slot.body, bodyConstraints);
     positionChild(_Slot.body, Offset.zero);
@@ -551,5 +558,7 @@ class _StreamScaffoldContentDelegate extends MultiChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_StreamScaffoldContentDelegate oldDelegate) => bottomInset != oldDelegate.bottomInset;
+  bool shouldRelayout(_StreamScaffoldContentDelegate oldDelegate) {
+    return bottomInset != oldDelegate.bottomInset || accessoryGap != oldDelegate.accessoryGap;
+  }
 }
