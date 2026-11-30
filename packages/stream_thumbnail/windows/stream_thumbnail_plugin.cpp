@@ -41,16 +41,15 @@ constexpr double kMaxOutputSize = 4096;
 //
 // It owns its message rather than leaving it to the base class: the Flutter
 // runner compiles every target with `_HAS_EXCEPTIONS=0`, and MSVC's
-// `std::exception` then only keeps the `const char*` it was handed, so
-// `what()` would dangle as soon as the string passed to `std::runtime_error`
-// went out of scope. Report `message()`, never `what()`.
+// `std::exception` then only keeps the `const char*` it was handed, which
+// would dangle once the string passed to it went out of scope.
 class ThumbnailException : public std::runtime_error {
  public:
   ThumbnailException(std::string code, std::string message)
-      : std::runtime_error(message), code_(std::move(code)), message_(std::move(message)) {}
+      : std::runtime_error(""), code_(std::move(code)), message_(std::move(message)) {}
 
   const std::string &code() const { return code_; }
-  const std::string &message() const { return message_; }
+  const char *what() const noexcept override { return message_.c_str(); }
 
  private:
   std::string code_;
@@ -472,7 +471,7 @@ void StreamThumbnailPlugin::ThumbnailData(const ThumbnailRequest &request,
     try {
       result(ErrorOr<std::vector<uint8_t>>(GenerateThumbnailData(request)));
     } catch (const ThumbnailException &e) {
-      result(ErrorOr<std::vector<uint8_t>>(FlutterError(e.code(), e.message())));
+      result(ErrorOr<std::vector<uint8_t>>(FlutterError(e.code(), e.what())));
     } catch (const std::exception &e) {
       // Anything unexpected (std::bad_alloc, ...) must still come back as a
       // Flutter-side error: an exception escaping the worker would terminate
@@ -488,7 +487,7 @@ void StreamThumbnailPlugin::ThumbnailFile(const ThumbnailRequest &request,
     try {
       result(ErrorOr<std::string>(WriteThumbnailFile(request)));
     } catch (const ThumbnailException &e) {
-      result(ErrorOr<std::string>(FlutterError(e.code(), e.message())));
+      result(ErrorOr<std::string>(FlutterError(e.code(), e.what())));
     } catch (const std::exception &e) {
       result(ErrorOr<std::string>(FlutterError("THUMBNAIL_ERROR", e.what())));
     }
