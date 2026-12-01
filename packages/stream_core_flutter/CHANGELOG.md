@@ -38,8 +38,8 @@
   timestamp, then username (previously username first). Start-aligned rows
   are unchanged.
 - `StreamTextInput`'s default border radius is now `StreamRadius.xl` (16) instead of `StreamRadius.lg` (12).
-- `StreamListTile` is now 48 tall instead of 56, with 12 between its slots instead of 8, 2 between title and
-  subtitle instead of 4, 20px icons and a caption-style description.
+- `StreamListTile` is now 48 tall instead of 56 (54 with a subtitle), with 12 between its slots instead of 8, 2
+  between title and subtitle instead of 4, 20px leading and trailing icons and a caption-style description.
 - `StreamMessageText` shows markdown images as links, labelled with their alt text or host, unless `showImage`
   allows them; an `imageBuilder` alone no longer shows them.
 - Stream text now follows Material's default font family when the app sets
