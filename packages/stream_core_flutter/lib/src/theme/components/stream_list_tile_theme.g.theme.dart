@@ -78,6 +78,8 @@ mixin _$StreamListTileThemeData {
         t,
       ),
       minTileHeight: lerpDouble$(a.minTileHeight, b.minTileHeight, t),
+      spacing: lerpDouble$(a.spacing, b.spacing, t),
+      iconSize: lerpDouble$(a.iconSize, b.iconSize, t),
       overlayColor: WidgetStateProperty.lerp<Color?>(
         a.overlayColor,
         b.overlayColor,
@@ -99,6 +101,8 @@ mixin _$StreamListTileThemeData {
     ShapeBorder? shape,
     EdgeInsetsGeometry? contentPadding,
     double? minTileHeight,
+    double? spacing,
+    double? iconSize,
     WidgetStateProperty<Color?>? overlayColor,
   }) {
     final _this = (this as StreamListTileThemeData);
@@ -115,6 +119,8 @@ mixin _$StreamListTileThemeData {
       shape: shape ?? _this.shape,
       contentPadding: contentPadding ?? _this.contentPadding,
       minTileHeight: minTileHeight ?? _this.minTileHeight,
+      spacing: spacing ?? _this.spacing,
+      iconSize: iconSize ?? _this.iconSize,
       overlayColor: overlayColor ?? _this.overlayColor,
     );
   }
@@ -148,6 +154,8 @@ mixin _$StreamListTileThemeData {
       shape: other.shape,
       contentPadding: other.contentPadding,
       minTileHeight: other.minTileHeight,
+      spacing: other.spacing,
+      iconSize: other.iconSize,
       overlayColor: other.overlayColor,
     );
   }
@@ -176,6 +184,8 @@ mixin _$StreamListTileThemeData {
         _other.shape == _this.shape &&
         _other.contentPadding == _this.contentPadding &&
         _other.minTileHeight == _this.minTileHeight &&
+        _other.spacing == _this.spacing &&
+        _other.iconSize == _this.iconSize &&
         _other.overlayColor == _this.overlayColor;
   }
 
@@ -196,6 +206,8 @@ mixin _$StreamListTileThemeData {
       _this.shape,
       _this.contentPadding,
       _this.minTileHeight,
+      _this.spacing,
+      _this.iconSize,
       _this.overlayColor,
     );
   }

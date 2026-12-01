@@ -106,6 +106,8 @@ class StreamListTileThemeData with _$StreamListTileThemeData {
     this.shape,
     this.contentPadding,
     this.minTileHeight,
+    this.spacing,
+    this.iconSize,
     this.overlayColor,
   });
 
@@ -156,8 +158,21 @@ class StreamListTileThemeData with _$StreamListTileThemeData {
   /// Defines the default internal padding of the tile's content.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// Defines the default minimum height of the tile.
+  /// Defines the default minimum height of the tile's content, inside
+  /// [contentPadding].
   final double? minTileHeight;
+
+  /// Defines the default gap between [StreamListTile.leading], the title column,
+  /// [StreamListTile.description] and [StreamListTile.trailing].
+  ///
+  /// Defaults to [StreamSpacing.sm].
+  final double? spacing;
+
+  /// Defines the default size of icons in [StreamListTile.leading] and
+  /// [StreamListTile.trailing].
+  ///
+  /// Defaults to `20`.
+  final double? iconSize;
 
   /// Defines the default overlay color for tile interactions.
   ///
