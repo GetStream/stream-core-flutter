@@ -120,6 +120,9 @@ mixin _$StreamModalWindowStyle {
         b.navItemStyle,
         t,
       ),
+      navItemMinHeight: lerpDouble$(a.navItemMinHeight, b.navItemMinHeight, t),
+      navItemIconSize: lerpDouble$(a.navItemIconSize, b.navItemIconSize, t),
+      navItemSpacing: lerpDouble$(a.navItemSpacing, b.navItemSpacing, t),
       contentPadding: EdgeInsetsGeometry.lerp(
         a.contentPadding,
         b.contentPadding,
@@ -134,6 +137,9 @@ mixin _$StreamModalWindowStyle {
     Color? sidebarBorderColor,
     EdgeInsetsGeometry? sidebarPadding,
     StreamListTileThemeData? navItemStyle,
+    double? navItemMinHeight,
+    double? navItemIconSize,
+    double? navItemSpacing,
     EdgeInsetsGeometry? contentPadding,
   }) {
     final _this = (this as StreamModalWindowStyle);
@@ -145,6 +151,9 @@ mixin _$StreamModalWindowStyle {
       sidebarBorderColor: sidebarBorderColor ?? _this.sidebarBorderColor,
       sidebarPadding: sidebarPadding ?? _this.sidebarPadding,
       navItemStyle: navItemStyle ?? _this.navItemStyle,
+      navItemMinHeight: navItemMinHeight ?? _this.navItemMinHeight,
+      navItemIconSize: navItemIconSize ?? _this.navItemIconSize,
+      navItemSpacing: navItemSpacing ?? _this.navItemSpacing,
       contentPadding: contentPadding ?? _this.contentPadding,
     );
   }
@@ -167,6 +176,9 @@ mixin _$StreamModalWindowStyle {
       sidebarPadding: other.sidebarPadding,
       navItemStyle:
           _this.navItemStyle?.merge(other.navItemStyle) ?? other.navItemStyle,
+      navItemMinHeight: other.navItemMinHeight,
+      navItemIconSize: other.navItemIconSize,
+      navItemSpacing: other.navItemSpacing,
       contentPadding: other.contentPadding,
     );
   }
@@ -189,6 +201,9 @@ mixin _$StreamModalWindowStyle {
         _other.sidebarBorderColor == _this.sidebarBorderColor &&
         _other.sidebarPadding == _this.sidebarPadding &&
         _other.navItemStyle == _this.navItemStyle &&
+        _other.navItemMinHeight == _this.navItemMinHeight &&
+        _other.navItemIconSize == _this.navItemIconSize &&
+        _other.navItemSpacing == _this.navItemSpacing &&
         _other.contentPadding == _this.contentPadding;
   }
 
@@ -203,6 +218,9 @@ mixin _$StreamModalWindowStyle {
       _this.sidebarBorderColor,
       _this.sidebarPadding,
       _this.navItemStyle,
+      _this.navItemMinHeight,
+      _this.navItemIconSize,
+      _this.navItemSpacing,
       _this.contentPadding,
     );
   }

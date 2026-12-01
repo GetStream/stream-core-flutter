@@ -45,12 +45,24 @@ Widget buildStreamModalWindowPlayground(BuildContext context) {
     description: 'Limit the window to 480 wide, below the 560 at which the sidebar collapses to icons with tooltips.',
   );
 
+  final collapsed = context.knobs.object.dropdown<bool?>(
+    label: 'Collapsed',
+    options: const [null, true, false],
+    labelBuilder: (option) => switch (option) {
+      null => 'By width',
+      true => 'Icons only',
+      false => 'Icons and labels',
+    },
+    description: 'Whether the sidebar shows only icons. By width, it collapses below 560.',
+  );
+
   Widget buildWindow(BuildContext context) {
     final icons = context.streamIcons;
 
     return StreamModalWindow(
       initialIndex: initialIndex.clamp(0, tabCount - 1),
       showCloseButton: showCloseButton,
+      collapsed: collapsed,
       constraints: narrow ? const BoxConstraints(maxWidth: 480, maxHeight: 520) : null,
       tabs: [
         for (final (index, spec) in _tabSpecs.take(tabCount).indexed)

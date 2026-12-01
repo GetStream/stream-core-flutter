@@ -67,20 +67,15 @@ void main() {
     final scroll = tester.widget<SingleChildScrollView>(
       find.ancestor(of: find.text('Device content'), matching: find.byType(SingleChildScrollView)),
     );
-    expect(scroll.padding, EdgeInsets.all(context.streamSpacing.md));
-  });
-
-  testWidgets('the content padding follows the dialog theme', (tester) async {
-    await _pump(
-      tester,
-      StreamModalWindow(tabs: _tabs()),
-      modalDialogTheme: const StreamModalDialogThemeData(contentPadding: EdgeInsets.all(5)),
+    expect(
+      scroll.padding,
+      EdgeInsetsDirectional.only(
+        start: context.streamSpacing.xl,
+        top: context.streamSpacing.xl,
+        end: context.streamSpacing.xl,
+        bottom: context.streamSpacing.xxl,
+      ),
     );
-
-    final scroll = tester.widget<SingleChildScrollView>(
-      find.ancestor(of: find.text('Device content'), matching: find.byType(SingleChildScrollView)),
-    );
-    expect(scroll.padding, const EdgeInsets.all(5));
   });
 
   for (final useMaterial3 in [true, false]) {
@@ -121,6 +116,7 @@ void main() {
           sidebarBackgroundColor: Colors.green,
           sidebarBorderColor: Colors.blue,
           contentPadding: EdgeInsets.all(3),
+          navItemIconSize: 20,
         ),
       ),
     );
@@ -128,6 +124,7 @@ void main() {
     expect(_sidebarWidth(tester), 260);
     expect(_sidebarMaterial(tester).color, Colors.green);
     expect(_sidebarBorder(tester)?.right.color, Colors.blue);
+    expect(tester.getSize(find.byIcon(const StreamIcons().blurFill)), const Size.square(20));
 
     final scroll = tester.widget<SingleChildScrollView>(
       find.ancestor(of: find.text('Device content'), matching: find.byType(SingleChildScrollView)),

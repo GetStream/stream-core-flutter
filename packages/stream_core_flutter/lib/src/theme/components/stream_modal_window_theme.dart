@@ -131,6 +131,9 @@ class StreamModalWindowStyle with _$StreamModalWindowStyle {
     this.sidebarBorderColor,
     this.sidebarPadding,
     this.navItemStyle,
+    this.navItemMinHeight,
+    this.navItemIconSize,
+    this.navItemSpacing,
     this.contentPadding,
   });
 
@@ -151,23 +154,39 @@ class StreamModalWindowStyle with _$StreamModalWindowStyle {
 
   /// The padding around the sidebar's rows.
   ///
-  /// Defaults to [StreamSpacing.xs] on every side.
+  /// Defaults to [StreamSpacing.xs] at the start and end and
+  /// [StreamSpacing.xxs] plus [StreamSpacing.xxxs] at the top and bottom.
   final EdgeInsetsGeometry? sidebarPadding;
 
-  /// The style of the sidebar's rows, which are [StreamListTile]s.
+  /// The style of the sidebar's rows.
   ///
   /// Applies on top of the ambient [StreamListTileTheme], so a row keeps the
-  /// app's colors. The title text style, shape, padding and minimum height
-  /// come from here: [StreamTextTheme.captionDefault], [StreamRadius.md]
-  /// corners, [StreamSpacing.sm] across and [StreamSpacing.xs] down, and a
-  /// minimum content height of 20.
+  /// app's colors. The label's text style, the shape and the padding come from
+  /// here: [StreamTextTheme.captionDefault], [StreamRadius.md] corners, and
+  /// [StreamSpacing.sm] across and [StreamSpacing.xs] down.
   final StreamListTileThemeData? navItemStyle;
+
+  /// The minimum height of each sidebar row, including the space around its
+  /// highlight.
+  ///
+  /// Defaults to 40.
+  final double? navItemMinHeight;
+
+  /// The size of each tab's icon in the sidebar.
+  ///
+  /// Defaults to 16.
+  final double? navItemIconSize;
+
+  /// The gap between a tab's icon and its label in the sidebar.
+  ///
+  /// Defaults to [StreamSpacing.sm].
+  final double? navItemSpacing;
 
   /// The padding around the selected tab's content.
   ///
-  /// Defaults to [StreamModalDialogThemeData.contentPadding], the padding of a
-  /// dialog's body: 24 on every side on desktop and the web, and 16 on Android
-  /// and iOS. The top padding is the gap below the header.
+  /// Defaults to [StreamSpacing.xl] at the start, top and end and
+  /// [StreamSpacing.xxl] at the bottom. The top padding is the gap below the
+  /// header, which has no padding of its own at the bottom.
   final EdgeInsetsGeometry? contentPadding;
 
   /// Linearly interpolate between two [StreamModalWindowStyle] objects.

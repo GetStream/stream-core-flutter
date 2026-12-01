@@ -1,6 +1,7 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show SemanticsAction, SemanticsRole, Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_core_flutter/video.dart';
@@ -42,16 +43,10 @@ void main() {
       expect(find.text('Effects'), findsOneWidget);
     });
 
-    testWidgets('on the web and desktop, the content starts 24 below the header', (tester) async {
-      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()), platform: TargetPlatform.macOS);
-
-      expect(_gapBelowHeader(tester), 24);
-    });
-
-    testWidgets('on Android and iOS, the content starts 16 below the header', (tester) async {
+    testWidgets('the content starts 24 below the header', (tester) async {
       await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
 
-      expect(_gapBelowHeader(tester), 16);
+      expect(_gapBelowHeader(tester), 24);
     });
 
     testWidgets('selecting a tab shows it and reports it', (tester) async {
@@ -172,24 +167,28 @@ void main() {
       final semantics = tester.ensureSemantics();
       await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
 
-      expect(
-        find.semantics.byPredicate(
-          (node) =>
-              node.label == 'Device\nTab 1 of 3' &&
-              node.flagsCollection.isButton &&
-              node.flagsCollection.isSelected == Tristate.isTrue,
-        ),
-        findsOne,
-      );
-      expect(
-        find.semantics.byPredicate(
-          (node) =>
-              node.label == 'Effects\nTab 2 of 3' &&
-              node.flagsCollection.isButton &&
-              node.flagsCollection.isSelected != Tristate.isTrue,
-        ),
-        findsOne,
-      );
+      final device = _tabSemantics(tester, 'Tab 1 of 3');
+      expect(device.label, contains('Device'));
+      expect(device.flagsCollection.isSelected, Tristate.isTrue);
+      expect(device.hasAction(SemanticsAction.tap), isTrue);
+
+      final effects = _tabSemantics(tester, 'Tab 2 of 3');
+      expect(effects.label, contains('Effects'));
+      expect(effects.flagsCollection.isSelected, Tristate.isFalse);
+      semantics.dispose();
+    });
+
+    testWidgets('the sidebar is a tab bar of tabs', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
+
+      final tabBar = find.semantics.byPredicate((node) => node.role == SemanticsRole.tabBar).evaluate().single;
+      final roles = <SemanticsRole>[];
+      tabBar.visitChildren((child) {
+        roles.add(child.role);
+        return true;
+      });
+      expect(roles, [SemanticsRole.tab, SemanticsRole.tab, SemanticsRole.tab]);
       semantics.dispose();
     });
 
@@ -290,6 +289,34 @@ void main() {
       expect(received?.tabs, hasLength(3));
     });
 
+    group('collapsed', () {
+      testWidgets('true shows only icons in a wide window', (tester) async {
+        await _pumpWindow(tester, StreamModalWindow(tabs: _tabs(), collapsed: true));
+
+        expect(tester.getSize(find.text('Effects')), Size.zero);
+        expect(find.byIcon(const StreamIcons().blurFill), findsOneWidget);
+      });
+
+      testWidgets('false shows the labels in a narrow window', (tester) async {
+        await _pumpWindow(tester, StreamModalWindow(tabs: _tabs(), collapsed: false), size: const Size(480, 600));
+
+        expect(tester.getSize(find.text('Effects')).width, greaterThan(0));
+      });
+
+      // The window is the view less 32 of inset on each side.
+      testWidgets('null collapses while the window is narrower than 560', (tester) async {
+        await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()), size: const Size(620, 600));
+
+        expect(tester.getSize(find.text('Effects')), Size.zero);
+      });
+
+      testWidgets('null shows the labels once the window is 560 wide', (tester) async {
+        await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()), size: const Size(624, 600));
+
+        expect(tester.getSize(find.text('Effects')).width, greaterThan(0));
+      });
+    });
+
     group('in a narrow window', () {
       const narrow = Size(560, 600);
 
@@ -308,12 +335,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()), size: narrow);
 
-        expect(
-          find.semantics.byPredicate(
-            (node) => node.label == 'Effects\nTab 2 of 3' && node.flagsCollection.isButton,
-          ),
-          findsOne,
-        );
+        expect(_tabSemantics(tester, 'Tab 2 of 3').label, contains('Effects'));
         semantics.dispose();
       });
 
@@ -479,4 +501,13 @@ Widget _windowWithMenu({Widget Function(Widget child)? wrap}) {
       ],
     ),
   );
+}
+
+// The merged semantics of the sidebar tab whose position reads [position].
+SemanticsData _tabSemantics(WidgetTester tester, String position) {
+  final node = find.semantics
+      .byPredicate((node) => node.role == SemanticsRole.tab && node.getSemanticsData().label.contains(position))
+      .evaluate()
+      .single;
+  return node.getSemanticsData();
 }

@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/material.dart';
 import 'package:meta/meta.dart';
 
@@ -57,8 +59,8 @@ import 'stream_modal_dialog_header.dart';
 /// [StreamAdaptiveMenuAnchorTheme] that sets
 /// [StreamAdaptiveMenuAnchorThemeData.useSheet] to change that.
 ///
-/// When the window is narrower than 560, the sidebar shows only the tabs'
-/// icons, each with its tab's [StreamModalWindowTab.tooltip].
+/// A collapsed sidebar shows only the tabs' icons, each with its tab's
+/// [StreamModalWindowTab.tooltip]. See [StreamModalWindowProps.collapsed].
 ///
 /// See also:
 ///
@@ -76,6 +78,7 @@ class StreamModalWindow extends StatelessWidget {
     bool showCloseButton = true,
     VoidCallback? onClose,
     BoxConstraints? constraints,
+    bool? collapsed,
     String? semanticLabel,
   }) : assert(tabs.isNotEmpty, 'A modal window needs at least one tab.'),
        assert(
@@ -89,6 +92,7 @@ class StreamModalWindow extends StatelessWidget {
          showCloseButton: showCloseButton,
          onClose: onClose,
          constraints: constraints,
+         collapsed: collapsed,
          semanticLabel: semanticLabel,
        );
 
@@ -159,6 +163,7 @@ class StreamModalWindowProps {
     this.showCloseButton = true,
     this.onClose,
     this.constraints,
+    this.collapsed,
     this.semanticLabel,
   });
 
@@ -193,6 +198,14 @@ class StreamModalWindowProps {
   /// [StreamModalDialog.defaultConstraints].
   final BoxConstraints? constraints;
 
+  /// Whether the sidebar shows only the tabs' icons.
+  ///
+  /// When true, the sidebar is as wide as the icons and each icon shows its
+  /// tab's [StreamModalWindowTab.tooltip]. When false, it shows the icons and
+  /// the labels. When null, it collapses while the window is narrower than
+  /// 560.
+  final bool? collapsed;
+
   /// The name screen readers announce when the window opens.
   ///
   /// When null, the header's title, which is the selected tab's label, names
@@ -219,7 +232,6 @@ class DefaultStreamModalWindow extends StatefulWidget {
 }
 
 const double _kCollapseBelowWidth = 560;
-const double _kNavItemIconSize = 16;
 
 class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
   late int _selectedIndex = _clamp(widget.props.initialIndex);
@@ -252,6 +264,9 @@ class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
     final effectiveNavItemStyle = StreamListTileTheme.of(
       context,
     ).merge(defaults.navItemStyle).merge(style?.navItemStyle);
+    final effectiveNavItemMinHeight = style?.navItemMinHeight ?? defaults.navItemMinHeight;
+    final effectiveNavItemIconSize = style?.navItemIconSize ?? defaults.navItemIconSize;
+    final effectiveNavItemSpacing = style?.navItemSpacing ?? defaults.navItemSpacing;
     final effectiveContentPadding = style?.contentPadding ?? defaults.contentPadding;
     final label = props.semanticLabel;
 
@@ -260,7 +275,7 @@ class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
       child: SizedBox.expand(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final collapsed = constraints.maxWidth < _kCollapseBelowWidth;
+            final collapsed = props.collapsed ?? constraints.maxWidth < _kCollapseBelowWidth;
 
             return Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -274,6 +289,9 @@ class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
                   borderColor: effectiveSidebarBorderColor,
                   padding: effectiveSidebarPadding,
                   navItemStyle: effectiveNavItemStyle,
+                  navItemMinHeight: effectiveNavItemMinHeight,
+                  navItemIconSize: effectiveNavItemIconSize,
+                  navItemSpacing: effectiveNavItemSpacing,
                   onSelected: _select,
                 ),
                 Expanded(
@@ -334,6 +352,9 @@ class _Sidebar extends StatelessWidget {
     required this.borderColor,
     required this.padding,
     required this.navItemStyle,
+    required this.navItemMinHeight,
+    required this.navItemIconSize,
+    required this.navItemSpacing,
     required this.onSelected,
   });
 
@@ -345,6 +366,9 @@ class _Sidebar extends StatelessWidget {
   final Color borderColor;
   final EdgeInsetsGeometry padding;
   final StreamListTileThemeData navItemStyle;
+  final double navItemMinHeight;
+  final double navItemIconSize;
+  final double navItemSpacing;
   final ValueChanged<int> onSelected;
 
   @override
@@ -366,19 +390,27 @@ class _Sidebar extends StatelessWidget {
             child: FocusTraversalGroup(
               child: SingleChildScrollView(
                 padding: padding,
-                child: Column(
-                  crossAxisAlignment: collapsed ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
-                  spacing: context.streamSpacing.xxs,
-                  children: [
-                    for (final (index, tab) in tabs.indexed)
-                      _NavItem(
-                        tab: tab,
-                        selected: index == selectedIndex,
-                        collapsed: collapsed,
-                        indexLabel: localizations.tabLabel(tabIndex: index + 1, tabCount: tabs.length),
-                        onTap: () => onSelected(index),
-                      ),
-                  ],
+                child: Semantics(
+                  container: true,
+                  role: SemanticsRole.tabBar,
+                  explicitChildNodes: true,
+                  child: Column(
+                    crossAxisAlignment: collapsed ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, tab) in tabs.indexed)
+                        _NavItem(
+                          tab: tab,
+                          selected: index == selectedIndex,
+                          collapsed: collapsed,
+                          style: navItemStyle,
+                          minHeight: navItemMinHeight,
+                          iconSize: navItemIconSize,
+                          spacing: navItemSpacing,
+                          indexLabel: localizations.tabLabel(tabIndex: index + 1, tabCount: tabs.length),
+                          onTap: () => onSelected(index),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -394,6 +426,10 @@ class _NavItem extends StatelessWidget {
     required this.tab,
     required this.selected,
     required this.collapsed,
+    required this.style,
+    required this.minHeight,
+    required this.iconSize,
+    required this.spacing,
     required this.indexLabel,
     required this.onTap,
   });
@@ -401,56 +437,59 @@ class _NavItem extends StatelessWidget {
   final StreamModalWindowTab tab;
   final bool selected;
   final bool collapsed;
+  final StreamListTileThemeData style;
+  final double minHeight;
+  final double iconSize;
+  final double spacing;
   final String indexLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.streamColorScheme;
+    final states = {if (selected) WidgetState.selected};
+    final iconColor = style.iconColor?.resolve(states) ?? colorScheme.textSecondary;
+    final labelColor = style.titleColor?.resolve(states) ?? colorScheme.textPrimary;
+    final labelStyle = (style.titleTextStyle ?? context.streamTextTheme.captionDefault).copyWith(color: labelColor);
+
     final icon = IconTheme.merge(
-      data: const IconThemeData(size: _kNavItemIconSize),
+      data: IconThemeData(size: iconSize, color: iconColor),
       child: tab.icon,
     );
 
-    final Widget tile;
-    if (collapsed) {
-      tile = IntrinsicWidth(
-        child: StreamListTile(
-          selected: selected,
-          onTap: onTap,
-          // The label is not drawn, but is still read out.
-          title: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              icon,
-              SizedBox.shrink(child: Visibility.maintain(visible: false, child: tab.label)),
-            ],
-          ),
-        ),
-      );
-    } else {
-      tile = StreamListTile(
-        selected: selected,
-        onTap: onTap,
-        // With the tile's own gap, the design's 12 between icon and label.
-        leading: Padding(
-          padding: EdgeInsetsDirectional.only(end: context.streamSpacing.xxs),
-          child: icon,
-        ),
-        title: DefaultTextStyle.merge(
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          child: tab.label,
-        ),
-      );
-    }
+    final container = StreamListTileContainer(
+      selected: selected,
+      onTap: onTap,
+      child: collapsed
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                icon,
+                // The label is not drawn, but is still read out.
+                SizedBox.shrink(child: Visibility.maintain(visible: false, child: tab.label)),
+              ],
+            )
+          : Row(
+              spacing: spacing,
+              children: [
+                icon,
+                Expanded(
+                  child: DefaultTextStyle.merge(
+                    style: labelStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    child: tab.label,
+                  ),
+                ),
+              ],
+            ),
+    );
 
-    final item = MergeSemantics(
-      child: Stack(
-        children: [
-          tile,
-          Semantics(label: indexLabel),
-        ],
-      ),
+    final content = Stack(
+      children: [
+        container,
+        Semantics(label: indexLabel),
+      ],
     );
 
     final tooltip = switch (tab) {
@@ -458,10 +497,22 @@ class _NavItem extends StatelessWidget {
       StreamModalWindowTab(label: Text(:final data?)) => data,
       _ => null,
     };
-    if (collapsed && tooltip != null) {
-      return Tooltip(message: tooltip, excludeFromSemantics: true, child: item);
-    }
-    return item;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: Align(
+        widthFactor: collapsed ? 1 : null,
+        child: MergeSemantics(
+          child: Semantics(
+            role: SemanticsRole.tab,
+            selected: selected,
+            child: collapsed && tooltip != null
+                ? Tooltip(message: tooltip, excludeFromSemantics: true, child: content)
+                : content,
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -484,16 +535,32 @@ class _StreamModalWindowStyleDefaults extends StreamModalWindowStyle {
   Color get sidebarBorderColor => _colorScheme.borderSubtle;
 
   @override
-  EdgeInsetsGeometry get sidebarPadding => EdgeInsets.all(_spacing.xs);
+  EdgeInsetsGeometry get sidebarPadding => EdgeInsets.symmetric(
+    horizontal: _spacing.xs,
+    vertical: _spacing.xxs + _spacing.xxxs,
+  );
 
   @override
   StreamListTileThemeData get navItemStyle => StreamListTileThemeData(
     titleTextStyle: _context.streamTextTheme.captionDefault,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(_context.streamRadius.md)),
     contentPadding: EdgeInsets.symmetric(horizontal: _spacing.sm, vertical: _spacing.xs),
-    minTileHeight: 20,
   );
 
   @override
-  EdgeInsetsGeometry get contentPadding => _dialogTheme.contentPadding!;
+  double get navItemMinHeight => 40;
+
+  @override
+  double get navItemIconSize => 16;
+
+  @override
+  double get navItemSpacing => _spacing.sm;
+
+  @override
+  EdgeInsetsGeometry get contentPadding => EdgeInsetsDirectional.only(
+    start: _spacing.xl,
+    top: _spacing.xl,
+    end: _spacing.xl,
+    bottom: _spacing.xxl,
+  );
 }
