@@ -4,27 +4,13 @@ description: >
   and the arguments to build it with. Run it before `flutter build web`, then
   pass its outputs to flutter-web-deploy or flutter-web-remove.
 
-# The host (GetStream/chat, infra/flutter-web) serves every app from one
-# origin, so every build shares one browser storage. `build-args` gives each
-# build these defines:
-#
+# Every app shares one origin, so one browser storage. `build-args` sets:
 #   WEB_FLAVOR          prod, or beta for beta and pull request builds.
-#   WEB_STORAGE_PREFIX  <app>_ on prod, <app>_beta_ on beta and
-#                       <app>_pr_<number>_ on a pull request build, with dashes
-#                       in <app> replaced by underscores. Prefix every key the
-#                       app stores in the browser with it. Each pull request
-#                       gets its own, so builds with different storage formats
-#                       (a database schema) can't break each other.
-#   WEB_HASH_URLS       true on a pull request build. The host serves an app's
-#                       index.html for unknown paths under /<app>/ and
-#                       /<app>/beta/ only, so a pull request build keeps its
-#                       routes after a `#`.
-#   WEB_PR_NUMBER       the pull request's number on a pull request build,
-#                       unset otherwise. Nothing removes a build's browser
-#                       storage, so an app can skip storing what grows, such as
-#                       an offline cache, in pull request builds.
-#
-# It makes no network call, so it runs on any runner.
+#   WEB_STORAGE_PREFIX  <app>_, <app>_beta_ or <app>_pr_<number>_ (dashes as underscores).
+#                       Prefix every browser storage key with it.
+#   WEB_HASH_URLS       true on pull request builds: the host has no route fallback under /pr/.
+#   WEB_PR_NUMBER       set on pull request builds only; their storage is never cleared,
+#                       so skip anything that grows, such as an offline cache.
 
 inputs:
   app:

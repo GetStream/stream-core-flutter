@@ -2,7 +2,6 @@ name: stream_core_flutter_workflow
 
 env:
   FLUTTER_CHANNEL: stable
-  ENV_PROPERTIES: ${{ secrets.ENV_PROPERTIES }}
 
 on:
   pull_request:
@@ -26,27 +25,19 @@ jobs:
   analyze:
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    env:
-      IS_CI: 'true'
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
         with:
-          cache: true
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
-          channel: ${{ env.FLUTTER_CHANNEL }}
+          flutter-channel: ${{ env.FLUTTER_CHANNEL }}
 
-      - name: 📦 Install Tools
-        run: |
-          flutter pub global activate melos
-
-      - name: 🧩 Bootstrap Workspace
-        run: melos bootstrap --verbose
+      - name: 🧩 Setup Melos
+        uses: ./.github/actions/setup-melos
 
       - name: 🔍 Dart Analyze
         run: |
@@ -64,36 +55,27 @@ jobs:
   test:
     needs: analyze
     timeout-minutes: 15
-    # The runner update_goldens renders on (its `render` job), so a golden that
-    # renders differently on another image can still be regenerated to match.
-    # Change both together.
+    # Same runner as update_goldens' render job; change both together.
     runs-on: ubuntu-latest
     permissions:
       contents: read
       # Codecov authenticates the coverage upload with a GitHub OIDC token.
       id-token: write
-    env:
-      IS_CI: 'true'
     steps:
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: 🐦 Install Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - name: 🐦 Setup Flutter
+        uses: ./.github/actions/setup-flutter
         with:
-          cache: true
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:-${{ hashFiles('**/pubspec.lock') }}
-          channel: ${{ env.FLUTTER_CHANNEL }}
+          flutter-channel: ${{ env.FLUTTER_CHANNEL }}
 
-      - name: 📦 Install Tools
-        run: |
-          flutter pub global activate melos
-          flutter pub global activate remove_from_coverage
-
-      - name: 🧩 Bootstrap Workspace
-        run: melos bootstrap --verbose
+      - name: 🧩 Setup Melos
+        uses: ./.github/actions/setup-melos
+        with:
+          tools: remove_from_coverage 2.0.0
 
       - name: 🧪 Flutter Test
         run: melos run test:all

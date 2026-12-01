@@ -21,11 +21,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: 🎯 Install Dart
+      - name: 🎯 Setup Dart
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
-      # Leaves the file as it is when the list of domains has not changed, so
-      # no pull request is opened then.
+      # Leaves the file untouched when nothing changed, so no PR is opened.
       - name: 🌐 Regenerate Top-Level Domains
         run: dart run scripts/generate_top_level_domains.dart
 
@@ -35,9 +34,9 @@ jobs:
         with:
           client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
           private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
+          # Not narrowed: resetting the branch onto new workflow changes needs `workflows`.
 
-      # Opened with the CI bot's app token so the pull request's checks run, which
-      # they don't for one opened with the workflow's own token.
+      # The app token, so the PR's checks run.
       - name: 📤 Open Pull Request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:

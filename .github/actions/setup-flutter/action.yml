@@ -1,0 +1,92 @@
+name: Setup Flutter
+description: >
+  Installs Flutter, restoring the SDK and pub caches. The SDK (about 2 GB) is
+  saved only by Linux pushes to `cache-save-branches`, where every pull request
+  can read it, to stay within the 10 GB Actions cache.
+
+inputs:
+  flutter-version:
+    description: The Flutter version to install, such as `3.44.0` or `3.x`. Empty installs the newest on the channel.
+    required: false
+    default: ""
+  flutter-channel:
+    description: The Flutter channel to install.
+    required: false
+    default: stable
+  cache:
+    description: "`true` to restore and save the Flutter SDK and pub caches."
+    required: false
+    default: "true"
+  cache-save-branches:
+    description: >
+      Branches whose pushes save the SDK cache, separated by spaces. Empty means
+      the default branch only.
+    required: false
+    default: ""
+  java-version:
+    description: The Java version to set up, for Android builds. Empty skips Java.
+    required: false
+    default: ""
+  java-distribution:
+    description: The Java distribution, as actions/setup-java's `distribution`.
+    required: false
+    default: zulu
+
+outputs:
+  version:
+    description: The Flutter version installed.
+    value: ${{ steps.flutter.outputs.VERSION }}
+
+runs:
+  using: composite
+  steps:
+    - name: ☕ Setup Java
+      if: ${{ inputs.java-version != '' }}
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: ${{ inputs.java-distribution }}
+        java-version: ${{ inputs.java-version }}
+
+    - name: 🐦 Resolve Flutter
+      id: flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      with:
+        dry-run: true
+        channel: ${{ inputs.flutter-channel }}
+        flutter-version: ${{ inputs.flutter-version }}
+        cache-key: "flutter-:os:-:channel:-:version:-:arch:"
+
+    - name: 🔎 Decide Whether To Save The SDK
+      id: save
+      if: ${{ inputs.cache == 'true' && github.event_name == 'push' && runner.os == 'Linux' }}
+      shell: bash
+      env:
+        BRANCHES: ${{ inputs.cache-save-branches || github.event.repository.default_branch }}
+        BRANCH: ${{ github.ref_name }}
+        REF_TYPE: ${{ github.ref_type }}
+      run: |
+        save=false
+        if [[ $REF_TYPE == branch && " $BRANCHES " == *" $BRANCH "* ]]; then save=true; fi
+        echo "save=$save" >> "$GITHUB_OUTPUT"
+
+    # Saves after the job, so the artifacts Flutter downloads on first use are in it.
+    - name: 📦 Restore Flutter SDK, Saved After The Job
+      if: ${{ steps.save.outputs.save == 'true' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.flutter.outputs.CACHE-PATH }}
+        key: ${{ steps.flutter.outputs.CACHE-KEY }}
+
+    - name: 📦 Restore Flutter SDK
+      if: ${{ inputs.cache == 'true' && steps.save.outputs.save != 'true' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.flutter.outputs.CACHE-PATH }}
+        key: ${{ steps.flutter.outputs.CACHE-KEY }}
+
+    - name: 🐦 Install Flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      with:
+        channel: ${{ steps.flutter.outputs.CHANNEL }}
+        flutter-version: ${{ steps.flutter.outputs.VERSION }}
+        pub-cache: ${{ inputs.cache }}

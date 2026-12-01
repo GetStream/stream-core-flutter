@@ -1,0 +1,82 @@
+name: Setup Melos
+description: >
+  Installs Melos at the version the root pubspec.lock locks, so a new Melos
+  release never reaches CI unreviewed, then bootstraps the workspace. Run
+  setup-flutter first.
+
+inputs:
+  melos-version:
+    description: The Melos version to install. Empty reads it from the root pubspec.lock.
+    required: false
+    default: ""
+  bootstrap:
+    description: "`true` to run `melos bootstrap` after installing Melos."
+    required: false
+    default: "true"
+  tools:
+    description: >
+      Other Dart executables to activate, one `name version` pair per line, such
+      as `remove_from_coverage 2.0.0`. Each needs a version.
+    required: false
+    default: ""
+
+outputs:
+  melos-version:
+    description: The Melos version installed.
+    value: ${{ steps.version.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: 🔎 Resolve Melos Version
+      id: version
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        REQUESTED: ${{ inputs.melos-version }}
+      run: |
+        set -euo pipefail
+        version=$REQUESTED
+        if [[ -z $version ]]; then
+          if [[ ! -f pubspec.lock ]]; then
+            echo "::error::No melos-version given and no root pubspec.lock to read it from."
+            exit 1
+          fi
+          version=$(awk '/^  melos:$/ {m = 1} m && /^    version:/ {gsub(/"/, "", $2); print $2; exit}' pubspec.lock)
+          if [[ -z $version ]]; then
+            echo "::error::The root pubspec.lock locks no melos; add it as a dev dependency or pass melos-version."
+            exit 1
+          fi
+        fi
+        echo "Melos $version"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+    - name: 📦 Install Melos
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+      run: flutter pub global activate melos "$VERSION"
+
+    - name: 📦 Install Tools
+      if: ${{ inputs.tools != '' }}
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        TOOLS: ${{ inputs.tools }}
+      run: |
+        set -euo pipefail
+        while read -r name version; do
+          [[ -z $name ]] && continue
+          if [[ -z $version ]]; then
+            echo "::error::$name has no version; tools takes 'name version' pairs."
+            exit 1
+          fi
+          flutter pub global activate "$name" "$version"
+        done <<< "$TOOLS"
+
+    - name: 🧩 Bootstrap Workspace
+      if: ${{ inputs.bootstrap == 'true' }}
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: flutter pub global run melos bootstrap

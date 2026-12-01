@@ -1,26 +1,18 @@
 name: detect_changes
 
-# Tells whether a pull request or push changes any of the given paths, for a
-# gate job that decides whether heavier jobs run. Diffs with git on a free
-# runner, so it needs no token: the GitHub API that dorny/paths-filter calls
-# on pull requests is refused from standard runners by the org IP allow list.
+# Whether a pull request or push changes any of the given paths. Diffs with git
+# instead of the API, so it runs on a free runner without a token. The caller
+# grants `contents: read`. Events other than pull_request and push count as
+# changed.
 #
 #   gate:
 #     uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@<sha>
 #     with:
-#       paths: |
-#         packages/**
-#         .github/workflows/my_workflow.yml
-#
+#       paths: packages/**
 #   analyze:
 #     needs: gate
-#     # Runs when the gate fails too: a skipped required check passes, so
-#     # skipping then would let a broken gate wave every change through.
+#     # Also when the gate fails: a skipped required check would pass.
 #     if: ${{ !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.changed == 'true') }}
-#
-# A pull request is compared with its base branch, a push with the commit
-# before it. A new branch, a push whose previous commit is gone, and any other
-# event count as changed.
 
 on:
   workflow_call:
@@ -47,16 +39,14 @@ jobs:
     outputs:
       changed: ${{ steps.detect.outputs.changed }}
     steps:
-      # A pull request checks out its test merge commit, whose first parent is
-      # the base branch.
+      # A pull request's test merge commit has the base branch as first parent.
       - name: 📚 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
 
-      # --no-renames lists a moved file under both paths, so moving one out of
-      # a watched directory still counts.
+      # --no-renames: moving a file out of a watched path still counts.
       - name: 🔍 Detect Changes
         id: detect
         env:

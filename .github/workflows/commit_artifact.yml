@@ -1,13 +1,11 @@
 name: commit_artifact
 
-# Commits files that an earlier job of the calling run uploaded as an artifact,
-# through bot-commit and the CI bot's app token. Lets the heavy work run on a
-# free runner: only this job calls the GitHub API, which the org IP allow list
-# permits from the static-IP runners alone.
-#
-# The artifact must keep each file's path from the repository root. An
-# upload-artifact `path` that starts with a wildcard, such as
-# `**/test/**/goldens/**/*.png`, does.
+# Commits files an earlier job of the run uploaded as an artifact, from the
+# static-IP runners, so the work that makes them can run on a free one.
+# - Upload with paths from the repository root (a `path` starting with `**/`).
+# - On pull_request, make the files from the head commit, not the merge commit.
+# - Needs the CI bot app on the repo; fork pull requests get no secret.
+# - Deleted files aren't committed; a moved branch commits nothing (`moved`).
 #
 #   commit:
 #     needs: render
@@ -15,7 +13,7 @@ name: commit_artifact
 #     with:
 #       artifact: goldens
 #       files: "**/test/**/goldens/**/*.png"
-#       message: "chore: update goldens"
+#       message: "chore(repo): update goldens"
 #       client-id: ${{ vars.FLUTTER_CI_BOT_CLIENT_ID }}
 #     secrets:
 #       private-key: ${{ secrets.FLUTTER_CI_BOT_PRIVATE_KEY }}
@@ -84,7 +82,7 @@ jobs:
         with:
           client-id: ${{ inputs.client-id }}
           private-key: ${{ secrets.private-key }}
-          # Only what bot-commit needs, whatever else the app may do.
+          # Only what bot-commit needs.
           permission-contents: write
 
       - name: 📥 Download Files
@@ -92,7 +90,7 @@ jobs:
         with:
           name: ${{ inputs.artifact }}
 
-      # By repository path: `./` would resolve against the calling repository.
+      # By repo path: `./` would point at the caller's repo.
       - name: 📤 Commit
         id: commit
         uses: GetStream/stream-core-flutter/.github/actions/bot-commit@ab35fa04fb78eabde311daabadc4ecccdbbd677e

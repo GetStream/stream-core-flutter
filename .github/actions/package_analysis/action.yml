@@ -1,15 +1,17 @@
 name: Package Analysis
+description: Bootstraps the stream packages and analyzes stream_core's lib/ and runs its non-golden tests. Run setup-flutter first.
 
 runs:
   using: "composite"
   steps:
-    - name: 📦 Install Tools
-      shell: bash
-      run: flutter pub global activate melos
+    - name: 🧩 Setup Melos
+      uses: ./.github/actions/setup-melos
+      with:
+        bootstrap: "false"
 
     - name: 🧩 Bootstrap Workspace
       shell: bash
-      run: melos bootstrap --verbose
+      run: flutter pub global run melos bootstrap --verbose
       env:
         MELOS_PACKAGES: stream_**,example
 
