@@ -439,6 +439,22 @@ void main() {
     expect(_overlayOf(tester, 'Window').color, StreamColors.transparent);
   });
 
+  testWidgets('fades the pressed pill out as slowly as it fades in', (tester) async {
+    await tester.pumpWidget(_withStreamTheme(_tabBar()));
+
+    final gesture = await tester.startGesture(tester.getCenter(find.text('Window')));
+    await tester.pump(kPressTimeout);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_overlayOf(tester, 'Window').color, isNot(StreamColors.transparent));
+
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(_overlayOf(tester, 'Window').color, StreamColors.transparent);
+  });
+
   testWidgets('rings a keyboard-focused tab without filling it', (tester) async {
     FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
     addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);

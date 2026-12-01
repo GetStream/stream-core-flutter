@@ -230,7 +230,12 @@ class DefaultStreamTabBar extends StatelessWidget {
     );
 
     final tabCount = props.tabs.length;
-    final selectedIndex = props.selectedIndex;
+    // The range is only asserted, so a stale index in a release build draws
+    // no underline instead of throwing.
+    final selectedIndex = switch (props.selectedIndex) {
+      final index? when index >= 0 && index < tabCount => index,
+      _ => null,
+    };
 
     return Semantics(
       role: SemanticsRole.tabBar,
@@ -521,6 +526,10 @@ class _StreamTabState extends State<_StreamTab> {
 
   final _interactionStates = WidgetStatesController();
 
+  // Whether the last overlay build was pressed, so the fade out of a press
+  // keeps the slower duration too.
+  var _wasPressed = false;
+
   @override
   void dispose() {
     _interactionStates.dispose();
@@ -593,8 +602,10 @@ class _StreamTabState extends State<_StreamTab> {
                         final overlayStates = {...interaction, ...states};
                         // As InkWell fades its overlay: slower in and out of a press than for hover and focus.
                         final pressed = overlayStates.contains(WidgetState.pressed);
+                        final duration = pressed || _wasPressed ? _pressedFadeDuration : _overlayFadeDuration;
+                        _wasPressed = pressed;
                         return AnimatedContainer(
-                          duration: pressed ? _pressedFadeDuration : _overlayFadeDuration,
+                          duration: duration,
                           decoration: ShapeDecoration(
                             color: style.overlayColor.resolve(overlayStates),
                             shape: StadiumBorder(side: style.overlaySide.resolve(overlayStates)),
