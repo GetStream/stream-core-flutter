@@ -14,6 +14,7 @@ import 'components/stream_button_theme.dart';
 import 'components/stream_checkbox_theme.dart';
 import 'components/stream_command_chip_theme.dart';
 import 'components/stream_context_menu_action_theme.dart';
+import 'components/stream_context_menu_heading_theme.dart';
 import 'components/stream_context_menu_theme.dart';
 import 'components/stream_emoji_button_theme.dart';
 import 'components/stream_emoji_chip_theme.dart';
@@ -152,6 +153,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     StreamCommandChipThemeData? commandChipTheme,
     StreamContextMenuThemeData? contextMenuTheme,
     StreamContextMenuActionThemeData? contextMenuActionTheme,
+    StreamContextMenuHeadingThemeData? contextMenuHeadingTheme,
     StreamEmojiButtonThemeData? emojiButtonTheme,
     StreamEmojiChipThemeData? emojiChipTheme,
     StreamEmptyStateThemeData? emptyStateTheme,
@@ -226,6 +228,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     commandChipTheme ??= const StreamCommandChipThemeData();
     contextMenuTheme ??= const StreamContextMenuThemeData();
     contextMenuActionTheme ??= const StreamContextMenuActionThemeData();
+    contextMenuHeadingTheme ??= const StreamContextMenuHeadingThemeData();
     emojiButtonTheme ??= const StreamEmojiButtonThemeData();
     emojiChipTheme ??= const StreamEmojiChipThemeData();
     emptyStateTheme ??= const StreamEmptyStateThemeData();
@@ -284,6 +287,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       commandChipTheme: commandChipTheme,
       contextMenuTheme: contextMenuTheme,
       contextMenuActionTheme: contextMenuActionTheme,
+      contextMenuHeadingTheme: contextMenuHeadingTheme,
       emojiButtonTheme: emojiButtonTheme,
       emojiChipTheme: emojiChipTheme,
       emptyStateTheme: emptyStateTheme,
@@ -356,6 +360,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     required this.commandChipTheme,
     required this.contextMenuTheme,
     required this.contextMenuActionTheme,
+    required this.contextMenuHeadingTheme,
     required this.emojiButtonTheme,
     required this.emojiChipTheme,
     required this.emptyStateTheme,
@@ -534,6 +539,9 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
   /// The context menu action theme for this theme.
   final StreamContextMenuActionThemeData contextMenuActionTheme;
 
+  /// The context menu heading theme for this theme.
+  final StreamContextMenuHeadingThemeData contextMenuHeadingTheme;
+
   /// The emoji button theme for this theme.
   final StreamEmojiButtonThemeData emojiButtonTheme;
 
@@ -683,6 +691,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       commandChipTheme: commandChipTheme,
       contextMenuTheme: contextMenuTheme,
       contextMenuActionTheme: contextMenuActionTheme,
+      contextMenuHeadingTheme: contextMenuHeadingTheme,
       emojiButtonTheme: emojiButtonTheme,
       emojiChipTheme: emojiChipTheme,
       emptyStateTheme: emptyStateTheme,
