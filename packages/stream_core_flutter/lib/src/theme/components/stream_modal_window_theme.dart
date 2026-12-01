@@ -195,9 +195,9 @@ class StreamModalWindowStyle with _$StreamModalWindowStyle {
 
   /// The padding around the selected tab's content.
   ///
-  /// Defaults to [StreamSpacing.xl] at the start and end and
-  /// [StreamSpacing.xxl] at the bottom. The header above the content brings
-  /// its own padding.
+  /// Defaults to [StreamSpacing.xl] at the start, top and end and
+  /// [StreamSpacing.xxl] at the bottom. The top padding is the gap below the
+  /// header, which has no padding of its own at the bottom.
   final EdgeInsetsGeometry? contentPadding;
 
   /// Linearly interpolate between two [StreamModalWindowStyle] objects.

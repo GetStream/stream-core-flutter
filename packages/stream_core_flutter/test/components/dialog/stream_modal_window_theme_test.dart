@@ -71,6 +71,7 @@ void main() {
       scroll.padding,
       EdgeInsetsDirectional.only(
         start: context.streamSpacing.xl,
+        top: context.streamSpacing.xl,
         end: context.streamSpacing.xl,
         bottom: context.streamSpacing.xxl,
       ),

@@ -482,6 +482,7 @@ class _StreamModalWindowStyleDefaults extends StreamModalWindowStyle {
   @override
   EdgeInsetsGeometry get contentPadding => EdgeInsetsDirectional.only(
     start: _spacing.xl,
+    top: _spacing.xl,
     end: _spacing.xl,
     bottom: _spacing.xxl,
   );

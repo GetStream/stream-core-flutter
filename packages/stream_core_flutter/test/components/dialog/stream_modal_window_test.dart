@@ -121,6 +121,17 @@ void main() {
       expect(find.text('Effects'), findsOneWidget);
     });
 
+    testWidgets('the content starts 24 below the header', (tester) async {
+      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
+
+      final closeButton = find.ancestor(
+        of: find.byIcon(const StreamIcons().xmark),
+        matching: find.byType(StreamButton),
+      );
+      final header = tester.getRect(closeButton.first);
+      expect(tester.getTopLeft(find.text('Device content')).dy - header.bottom, 24);
+    });
+
     testWidgets('selecting a tab shows it and reports it', (tester) async {
       final changes = <int>[];
       await _pumpWindow(tester, StreamModalWindow(tabs: _tabs(), onTabChanged: changes.add));
