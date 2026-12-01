@@ -1,88 +1,9 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_core_flutter/video.dart';
-
-/// Three tabs, each drawing its name as its content.
-List<StreamModalWindowTab> _tabs({List<String>? built}) => [
-  for (final (name, icon) in [
-    ('Device', const StreamIcons().settingsFill),
-    ('Effects', const StreamIcons().blurFill),
-    ('Captions', const StreamIcons().captionFill),
-  ])
-    StreamModalWindowTab(
-      icon: Icon(icon),
-      label: Text(name),
-      builder: (context) {
-        built?.add(name);
-        return Text('$name content');
-      },
-    ),
-];
-
-class _TestWrapper extends StatelessWidget {
-  const _TestWrapper({
-    this.platform = TargetPlatform.android,
-    required this.child,
-  });
-
-  final TargetPlatform platform;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData(platform: platform, extensions: [StreamTheme()]),
-      home: Material(child: child),
-    );
-  }
-}
-
-/// Pumps [window] in a surface of [size], as if it had been opened in an app
-/// window that big.
-Future<void> _pumpWindow(
-  WidgetTester tester,
-  Widget window, {
-  Size size = const Size(1024, 768),
-  TextDirection textDirection = TextDirection.ltr,
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-
-  await tester.pumpWidget(
-    _TestWrapper(
-      child: Directionality(textDirection: textDirection, child: window),
-    ),
-  );
-}
-
-/// A window on iOS whose one tab is a menu anchor, wrapped by [wrap].
-Widget _windowWithMenu({Widget Function(Widget child)? wrap}) {
-  final Widget menu = StreamAdaptiveMenuAnchor(
-    title: 'Microphone',
-    sections: [
-      StreamMenuSection(
-        options: [StreamMenuOption(label: 'Jabra', onSelected: () {})],
-      ),
-    ],
-    builder: (context, handle) => TextButton(onPressed: handle.toggle, child: const Text('open')),
-  );
-
-  return _TestWrapper(
-    platform: TargetPlatform.iOS,
-    child: StreamModalWindow(
-      tabs: [
-        StreamModalWindowTab(
-          icon: Icon(const StreamIcons().settingsFill),
-          label: const Text('Device'),
-          builder: (context) => wrap?.call(menu) ?? menu,
-        ),
-      ],
-    ),
-  );
-}
 
 void main() {
   group('StreamModalWindow', () {
@@ -121,15 +42,16 @@ void main() {
       expect(find.text('Effects'), findsOneWidget);
     });
 
-    testWidgets('the content starts 24 below the header', (tester) async {
+    testWidgets('on the web and desktop, the content starts 24 below the header', (tester) async {
+      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()), platform: TargetPlatform.macOS);
+
+      expect(_gapBelowHeader(tester), 24);
+    });
+
+    testWidgets('on Android and iOS, the content starts 16 below the header', (tester) async {
       await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
 
-      final closeButton = find.ancestor(
-        of: find.byIcon(const StreamIcons().xmark),
-        matching: find.byType(StreamButton),
-      );
-      final header = tester.getRect(closeButton.first);
-      expect(tester.getTopLeft(find.text('Device content')).dy - header.bottom, 24);
+      expect(_gapBelowHeader(tester), 16);
     });
 
     testWidgets('selecting a tab shows it and reports it', (tester) async {
@@ -143,11 +65,16 @@ void main() {
       expect(find.text('Device content'), findsNothing);
       expect(find.text('Effects'), findsNWidgets(2));
       expect(changes, [1]);
+    });
 
-      // Selecting the selected tab again changes nothing.
-      await tester.tap(find.text('Effects').first);
+    testWidgets('selecting the selected tab again reports nothing', (tester) async {
+      final changes = <int>[];
+      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs(), onTabChanged: changes.add));
+
+      await tester.tap(find.text('Device').first);
       await tester.pump();
-      expect(changes, [1]);
+
+      expect(changes, isEmpty);
     });
 
     testWidgets('builds only the selected tab, again each time', (tester) async {
@@ -199,25 +126,56 @@ void main() {
       expect(tester.getSize(surface), const Size(600, 400));
     });
 
-    testWidgets('the title is read out as a heading', (tester) async {
+    testWidgets('the sidebar labels use the caption style', (tester) async {
+      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
+
+      final context = tester.element(find.text('Effects'));
+      final label = tester.widget<RichText>(find.descendant(of: find.text('Effects'), matching: find.byType(RichText)));
+      expect(label.text.style?.fontSize, context.streamTextTheme.captionDefault.fontSize);
+      expect(label.text.style?.color, context.streamColorScheme.textPrimary);
+    });
+
+    testWidgets('the title is read out as a heading and names the window', (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
 
       expect(
-        find.semantics.byPredicate((node) => node.label == 'Device' && node.flagsCollection.isHeader),
+        find.semantics.byPredicate(
+          (node) => node.label == 'Device' && node.flagsCollection.isHeader && node.flagsCollection.namesRoute,
+        ),
         findsOne,
       );
       semantics.dispose();
     });
 
-    testWidgets('the selected tab is marked selected for screen readers', (tester) async {
+    testWidgets('semanticLabel names the window instead of the title', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs(), semanticLabel: 'Call settings'));
+
+      expect(
+        find.semantics.byPredicate(
+          (node) =>
+              node.label == 'Call settings' && node.flagsCollection.namesRoute && node.flagsCollection.scopesRoute,
+        ),
+        findsOne,
+      );
+      expect(
+        find.semantics.byPredicate(
+          (node) => node.label == 'Device' && node.flagsCollection.isHeader && !node.flagsCollection.namesRoute,
+        ),
+        findsOne,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a tab announces its position and whether it is selected', (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
 
       expect(
         find.semantics.byPredicate(
           (node) =>
-              node.label == 'Device' &&
+              node.label == 'Device\nTab 1 of 3' &&
               node.flagsCollection.isButton &&
               node.flagsCollection.isSelected == Tristate.isTrue,
         ),
@@ -226,13 +184,26 @@ void main() {
       expect(
         find.semantics.byPredicate(
           (node) =>
-              node.label == 'Effects' &&
+              node.label == 'Effects\nTab 2 of 3' &&
               node.flagsCollection.isButton &&
               node.flagsCollection.isSelected != Tristate.isTrue,
         ),
         findsOne,
       );
       semantics.dispose();
+    });
+
+    testWidgets('the keyboard moves between tabs and selects one', (tester) async {
+      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(_focusedRowLabel(tester), 'Effects');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(find.text('Effects content'), findsOneWidget);
     });
 
     testWidgets('the close button pops the window', (tester) async {
@@ -338,7 +309,9 @@ void main() {
         await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()), size: narrow);
 
         expect(
-          find.semantics.byPredicate((node) => node.label == 'Effects' && node.flagsCollection.isButton),
+          find.semantics.byPredicate(
+            (node) => node.label == 'Effects\nTab 2 of 3' && node.flagsCollection.isButton,
+          ),
           findsOne,
         );
         semantics.dispose();
@@ -402,4 +375,108 @@ void main() {
       });
     });
   });
+}
+
+// Three tabs, each drawing its name as its content.
+List<StreamModalWindowTab> _tabs({List<String>? built}) => [
+  for (final (name, icon) in [
+    ('Device', const StreamIcons().settingsFill),
+    ('Effects', const StreamIcons().blurFill),
+    ('Captions', const StreamIcons().captionFill),
+  ])
+    StreamModalWindowTab(
+      icon: Icon(icon),
+      label: Text(name),
+      builder: (context) {
+        built?.add(name);
+        return Text('$name content');
+      },
+    ),
+];
+
+class _TestWrapper extends StatelessWidget {
+  const _TestWrapper({
+    this.platform = TargetPlatform.android,
+    required this.child,
+  });
+
+  final TargetPlatform platform;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(platform: platform, extensions: [StreamTheme()]),
+      home: Material(child: child),
+    );
+  }
+}
+
+// Pumps [window] in a surface of [size], as if it had been opened in an app
+// window that big.
+Future<void> _pumpWindow(
+  WidgetTester tester,
+  Widget window, {
+  Size size = const Size(1024, 768),
+  TextDirection textDirection = TextDirection.ltr,
+  TargetPlatform platform = TargetPlatform.android,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    _TestWrapper(
+      platform: platform,
+      child: Directionality(textDirection: textDirection, child: window),
+    ),
+  );
+}
+
+// The gap between the bottom of the header's close button and the content.
+double _gapBelowHeader(WidgetTester tester) {
+  final closeButton = find.ancestor(
+    of: find.byIcon(const StreamIcons().xmark),
+    matching: find.byType(StreamButton),
+  );
+  final header = tester.getRect(closeButton.first);
+  return tester.getTopLeft(find.text('Device content')).dy - header.bottom;
+}
+
+// The first text inside whatever holds the primary focus.
+String? _focusedRowLabel(WidgetTester tester) {
+  final focused = FocusManager.instance.primaryFocus?.context;
+  if (focused == null) return null;
+  final texts = find.descendant(
+    of: find.byElementPredicate((element) => element == focused),
+    matching: find.byType(Text),
+  );
+  if (texts.evaluate().isEmpty) return null;
+  return tester.widget<Text>(texts.first).data;
+}
+
+// A window on iOS whose one tab is a menu anchor, wrapped by [wrap].
+Widget _windowWithMenu({Widget Function(Widget child)? wrap}) {
+  final Widget menu = StreamAdaptiveMenuAnchor(
+    title: 'Microphone',
+    sections: [
+      StreamMenuSection(
+        options: [StreamMenuOption(label: 'Jabra', onSelected: () {})],
+      ),
+    ],
+    builder: (context, handle) => TextButton(onPressed: handle.toggle, child: const Text('open')),
+  );
+
+  return _TestWrapper(
+    platform: TargetPlatform.iOS,
+    child: StreamModalWindow(
+      tabs: [
+        StreamModalWindowTab(
+          icon: Icon(const StreamIcons().settingsFill),
+          label: const Text('Device'),
+          builder: (context) => wrap?.call(menu) ?? menu,
+        ),
+      ],
+    ),
+  );
 }

@@ -16,8 +16,7 @@ part 'stream_modal_window_theme.g.theme.dart';
 /// [BuildContext.streamModalWindowTheme].
 ///
 /// A theme around the context passed to [showStreamModalDialog] reaches the
-/// window it opens, even though the window is built on the navigator's
-/// overlay.
+/// window it opens.
 ///
 /// {@tool snippet}
 ///
@@ -73,10 +72,10 @@ class StreamModalWindowTheme extends InheritedTheme {
 /// Theme data for customizing [StreamModalWindow] widgets.
 ///
 /// The window is drawn on the same surface and under the same header as a
-/// [StreamModalDialog], so their shape, elevation, inset padding, constraints
-/// and header style come from [StreamModalDialogThemeData]. This theme covers
-/// only what the window adds: its sidebar of tabs and the area the selected
-/// tab is drawn in.
+/// [StreamModalDialog], so its surface color, shape, elevation, inset padding,
+/// constraints and header style come from [StreamModalDialogThemeData]. This
+/// theme covers only what the window adds: its sidebar of tabs and the area
+/// the selected tab is drawn in.
 ///
 /// {@tool snippet}
 ///
@@ -116,8 +115,7 @@ class StreamModalWindowThemeData with _$StreamModalWindowThemeData {
   ) => _$StreamModalWindowThemeData.lerp(a, b, t);
 }
 
-/// The visual style of a [StreamModalWindow]: its surface color, its sidebar
-/// of tabs and the area the selected tab is drawn in.
+/// The visual style of a [StreamModalWindow]'s sidebar and content area.
 ///
 /// See also:
 ///
@@ -128,24 +126,13 @@ class StreamModalWindowThemeData with _$StreamModalWindowThemeData {
 class StreamModalWindowStyle with _$StreamModalWindowStyle {
   /// Creates a modal window style with optional overrides.
   const StreamModalWindowStyle({
-    this.backgroundColor,
     this.sidebarWidth,
     this.sidebarBackgroundColor,
     this.sidebarBorderColor,
     this.sidebarPadding,
     this.navItemStyle,
-    this.navItemMinHeight,
-    this.navItemIconSize,
-    this.navItemSpacing,
     this.contentPadding,
   });
-
-  /// The color of the window's surface.
-  ///
-  /// Takes precedence over [StreamModalDialogThemeData.backgroundColor], which
-  /// the window falls back to, and then to
-  /// [StreamColorScheme.backgroundElevation1].
-  final Color? backgroundColor;
 
   /// The width of the sidebar while it shows the tabs' labels.
   ///
@@ -154,7 +141,7 @@ class StreamModalWindowStyle with _$StreamModalWindowStyle {
 
   /// The color of the sidebar.
   ///
-  /// Defaults to the color of the window's surface: see [backgroundColor].
+  /// Defaults to [StreamModalDialogThemeData.backgroundColor].
   final Color? sidebarBackgroundColor;
 
   /// The color of the line between the sidebar and the selected tab.
@@ -164,40 +151,23 @@ class StreamModalWindowStyle with _$StreamModalWindowStyle {
 
   /// The padding around the sidebar's rows.
   ///
-  /// Defaults to [StreamSpacing.xs] at the start and end and
-  /// [StreamSpacing.xxs] plus [StreamSpacing.xxxs] at the top and bottom.
+  /// Defaults to [StreamSpacing.xs] on every side.
   final EdgeInsetsGeometry? sidebarPadding;
 
-  /// The style of the sidebar's rows.
+  /// The style of the sidebar's rows, which are [StreamListTile]s.
   ///
-  /// Applies on top of the app's list tile theme, so a row keeps its colors
-  /// and text styles. Its shape and padding come from here rather than from
-  /// the app's list tile theme: defaults to [StreamRadius.md] corners and
-  /// [StreamSpacing.sm] across and [StreamSpacing.xs] down, which makes a row
-  /// 36 tall inside its [navItemMinHeight].
+  /// Applies on top of the ambient [StreamListTileTheme], so a row keeps the
+  /// app's colors. The title text style, shape, padding and minimum height
+  /// come from here: [StreamTextTheme.captionDefault], [StreamRadius.md]
+  /// corners, [StreamSpacing.sm] across and [StreamSpacing.xs] down, and a
+  /// minimum content height of 20.
   final StreamListTileThemeData? navItemStyle;
-
-  /// The minimum height of each sidebar row, including the space around its
-  /// highlight.
-  ///
-  /// Defaults to 40.
-  final double? navItemMinHeight;
-
-  /// The size of each tab's icon in the sidebar.
-  ///
-  /// Defaults to 16.
-  final double? navItemIconSize;
-
-  /// The gap between a tab's icon and its label in the sidebar.
-  ///
-  /// Defaults to [StreamSpacing.sm].
-  final double? navItemSpacing;
 
   /// The padding around the selected tab's content.
   ///
-  /// Defaults to [StreamSpacing.xl] at the start, top and end and
-  /// [StreamSpacing.xxl] at the bottom. The top padding is the gap below the
-  /// header, which has no padding of its own at the bottom.
+  /// Defaults to [StreamModalDialogThemeData.contentPadding], the padding of a
+  /// dialog's body: 24 on every side on desktop and the web, and 16 on Android
+  /// and iOS. The top padding is the gap below the header.
   final EdgeInsetsGeometry? contentPadding;
 
   /// Linearly interpolate between two [StreamModalWindowStyle] objects.

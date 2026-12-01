@@ -49,8 +49,8 @@ import 'stream_modal_dialog_header.dart';
 /// changes its size. The selected tab is drawn in a scroll view.
 ///
 /// The window shares its surface with [StreamModalDialog] and draws a
-/// [StreamModalDialogHeader], so [StreamModalDialogTheme] themes those. [StreamModalWindowTheme] themes the
-/// sidebar and the content area.
+/// [StreamModalDialogHeader], so [StreamModalDialogTheme] themes those.
+/// [StreamModalWindowTheme] themes the sidebar and the content area.
 ///
 /// A [StreamAdaptiveMenuAnchor] in a tab opens its anchored menu on every
 /// platform rather than a bottom sheet. Wrap the tab's content in a
@@ -76,6 +76,7 @@ class StreamModalWindow extends StatelessWidget {
     bool showCloseButton = true,
     VoidCallback? onClose,
     BoxConstraints? constraints,
+    String? semanticLabel,
   }) : assert(tabs.isNotEmpty, 'A modal window needs at least one tab.'),
        assert(
          initialIndex >= 0 && initialIndex < tabs.length,
@@ -88,6 +89,7 @@ class StreamModalWindow extends StatelessWidget {
          showCloseButton: showCloseButton,
          onClose: onClose,
          constraints: constraints,
+         semanticLabel: semanticLabel,
        );
 
   /// The properties that configure this modal window.
@@ -118,7 +120,7 @@ class StreamModalWindowTab {
   /// A collapsed sidebar shows only the icon.
   final Widget icon;
 
-  /// The tab's name: drawn in the sidebar and as the title of the header.
+  /// The tab's name, shown in the sidebar and as the header title.
   ///
   /// Typically a [Text].
   final Widget label;
@@ -147,6 +149,7 @@ class StreamModalWindowTab {
 ///  * [StreamModalWindow], which uses these properties.
 ///  * [DefaultStreamModalWindow], the default implementation.
 @experimental
+@immutable
 class StreamModalWindowProps {
   /// Creates properties for a modal window.
   const StreamModalWindowProps({
@@ -156,6 +159,7 @@ class StreamModalWindowProps {
     this.showCloseButton = true,
     this.onClose,
     this.constraints,
+    this.semanticLabel,
   });
 
   /// The tabs, in the order the sidebar lists them.
@@ -169,6 +173,9 @@ class StreamModalWindowProps {
   final int initialIndex;
 
   /// Called with the tab's index when the user selects a different tab.
+  ///
+  /// Only the user's selections are reported. When [tabs] shrinks past the
+  /// selected tab, the window selects the last tab left without calling it.
   final ValueChanged<int>? onTabChanged;
 
   /// Whether the header draws a close button.
@@ -176,7 +183,7 @@ class StreamModalWindowProps {
 
   /// Called when the close button is pressed.
   ///
-  /// Defaults to popping the window with no value.
+  /// If null, the close button pops the window.
   final VoidCallback? onClose;
 
   /// The bounds of the window.
@@ -185,6 +192,12 @@ class StreamModalWindowProps {
   /// [StreamModalDialogThemeData.constraints], and then to
   /// [StreamModalDialog.defaultConstraints].
   final BoxConstraints? constraints;
+
+  /// The name screen readers announce when the window opens.
+  ///
+  /// When null, the header's title, which is the selected tab's label, names
+  /// the window.
+  final String? semanticLabel;
 }
 
 /// The default implementation of [StreamModalWindow].
@@ -205,8 +218,8 @@ class DefaultStreamModalWindow extends StatefulWidget {
   State<DefaultStreamModalWindow> createState() => _DefaultStreamModalWindowState();
 }
 
-// Below this window width, the sidebar shows only the tabs' icons.
-const double _collapseBelowWidth = 560;
+const double _kCollapseBelowWidth = 560;
+const double _kNavItemIconSize = 16;
 
 class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
   late int _selectedIndex = _clamp(widget.props.initialIndex);
@@ -232,17 +245,22 @@ class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
     final defaults = _StreamModalWindowStyleDefaults(context);
     final tab = props.tabs[_selectedIndex];
 
-    // The window's own color wins over the modal dialog theme's, which wins
-    // over the default.
-    final backgroundColor = style?.backgroundColor ?? resolveStreamModalDialogTheme(context).backgroundColor!;
+    final effectiveSidebarWidth = style?.sidebarWidth ?? defaults.sidebarWidth;
+    final effectiveSidebarBackgroundColor = style?.sidebarBackgroundColor ?? defaults.sidebarBackgroundColor;
+    final effectiveSidebarBorderColor = style?.sidebarBorderColor ?? defaults.sidebarBorderColor;
+    final effectiveSidebarPadding = style?.sidebarPadding ?? defaults.sidebarPadding;
+    final effectiveNavItemStyle = StreamListTileTheme.of(
+      context,
+    ).merge(defaults.navItemStyle).merge(style?.navItemStyle);
+    final effectiveContentPadding = style?.contentPadding ?? defaults.contentPadding;
+    final label = props.semanticLabel;
 
-    return StreamModalSurface(
+    Widget window = StreamModalSurface(
       constraints: props.constraints,
-      backgroundColor: backgroundColor,
       child: SizedBox.expand(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final collapsed = constraints.maxWidth < _collapseBelowWidth;
+            final collapsed = constraints.maxWidth < _kCollapseBelowWidth;
 
             return Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,25 +269,29 @@ class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
                   tabs: props.tabs,
                   selectedIndex: _selectedIndex,
                   collapsed: collapsed,
-                  backgroundColor: style?.sidebarBackgroundColor ?? backgroundColor,
-                  style: style,
-                  defaults: defaults,
+                  width: effectiveSidebarWidth,
+                  backgroundColor: effectiveSidebarBackgroundColor,
+                  borderColor: effectiveSidebarBorderColor,
+                  padding: effectiveSidebarPadding,
+                  navItemStyle: effectiveNavItemStyle,
                   onSelected: _select,
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      StreamModalDialogHeader(
-                        title: tab.label,
-                        showCloseButton: props.showCloseButton,
-                        onClose: props.onClose,
+                      StreamModalHeaderScope(
+                        titleNamesRoute: label == null,
+                        child: StreamModalDialogHeader(
+                          title: tab.label,
+                          showCloseButton: props.showCloseButton,
+                          onClose: props.onClose,
+                        ),
                       ),
                       Expanded(
                         child: SingleChildScrollView(
-                          // A new tab starts at its top.
                           key: ValueKey(_selectedIndex),
-                          padding: style?.contentPadding ?? defaults.contentPadding,
+                          padding: effectiveContentPadding,
                           child: StreamAdaptiveMenuAnchorTheme(
                             data: StreamAdaptiveMenuAnchorTheme.of(context).merge(
                               const StreamAdaptiveMenuAnchorThemeData(useSheet: false),
@@ -287,6 +309,18 @@ class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
         ),
       ),
     );
+
+    if (label != null) {
+      window = Semantics(
+        scopesRoute: true,
+        explicitChildNodes: true,
+        namesRoute: true,
+        label: label,
+        child: window,
+      );
+    }
+
+    return window;
   }
 }
 
@@ -295,53 +329,53 @@ class _Sidebar extends StatelessWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.collapsed,
+    required this.width,
     required this.backgroundColor,
-    required this.style,
-    required this.defaults,
+    required this.borderColor,
+    required this.padding,
+    required this.navItemStyle,
     required this.onSelected,
   });
 
   final List<StreamModalWindowTab> tabs;
   final int selectedIndex;
   final bool collapsed;
+  final double width;
   final Color backgroundColor;
-  final StreamModalWindowStyle? style;
-  final _StreamModalWindowStyleDefaults defaults;
+  final Color borderColor;
+  final EdgeInsetsGeometry padding;
+  final StreamListTileThemeData navItemStyle;
   final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
+    final localizations = MaterialLocalizations.of(context);
+
     return DecoratedBox(
-      // In front, so the Material below doesn't paint over it.
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: BorderDirectional(
-          end: BorderSide(color: style?.sidebarBorderColor ?? defaults.sidebarBorderColor),
-        ),
+        border: BorderDirectional(end: BorderSide(color: borderColor)),
       ),
-      // A Material rather than a colored box: the rows draw their selected
-      // fill as ink, which paints on the nearest Material and would be
-      // covered by a box painted above it.
+      // The rows paint their selected fill as ink, on the nearest Material.
       child: Material(
         color: backgroundColor,
         child: SizedBox(
-          width: collapsed ? null : style?.sidebarWidth ?? defaults.sidebarWidth,
+          width: collapsed ? null : width,
           child: StreamListTileTheme(
-            data: defaults.navItemStyle.merge(style?.navItemStyle),
+            data: navItemStyle,
             child: FocusTraversalGroup(
               child: SingleChildScrollView(
-                padding: style?.sidebarPadding ?? defaults.sidebarPadding,
+                padding: padding,
                 child: Column(
                   crossAxisAlignment: collapsed ? CrossAxisAlignment.center : CrossAxisAlignment.stretch,
+                  spacing: context.streamSpacing.xxs,
                   children: [
                     for (final (index, tab) in tabs.indexed)
                       _NavItem(
                         tab: tab,
                         selected: index == selectedIndex,
                         collapsed: collapsed,
-                        minHeight: style?.navItemMinHeight ?? defaults.navItemMinHeight,
-                        iconSize: style?.navItemIconSize ?? defaults.navItemIconSize,
-                        spacing: style?.navItemSpacing ?? defaults.navItemSpacing,
+                        indexLabel: localizations.tabLabel(tabIndex: index + 1, tabCount: tabs.length),
                         onTap: () => onSelected(index),
                       ),
                   ],
@@ -360,63 +394,63 @@ class _NavItem extends StatelessWidget {
     required this.tab,
     required this.selected,
     required this.collapsed,
-    required this.minHeight,
-    required this.iconSize,
-    required this.spacing,
+    required this.indexLabel,
     required this.onTap,
   });
 
   final StreamModalWindowTab tab;
   final bool selected;
   final bool collapsed;
-  final double minHeight;
-  final double iconSize;
-  final double spacing;
+  final String indexLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.streamColorScheme;
-    final listTileTheme = context.streamListTileTheme;
-
-    final states = {if (selected) WidgetState.selected};
-    final iconColor = listTileTheme.iconColor?.resolve(states) ?? colorScheme.textSecondary;
-    final labelColor = listTileTheme.titleColor?.resolve(states) ?? colorScheme.textPrimary;
-    final labelStyle = listTileTheme.titleTextStyle ?? context.streamTextTheme.bodyDefault;
-
     final icon = IconTheme.merge(
-      data: IconThemeData(size: iconSize, color: iconColor),
+      data: const IconThemeData(size: _kNavItemIconSize),
       child: tab.icon,
     );
 
-    Widget item = StreamListTileContainer(
-      selected: selected,
-      onTap: onTap,
-      child: collapsed
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                icon,
-                // Not drawn, but still read out, so the row keeps its name.
-                SizedBox.shrink(
-                  child: Visibility.maintain(visible: false, child: tab.label),
-                ),
-              ],
-            )
-          : Row(
-              spacing: spacing,
-              children: [
-                icon,
-                Expanded(
-                  child: DefaultTextStyle.merge(
-                    style: labelStyle.copyWith(color: labelColor),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    child: tab.label,
-                  ),
-                ),
-              ],
-            ),
+    final Widget tile;
+    if (collapsed) {
+      tile = IntrinsicWidth(
+        child: StreamListTile(
+          selected: selected,
+          onTap: onTap,
+          // The label is not drawn, but is still read out.
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              icon,
+              SizedBox.shrink(child: Visibility.maintain(visible: false, child: tab.label)),
+            ],
+          ),
+        ),
+      );
+    } else {
+      tile = StreamListTile(
+        selected: selected,
+        onTap: onTap,
+        // With the tile's own gap, the design's 12 between icon and label.
+        leading: Padding(
+          padding: EdgeInsetsDirectional.only(end: context.streamSpacing.xxs),
+          child: icon,
+        ),
+        title: DefaultTextStyle.merge(
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          child: tab.label,
+        ),
+      );
+    }
+
+    final item = MergeSemantics(
+      child: Stack(
+        children: [
+          tile,
+          Semantics(label: indexLabel),
+        ],
+      ),
     );
 
     final tooltip = switch (tab) {
@@ -425,25 +459,12 @@ class _NavItem extends StatelessWidget {
       _ => null,
     };
     if (collapsed && tooltip != null) {
-      item = Tooltip(
-        message: tooltip,
-        // The hidden label above already names the row.
-        excludeFromSemantics: true,
-        child: item,
-      );
+      return Tooltip(message: tooltip, excludeFromSemantics: true, child: item);
     }
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: minHeight),
-      child: Align(widthFactor: collapsed ? 1 : null, child: item),
-    );
+    return item;
   }
 }
 
-// Default theme values for [StreamModalWindow].
-//
-// The surface color is not here: it falls back to the modal dialog theme, so
-// the window and the dialog share one surface.
 class _StreamModalWindowStyleDefaults extends StreamModalWindowStyle {
   _StreamModalWindowStyleDefaults(this._context);
 
@@ -451,39 +472,28 @@ class _StreamModalWindowStyleDefaults extends StreamModalWindowStyle {
 
   late final StreamColorScheme _colorScheme = _context.streamColorScheme;
   late final StreamSpacing _spacing = _context.streamSpacing;
+  late final StreamModalDialogThemeData _dialogTheme = resolveStreamModalDialogTheme(_context);
 
   @override
   double get sidebarWidth => 200;
 
   @override
+  Color get sidebarBackgroundColor => _dialogTheme.backgroundColor!;
+
+  @override
   Color get sidebarBorderColor => _colorScheme.borderSubtle;
 
   @override
-  EdgeInsetsGeometry get sidebarPadding => EdgeInsets.symmetric(
-    horizontal: _spacing.xs,
-    vertical: _spacing.xxs + _spacing.xxxs,
-  );
+  EdgeInsetsGeometry get sidebarPadding => EdgeInsets.all(_spacing.xs);
 
   @override
   StreamListTileThemeData get navItemStyle => StreamListTileThemeData(
+    titleTextStyle: _context.streamTextTheme.captionDefault,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(_context.streamRadius.md)),
     contentPadding: EdgeInsets.symmetric(horizontal: _spacing.sm, vertical: _spacing.xs),
+    minTileHeight: 20,
   );
 
   @override
-  double get navItemMinHeight => 40;
-
-  @override
-  double get navItemIconSize => 16;
-
-  @override
-  double get navItemSpacing => _spacing.sm;
-
-  @override
-  EdgeInsetsGeometry get contentPadding => EdgeInsetsDirectional.only(
-    start: _spacing.xl,
-    top: _spacing.xl,
-    end: _spacing.xl,
-    bottom: _spacing.xxl,
-  );
+  EdgeInsetsGeometry get contentPadding => _dialogTheme.contentPadding!;
 }

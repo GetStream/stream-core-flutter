@@ -67,15 +67,20 @@ void main() {
     final scroll = tester.widget<SingleChildScrollView>(
       find.ancestor(of: find.text('Device content'), matching: find.byType(SingleChildScrollView)),
     );
-    expect(
-      scroll.padding,
-      EdgeInsetsDirectional.only(
-        start: context.streamSpacing.xl,
-        top: context.streamSpacing.xl,
-        end: context.streamSpacing.xl,
-        bottom: context.streamSpacing.xxl,
-      ),
+    expect(scroll.padding, EdgeInsets.all(context.streamSpacing.md));
+  });
+
+  testWidgets('the content padding follows the dialog theme', (tester) async {
+    await _pump(
+      tester,
+      StreamModalWindow(tabs: _tabs()),
+      modalDialogTheme: const StreamModalDialogThemeData(contentPadding: EdgeInsets.all(5)),
     );
+
+    final scroll = tester.widget<SingleChildScrollView>(
+      find.ancestor(of: find.text('Device content'), matching: find.byType(SingleChildScrollView)),
+    );
+    expect(scroll.padding, const EdgeInsets.all(5));
   });
 
   for (final useMaterial3 in [true, false]) {
@@ -112,21 +117,17 @@ void main() {
       StreamModalWindow(tabs: _tabs()),
       modalWindowTheme: const StreamModalWindowThemeData(
         style: StreamModalWindowStyle(
-          backgroundColor: Colors.red,
           sidebarWidth: 260,
           sidebarBackgroundColor: Colors.green,
           sidebarBorderColor: Colors.blue,
           contentPadding: EdgeInsets.all(3),
-          navItemIconSize: 20,
         ),
       ),
     );
 
     expect(_sidebarWidth(tester), 260);
-    expect(_surface(tester).backgroundColor, Colors.red);
     expect(_sidebarMaterial(tester).color, Colors.green);
     expect(_sidebarBorder(tester)?.right.color, Colors.blue);
-    expect(tester.getSize(find.byIcon(const StreamIcons().blurFill)), const Size.square(20));
 
     final scroll = tester.widget<SingleChildScrollView>(
       find.ancestor(of: find.text('Device content'), matching: find.byType(SingleChildScrollView)),
@@ -191,6 +192,23 @@ void main() {
     );
   });
 
+  testWidgets('a list tile theme around the window reaches the rows', (tester) async {
+    await _pump(
+      tester,
+      StreamListTileTheme(
+        data: const StreamListTileThemeData(titleColor: WidgetStatePropertyAll(Colors.purple)),
+        child: StreamModalWindow(tabs: _tabs()),
+      ),
+    );
+
+    final row = tester.element(find.text('Effects'));
+    expect(StreamListTileTheme.of(row).titleColor?.resolve({}), Colors.purple);
+    expect(
+      StreamListTileTheme.of(row).shape,
+      RoundedRectangleBorder(borderRadius: BorderRadius.all(row.streamRadius.md)),
+    );
+  });
+
   group('surface from the modal dialog theme', () {
     testWidgets('shares the dialog theme surface', (tester) async {
       const shape = RoundedRectangleBorder();
@@ -213,20 +231,6 @@ void main() {
       // The sidebar follows the surface color it sits on.
       expect(_sidebarMaterial(tester).color, Colors.orange);
       expect(tester.getSize(_surfaceMaterial()), const Size(600, 400));
-    });
-
-    testWidgets('the window background beats the dialog background', (tester) async {
-      await _pump(
-        tester,
-        StreamModalWindow(tabs: _tabs()),
-        modalDialogTheme: const StreamModalDialogThemeData(backgroundColor: Colors.orange),
-        modalWindowTheme: const StreamModalWindowThemeData(
-          style: StreamModalWindowStyle(backgroundColor: Colors.red),
-        ),
-      );
-
-      expect(_surface(tester).backgroundColor, Colors.red);
-      expect(_sidebarMaterial(tester).color, Colors.red);
     });
 
     testWidgets('the header title style comes from the dialog theme', (tester) async {
