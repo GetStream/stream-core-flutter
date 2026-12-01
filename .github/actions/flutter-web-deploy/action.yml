@@ -39,8 +39,8 @@ runs:
     - name: ☁️ Setup gcloud
       uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
-    # Leaves beta/ and pr/ alone. index.html goes last and uncached: a revalidated
-    # route comes back as an empty 200.
+    # index.html goes last and uncached: a revalidated route comes back as an
+    # empty 200. Stale files are removed by hand so beta/ and pr/ survive.
     - name: 🚀 Deploy
       shell: bash
       env:
@@ -48,12 +48,28 @@ runs:
         BUILD_DIR: ${{ inputs.build-dir }}
       run: |
         set -euo pipefail
-        gcloud storage rsync "$BUILD_DIR" "gs://stream-flutter-web/$WEB_PATH" \
-          --recursive --delete-unmatched-destination-objects \
-          --exclude='^beta/|^pr/|^index\.html$' \
+        dest="gs://stream-flutter-web/$WEB_PATH"
+        gcloud storage rsync "$BUILD_DIR" "$dest" \
+          --recursive \
+          --exclude='^index\.html$' \
           --cache-control="public, max-age=60"
-        gcloud storage cp "$BUILD_DIR/index.html" "gs://stream-flutter-web/$WEB_PATH/index.html" \
+        gcloud storage cp "$BUILD_DIR/index.html" "$dest/index.html" \
           --cache-control="no-store"
+
+        built=$(mktemp)
+        (cd "$BUILD_DIR" && find . -type f | sed 's|^\./||' | LC_ALL=C sort) > "$built"
+        deployed=$(mktemp)
+        errors=$(mktemp)
+        if ! gcloud storage ls "$dest/**" 2>"$errors" > "$deployed"; then
+          echo "::warning::Could not list $dest, so no stale files were removed: $(tr '\n' ' ' < "$errors")"
+          exit 0
+        fi
+        stale=$(sed -n "s|^$dest/||p" "$deployed" | { grep -vE '^(beta|pr)/' || true; } | LC_ALL=C sort | LC_ALL=C comm -13 "$built" -)
+        if [[ -n $stale ]]; then
+          echo "Removing $(wc -l <<< "$stale" | tr -d ' ') file(s) the build no longer has"
+          sed "s|^|$dest/|" <<< "$stale" | gcloud storage rm --read-paths-from-stdin \
+            || echo "::warning::Could not remove every stale file from $dest"
+        fi
 
     # Builds left behind by flutter-web-remove. index.html's date is the last deploy.
     - name: 🧹 Remove Pull Request Builds Older Than 30 Days
