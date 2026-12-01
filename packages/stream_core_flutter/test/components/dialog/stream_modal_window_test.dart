@@ -483,10 +483,10 @@ Widget _windowWithMenu({Widget Function(Widget child)? wrap}) {
     title: 'Microphone',
     sections: [
       StreamMenuSection(
-        options: [StreamMenuOption(label: 'Jabra', onSelected: () {})],
+        entries: [StreamMenuEntry(label: 'Jabra', onSelected: () {})],
       ),
     ],
-    builder: (context, handle) => TextButton(onPressed: handle.toggle, child: const Text('open')),
+    builder: (context, controller, child) => TextButton(onPressed: controller.toggle, child: const Text('open')),
   );
 
   return _TestWrapper(

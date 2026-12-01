@@ -199,9 +199,9 @@ class _DevicesTabState extends State<_DevicesTab> {
           matchAnchorWidth: true,
           sections: [
             StreamMenuSection(
-              options: [
+              entries: [
                 for (final microphone in _microphones)
-                  StreamMenuOption(
+                  StreamMenuEntry(
                     label: microphone,
                     selected: microphone == _microphone,
                     onSelected: () => setState(() => _microphone = microphone),
@@ -209,10 +209,10 @@ class _DevicesTabState extends State<_DevicesTab> {
               ],
             ),
           ],
-          builder: (context, handle) => StreamButton(
+          builder: (context, controller, child) => StreamButton(
             style: StreamButtonStyle.secondary,
             type: StreamButtonType.outline,
-            onPressed: handle.toggle,
+            onPressed: controller.toggle,
             child: Text(_microphone),
           ),
         ),
