@@ -191,13 +191,11 @@ class _StreamModalDialogThemeDefaults extends StreamModalDialogThemeData {
   @override
   BoxConstraints get constraints => _kDefaultConstraints;
 
-  // The gap above the footer belongs to the body, as in [AlertDialog], so a
-  // dialog without a footer still ends with padding.
+  // The gaps below the header and above the footer belong to the body, as in
+  // [AlertDialog], so a dialog without a header or a footer still keeps its
+  // body off the edge.
   @override
-  EdgeInsetsGeometry get contentPadding {
-    final padding = _isDesktopOrWeb ? _spacing.xl : _spacing.md;
-    return EdgeInsets.fromLTRB(padding, 0, padding, padding);
-  }
+  EdgeInsetsGeometry get contentPadding => EdgeInsets.all(_isDesktopOrWeb ? _spacing.xl : _spacing.md);
 
   @override
   StreamModalDialogHeaderStyle get headerStyle => _StreamModalDialogHeaderStyleDefaults(_context);
@@ -222,7 +220,10 @@ class _StreamModalDialogHeaderStyleDefaults extends StreamModalDialogHeaderStyle
   late final bool _isDesktopOrWeb = isDesktopOrWeb(_context);
 
   @override
-  EdgeInsetsGeometry get padding => EdgeInsets.all(_isDesktopOrWeb ? _spacing.xl : _spacing.md);
+  EdgeInsetsGeometry get padding {
+    final padding = _isDesktopOrWeb ? _spacing.xl : _spacing.md;
+    return EdgeInsets.fromLTRB(padding, padding, padding, 0);
+  }
 
   @override
   TextStyle get titleTextStyle => _textTheme.headingSm.copyWith(color: _context.streamColorScheme.textPrimary);

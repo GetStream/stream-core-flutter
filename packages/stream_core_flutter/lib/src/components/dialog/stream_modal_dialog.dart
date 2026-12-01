@@ -353,9 +353,9 @@ class StreamModalDialogProps {
   /// The padding around [child].
   ///
   /// Defaults to [StreamModalDialogThemeData.contentPadding], and then to 24
-  /// at the sides and bottom on desktop and the web, and 16 on Android and
-  /// iOS, with none at the top. Pass [EdgeInsets.zero] for a body that runs
-  /// edge to edge.
+  /// on every side on desktop and the web, and 16 on Android and iOS. Pass
+  /// [EdgeInsets.zero] for a body that runs edge to edge, directly under the
+  /// header.
   final EdgeInsetsGeometry? contentPadding;
 
   /// The bounds of the dialog.
@@ -394,6 +394,10 @@ class DefaultStreamModalDialog extends StatelessWidget {
     final theme = resolveStreamModalDialogTheme(context);
     final effectiveContentPadding = props.contentPadding ?? theme.contentPadding!;
     final label = props.semanticLabel ?? (props.title == null ? _fallbackLabel(context) : null);
+    final headerActions = [
+      ...props.headerActions,
+      if (props.showCloseButton) StreamModalCloseButton(onPressed: props.onClose),
+    ];
 
     Widget dialog = StreamModalSurface(
       constraints: props.constraints,
@@ -401,14 +405,14 @@ class DefaultStreamModalDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          StreamModalHeader(
-            title: props.title,
-            titleNamesRoute: label == null,
-            actions: [
-              ...props.headerActions,
-              if (props.showCloseButton) StreamModalCloseButton(onPressed: props.onClose),
-            ],
-          ),
+          // Like AlertDialog's title, the header is only built when it has
+          // something to show; the body's own top padding keeps it off the edge.
+          if (props.title != null || headerActions.isNotEmpty)
+            StreamModalHeader(
+              title: props.title,
+              titleNamesRoute: label == null,
+              actions: headerActions,
+            ),
           Flexible(
             child: Padding(
               padding: effectiveContentPadding,

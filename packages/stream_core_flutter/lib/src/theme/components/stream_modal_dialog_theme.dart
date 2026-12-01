@@ -162,11 +162,11 @@ class StreamModalDialogThemeData with _$StreamModalDialogThemeData {
 
   /// The padding around the dialog's body, between the header and the footer.
   ///
-  /// Defaults to [StreamSpacing.md] at the sides and bottom on Android and
-  /// iOS, and to [StreamSpacing.xl] on desktop and the web, with none at the
-  /// top. The bottom padding is the gap above the footer, and keeps the body
-  /// off the dialog's edge when there is no footer. Pass [EdgeInsets.zero] for
-  /// a body that runs edge to edge.
+  /// Defaults to [StreamSpacing.md] on every side on Android and iOS, and to
+  /// [StreamSpacing.xl] on desktop and the web. The top and bottom padding are
+  /// the gaps below the header and above the footer, as in [AlertDialog], and
+  /// keep the body off the dialog's edge when there is no header or footer.
+  /// Pass [EdgeInsets.zero] for a body that runs edge to edge.
   final EdgeInsetsGeometry? contentPadding;
 
   /// The style of the dialog's header: the title and the header actions.
@@ -214,8 +214,9 @@ class StreamModalDialogHeaderStyle with _$StreamModalDialogHeaderStyle {
 
   /// The padding around the header.
   ///
-  /// Defaults to [StreamSpacing.md] on every side on Android and iOS, and to
-  /// [StreamSpacing.xl] on desktop and the web.
+  /// Defaults to [StreamSpacing.md] at the top and sides on Android and iOS,
+  /// and to [StreamSpacing.xl] on desktop and the web, with none at the
+  /// bottom: the body's top padding is the gap below the header.
   final EdgeInsetsGeometry? padding;
 
   /// The text style of the title, including its color.

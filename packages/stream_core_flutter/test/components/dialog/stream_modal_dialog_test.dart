@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_core_flutter/src/components/dialog/internal/stream_modal_parts.dart';
 import 'package:stream_core_flutter/video.dart';
 
 Widget _app({
@@ -388,32 +389,51 @@ void main() {
     });
   });
 
-  testWidgets('on the web and desktop, a header with no title or buttons is 88 high', (tester) async {
+  testWidgets('on the web and desktop, the header is 64 high, with no padding below it', (tester) async {
+    await _openDialog(
+      tester,
+      platform: TargetPlatform.macOS,
+      builder: (context) => StreamModalDialog(
+        title: const Text('Settings'),
+        showCloseButton: false,
+        contentPadding: EdgeInsets.zero,
+        child: const SizedBox.shrink(),
+      ),
+    );
+
+    expect(tester.getSize(_surfaceMaterial()).height, 64);
+  });
+
+  testWidgets('on Android and iOS, the header is 56 high, with no padding below it', (tester) async {
+    await _openDialog(
+      tester,
+      platform: TargetPlatform.iOS,
+      builder: (context) => StreamModalDialog(
+        title: const Text('Settings'),
+        showCloseButton: false,
+        contentPadding: EdgeInsets.zero,
+        child: const SizedBox.shrink(),
+      ),
+    );
+
+    expect(tester.getSize(_surfaceMaterial()).height, 56);
+  });
+
+  testWidgets('pads the body 24 from the top when there is nothing in the header', (tester) async {
     await _openDialog(
       tester,
       platform: TargetPlatform.macOS,
       builder: (context) => StreamModalDialog(
         showCloseButton: false,
-        contentPadding: EdgeInsets.zero,
-        child: const SizedBox.shrink(),
+        child: const SizedBox(key: Key('body'), height: 10),
       ),
     );
 
-    expect(tester.getSize(_surfaceMaterial()).height, 88);
-  });
-
-  testWidgets('on Android and iOS, a header with no title or buttons is 72 high', (tester) async {
-    await _openDialog(
-      tester,
-      platform: TargetPlatform.iOS,
-      builder: (context) => StreamModalDialog(
-        showCloseButton: false,
-        contentPadding: EdgeInsets.zero,
-        child: const SizedBox.shrink(),
-      ),
-    );
-
-    expect(tester.getSize(_surfaceMaterial()).height, 72);
+    expect(find.byType(StreamModalHeader), findsNothing);
+    final surface = tester.getRect(_surfaceMaterial());
+    final body = tester.getRect(find.byKey(const Key('body')));
+    expect(body.top - surface.top, 24);
+    expect(surface.bottom - body.bottom, 24);
   });
 
   testWidgets('on Android and iOS, the footer actions share its width equally', (tester) async {

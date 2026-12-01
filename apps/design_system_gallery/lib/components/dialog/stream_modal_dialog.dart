@@ -211,20 +211,19 @@ class _MobileVariant extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
-    final padding = EdgeInsets.fromLTRB(spacing.md, 0, spacing.md, spacing.md);
 
     return Theme(
       data: Theme.of(context).copyWith(platform: TargetPlatform.android),
       child: StreamModalDialogTheme(
         data: StreamModalDialogThemeData(
-          contentPadding: padding,
+          contentPadding: EdgeInsets.all(spacing.md),
           barrierBlurSigma: 25,
           headerStyle: StreamModalDialogHeaderStyle(
-            padding: EdgeInsets.all(spacing.md),
+            padding: EdgeInsets.fromLTRB(spacing.md, spacing.md, spacing.md, 0),
             spacing: spacing.sm,
           ),
           footerStyle: StreamModalDialogFooterStyle(
-            padding: padding,
+            padding: EdgeInsets.fromLTRB(spacing.md, 0, spacing.md, spacing.md),
             expandActions: true,
           ),
         ),
