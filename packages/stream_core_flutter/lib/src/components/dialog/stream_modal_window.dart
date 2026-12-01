@@ -13,6 +13,7 @@ import '../context_menu/stream_adaptive_menu_anchor.dart';
 import '../list/stream_list_tile.dart';
 import 'internal/stream_modal_parts.dart';
 import 'stream_modal_dialog.dart';
+import 'stream_modal_dialog_header.dart';
 
 /// A modal window with a sidebar of tabs, showing one tab at a time.
 ///
@@ -47,8 +48,8 @@ import 'stream_modal_dialog.dart';
 /// The window takes the whole of its `constraints`, so switching tabs never
 /// changes its size. The selected tab is drawn in a scroll view.
 ///
-/// The window shares its surface and header with [StreamModalDialog], so
-/// [StreamModalDialogTheme] themes those. [StreamModalWindowTheme] themes the
+/// The window shares its surface with [StreamModalDialog] and draws a
+/// [StreamModalDialogHeader], so [StreamModalDialogTheme] themes those. [StreamModalWindowTheme] themes the
 /// sidebar and the content area.
 ///
 /// A [StreamAdaptiveMenuAnchor] in a tab opens its anchored menu on every
@@ -259,11 +260,10 @@ class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      StreamModalHeader(
+                      StreamModalDialogHeader(
                         title: tab.label,
-                        actions: [
-                          if (props.showCloseButton) StreamModalCloseButton(onPressed: props.onClose),
-                        ],
+                        showCloseButton: props.showCloseButton,
+                        onClose: props.onClose,
                       ),
                       Expanded(
                         child: SingleChildScrollView(

@@ -10,9 +10,10 @@ import '../../buttons/stream_button.dart';
 import '../stream_modal_header.dart';
 
 // The parts of a modal shared by `StreamModalDialog` and
-// `StreamModalWindow`: the surface, the header and its close button. They
-// resolve their look from [StreamModalDialogTheme], so every modal shares one
-// surface and one header and a modal only themes what it adds.
+// `StreamModalWindow`: the surface and the header's close button. Both also
+// draw a `StreamModalDialogHeader`. They resolve their look from
+// [StreamModalDialogTheme], so every modal shares one surface and one header
+// and a modal only themes what it adds.
 
 // The design's maximum size for a modal window; it shrinks with the window.
 const _kDefaultConstraints = BoxConstraints(maxWidth: 720, maxHeight: 640);
