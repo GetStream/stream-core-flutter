@@ -7,11 +7,12 @@ import '../../factory/stream_component_factory.dart';
 import '../../theme/components/stream_modal_dialog_theme.dart';
 import '../../utils/display_fold.dart';
 import 'internal/stream_modal_parts.dart';
+import 'stream_modal_dialog_header.dart';
 
 /// Shows [builder] as a modal dialog over a blurred scrim.
 ///
 /// The dialog itself is typically a [StreamModalDialog], which supplies the
-/// surface, the header and the footer.
+/// surface and lays out the header, the body and the footer.
 ///
 /// The barrier is a [StreamBlurScrim]: the scrim color over a backdrop blur,
 /// rather than a flat translucent fill. Its color comes from [barrierColor],
@@ -225,11 +226,12 @@ class StreamBlurScrim extends StatelessWidget {
   }
 }
 
-/// A centered modal surface with a title, header actions and footer actions.
+/// A centered modal surface with a header, a body and a row of actions.
 ///
 /// The dialog takes only the height its content needs, up to its
-/// `constraints`. The body gets the room left between the header and the
-/// footer, so pass a scrollable body when the content can outgrow it.
+/// `constraints`. The header and the footer stay pinned and the body gets the
+/// room left between them, so pass a scrollable body when the content can
+/// outgrow it.
 ///
 /// Pass it to [showStreamModalDialog], which supplies the scrim:
 ///
@@ -239,7 +241,8 @@ class StreamBlurScrim extends StatelessWidget {
 /// final layout = await showStreamModalDialog<String>(
 ///   context: context,
 ///   builder: (context) => StreamModalDialog(
-///     title: const Text('Choose a layout'),
+///     header: StreamModalDialogHeader(title: const Text('Choose a layout')),
+///     content: const Text('Pick how participants are arranged.'),
 ///     actions: [
 ///       StreamButton(
 ///         style: StreamButtonStyle.secondary,
@@ -252,7 +255,6 @@ class StreamBlurScrim extends StatelessWidget {
 ///         child: const Text('Spotlight'),
 ///       ),
 ///     ],
-///     child: const Text('Pick how participants are arranged.'),
 ///   ),
 /// );
 /// ```
@@ -261,31 +263,26 @@ class StreamBlurScrim extends StatelessWidget {
 /// See also:
 ///
 ///  * [showStreamModalDialog], which shows the dialog over a scrim.
+///  * [StreamModalDialogHeader], the header typically passed as `header`.
 ///  * [StreamModalDialogTheme], for customizing the dialog's appearance.
 @experimental
 class StreamModalDialog extends StatelessWidget {
   /// Creates a modal dialog.
   StreamModalDialog({
     super.key,
-    Widget? title,
-    List<Widget> headerActions = const [],
-    bool showCloseButton = true,
-    VoidCallback? onClose,
-    List<Widget> actions = const [],
+    Widget? header,
+    required Widget content,
     EdgeInsetsGeometry? contentPadding,
+    List<Widget> actions = const [],
     BoxConstraints? constraints,
     String? semanticLabel,
-    required Widget child,
   }) : props = .new(
-         title: title,
-         headerActions: headerActions,
-         showCloseButton: showCloseButton,
-         onClose: onClose,
-         actions: actions,
+         header: header,
+         content: content,
          contentPadding: contentPadding,
+         actions: actions,
          constraints: constraints,
          semanticLabel: semanticLabel,
-         child: child,
        );
 
   /// The properties that configure this modal dialog.
@@ -312,51 +309,38 @@ class StreamModalDialog extends StatelessWidget {
 class StreamModalDialogProps {
   /// Creates properties for a modal dialog.
   const StreamModalDialogProps({
-    this.title,
-    this.headerActions = const [],
-    this.showCloseButton = true,
-    this.onClose,
-    this.actions = const [],
+    this.header,
+    required this.content,
     this.contentPadding,
+    this.actions = const [],
     this.constraints,
     this.semanticLabel,
-    required this.child,
   });
 
-  /// The dialog's title, drawn at the leading edge of the header.
+  /// The widget pinned above the [content].
   ///
-  /// Typically a [Text]; the header provides its text style and keeps it to
-  /// one line. Unless [semanticLabel] is set, the title names the dialog for
+  /// Typically a [StreamModalDialogHeader], which draws the title and the
+  /// close button. When null, the dialog has no header and no close button.
+  /// Unless [semanticLabel] is set, the header's title names the dialog for
   /// screen readers.
-  final Widget? title;
+  final Widget? header;
 
-  /// Buttons drawn in the header, before the close button.
-  ///
-  /// Typically [StreamButton.icon]s.
-  final List<Widget> headerActions;
+  /// The dialog's body, between the [header] and the footer.
+  final Widget content;
 
-  /// Whether the header draws a close button after [headerActions].
-  final bool showCloseButton;
-
-  /// Called when the close button is pressed.
-  ///
-  /// Defaults to [Navigator.maybePop], so a [PopScope] around the dialog can
-  /// keep it open.
-  final VoidCallback? onClose;
-
-  /// Buttons drawn in the footer.
-  ///
-  /// An empty list draws no footer at all. See
-  /// [StreamModalDialogFooterStyle.expandActions] for how they share the row.
-  final List<Widget> actions;
-
-  /// The padding around [child].
+  /// The padding around [content].
   ///
   /// Defaults to [StreamModalDialogThemeData.contentPadding], and then to 24
   /// on every side on desktop and the web, and 16 on Android and iOS. Pass
   /// [EdgeInsets.zero] for a body that runs edge to edge, directly under the
   /// header.
   final EdgeInsetsGeometry? contentPadding;
+
+  /// Buttons drawn in the footer.
+  ///
+  /// An empty list draws no footer at all. See
+  /// [StreamModalDialogFooterStyle.expandActions] for how they share the row.
+  final List<Widget> actions;
 
   /// The bounds of the dialog.
   ///
@@ -366,13 +350,11 @@ class StreamModalDialogProps {
 
   /// The name screen readers announce when the dialog opens.
   ///
-  /// When null, the [title] names the dialog. A dialog with neither is named
+  /// When null, the title of the [header] names the dialog. A dialog with
+  /// neither is named
   /// [MaterialLocalizations.alertDialogLabel] on Android, Fuchsia, Linux and
   /// Windows, and is left unnamed on iOS and macOS, as [AlertDialog] does.
   final String? semanticLabel;
-
-  /// The dialog's body, between the header and the footer.
-  final Widget child;
 }
 
 /// The default implementation of [StreamModalDialog].
@@ -393,11 +375,7 @@ class DefaultStreamModalDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = resolveStreamModalDialogTheme(context);
     final effectiveContentPadding = props.contentPadding ?? theme.contentPadding!;
-    final label = props.semanticLabel ?? (props.title == null ? _fallbackLabel(context) : null);
-    final headerActions = [
-      ...props.headerActions,
-      if (props.showCloseButton) StreamModalCloseButton(onPressed: props.onClose),
-    ];
+    final label = props.semanticLabel ?? (props.header == null ? _fallbackLabel(context) : null);
 
     Widget dialog = StreamModalSurface(
       constraints: props.constraints,
@@ -405,18 +383,17 @@ class DefaultStreamModalDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Like AlertDialog's title, the header is only built when it has
-          // something to show; the body's own top padding keeps it off the edge.
-          if (props.title != null || headerActions.isNotEmpty)
-            StreamModalHeader(
-              title: props.title,
+          // The header has no bottom padding: the body's own top padding is
+          // the gap below it, and keeps the body off the edge without one.
+          if (props.header case final header?)
+            StreamModalHeaderScope(
               titleNamesRoute: label == null,
-              actions: headerActions,
+              child: header,
             ),
           Flexible(
             child: Padding(
               padding: effectiveContentPadding,
-              child: props.child,
+              child: props.content,
             ),
           ),
           if (props.actions.isNotEmpty) _ModalDialogFooter(actions: props.actions),
@@ -456,16 +433,26 @@ class _ModalDialogFooter extends StatelessWidget {
     final style = resolveStreamModalDialogTheme(context).footerStyle!;
     final expand = style.expandActions!;
 
+    final spacing = style.actionsSpacing!;
+
     return Padding(
       padding: style.padding!,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        spacing: style.actionsSpacing!,
-        children: [
-          for (final action in actions)
-            if (expand) Expanded(child: action) else action,
-        ],
-      ),
+      child: switch (expand) {
+        // Expanded actions shrink with the row, so they can't overflow it.
+        true => Row(
+          spacing: spacing,
+          children: [for (final action in actions) Expanded(child: action)],
+        ),
+        // Like AlertDialog's actions: a row at the trailing edge while they
+        // fit, and stacked, trailing-aligned, once they don't.
+        false => OverflowBar(
+          alignment: MainAxisAlignment.end,
+          spacing: spacing,
+          overflowSpacing: spacing,
+          overflowAlignment: OverflowBarAlignment.end,
+          children: actions,
+        ),
+      },
     );
   }
 }

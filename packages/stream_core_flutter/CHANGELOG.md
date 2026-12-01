@@ -12,8 +12,8 @@
   the tap, and `StreamRadioButtonTheme` to `video.dart`.
 - Added `StreamContextMenuHeading`, a section heading for `StreamContextMenu`, and
   `StreamContextMenuHeadingTheme` to `video.dart`.
-- Added `StreamModalDialog`, `showStreamModalDialog`, `StreamBlurScrim` and `StreamModalDialogTheme`, a centered
-  modal with a header and footer over a blurred scrim, to `video.dart`.
+- Added `StreamModalDialog`, `StreamModalDialogHeader`, `showStreamModalDialog`, `StreamBlurScrim` and
+  `StreamModalDialogTheme`, a centered modal with a header and footer over a blurred scrim, to `video.dart`.
 - `StreamModalDialog` uses the design's mobile metrics on Android and iOS and its web metrics on desktop and the web.
 - Added `fontFamily` and `fontFamilyFallback` to `StreamTheme`.
 - Added `semanticLabel` to `StreamTextInput`, a screen-reader label that

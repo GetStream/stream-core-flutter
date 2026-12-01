@@ -15,17 +15,33 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
   path: '[Components]/Dialog',
 )
 Widget buildStreamModalDialogPlayground(BuildContext context) {
+  final showHeader = context.knobs.boolean(
+    label: 'Show Header',
+    initialValue: true,
+    description: 'Whether the dialog has a header. Without one it has no title and no close button.',
+  );
+
+  final showBackButton = context.knobs.boolean(
+    label: 'Back Button',
+    description: "A back button in the header's leading slot.",
+  );
+
   final title = context.knobs.string(
     label: 'Title',
     initialValue: 'Choose what to share',
-    description: 'The title at the leading edge of the header. Empty draws no title.',
+    description: 'The title at the start of the header. Empty draws no title.',
+  );
+
+  final subtitle = context.knobs.string(
+    label: 'Subtitle',
+    description: 'The line below the title. Empty draws no subtitle.',
   );
 
   final headerActions = context.knobs.int.slider(
     label: 'Header Actions',
     initialValue: 1,
     max: 3,
-    description: 'Icon buttons drawn in the header, before the close button.',
+    description: "Icon buttons in the header's trailing slot, before the close button.",
   );
 
   final showCloseButton = context.knobs.boolean(
@@ -63,17 +79,38 @@ Widget buildStreamModalDialogPlayground(BuildContext context) {
     final headerIcons = [icons.refresh, icons.settings, icons.search];
 
     return StreamModalDialog(
-      title: title.isEmpty ? null : Text(title),
-      headerActions: [
-        for (var i = 0; i < headerActions; i += 1)
-          StreamButton.icon(
-            icon: Icon(headerIcons[i]),
-            style: StreamButtonStyle.secondary,
-            type: StreamButtonType.ghost,
-            onPressed: () {},
-          ),
-      ],
-      showCloseButton: showCloseButton,
+      header: showHeader
+          ? StreamModalDialogHeader(
+              leading: showBackButton
+                  ? StreamButton.icon(
+                      icon: Icon(icons.arrowLeft),
+                      style: StreamButtonStyle.secondary,
+                      type: StreamButtonType.ghost,
+                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      onPressed: () {},
+                    )
+                  : null,
+              title: title.isEmpty ? null : Text(title),
+              subtitle: subtitle.isEmpty ? null : Text(subtitle),
+              trailing: headerActions == 0
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: context.streamSpacing.xs,
+                      children: [
+                        for (var i = 0; i < headerActions; i += 1)
+                          StreamButton.icon(
+                            icon: Icon(headerIcons[i]),
+                            style: StreamButtonStyle.secondary,
+                            type: StreamButtonType.ghost,
+                            onPressed: () {},
+                          ),
+                      ],
+                    ),
+              showCloseButton: showCloseButton,
+            )
+          : null,
+      content: longContent ? const _LongBody() : const _ShortBody(),
       actions: [
         if (footerActions >= 3)
           StreamButton(
@@ -95,7 +132,6 @@ Widget buildStreamModalDialogPlayground(BuildContext context) {
             child: const Text('Share'),
           ),
       ],
-      child: longContent ? const _LongBody() : const _ShortBody(),
     );
   }
 
@@ -145,13 +181,31 @@ Widget buildStreamModalDialogShowcase(BuildContext context) {
           label: 'TITLE AND BODY',
           caption: 'A title, a close button and a short body',
           child: StreamModalDialog(
-            title: const Text('Settings'),
-            child: const _ShortBody(),
+            header: StreamModalDialogHeader(title: const Text('Settings')),
+            content: const _ShortBody(),
+          ),
+        ),
+        _Example(
+          label: 'BACK BUTTON AND SUBTITLE',
+          caption: 'A leading back button, and a subtitle below the title',
+          child: StreamModalDialog(
+            header: StreamModalDialogHeader(
+              leading: StreamButton.icon(
+                icon: Icon(context.streamIcons.arrowLeft),
+                style: StreamButtonStyle.secondary,
+                type: StreamButtonType.ghost,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () {},
+              ),
+              title: const Text('Audio'),
+              subtitle: const Text('Settings'),
+            ),
+            content: const _ShortBody(),
           ),
         ),
         const _Example(
           label: 'HEADER AND FOOTER ACTIONS',
-          caption: 'Icon buttons before the close button, and a row of actions at the trailing edge',
+          caption: 'A trailing icon button before the close button, and a row of actions at the trailing edge',
           child: _ShareDialog(),
         ),
         const _MobileVariant(
@@ -165,8 +219,8 @@ Widget buildStreamModalDialogShowcase(BuildContext context) {
           label: 'NO CLOSE BUTTON',
           caption: 'A dialog that has to be answered through its actions',
           child: StreamModalDialog(
-            title: const Text('Choose a layout'),
-            showCloseButton: false,
+            header: StreamModalDialogHeader(title: const Text('Choose a layout'), showCloseButton: false),
+            content: const _LayoutBody(),
             actions: [
               StreamButton(
                 style: StreamButtonStyle.secondary,
@@ -176,7 +230,6 @@ Widget buildStreamModalDialogShowcase(BuildContext context) {
               ),
               StreamButton(onPressed: () {}, child: const Text('Spotlight')),
             ],
-            child: const _LayoutBody(),
           ),
         ),
       ],
@@ -251,15 +304,16 @@ class _ShareDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamModalDialog(
-      title: const Text('Choose what to share'),
-      headerActions: [
-        StreamButton.icon(
+      header: StreamModalDialogHeader(
+        title: const Text('Choose what to share'),
+        trailing: StreamButton.icon(
           icon: Icon(context.streamIcons.refresh),
           style: StreamButtonStyle.secondary,
           type: StreamButtonType.ghost,
           onPressed: () {},
         ),
-      ],
+      ),
+      content: const _ShortBody(),
       actions: [
         StreamButton(
           style: StreamButtonStyle.secondary,
@@ -269,7 +323,6 @@ class _ShareDialog extends StatelessWidget {
         ),
         StreamButton(onPressed: () {}, child: const Text('Share')),
       ],
-      child: const _ShortBody(),
     );
   }
 }

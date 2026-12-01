@@ -31,8 +31,8 @@ void main() {
                 name: 'title and body',
                 child: _buildInTheme(
                   StreamModalDialog(
-                    title: const Text('Settings'),
-                    child: _body(),
+                    header: StreamModalDialogHeader(title: const Text('Settings')),
+                    content: _body(),
                   ),
                   variant: variant,
                   brightness: brightness,
@@ -43,15 +43,16 @@ void main() {
                 child: _buildInTheme(
                   Builder(
                     builder: (context) => StreamModalDialog(
-                      title: const Text('Choose what to share'),
-                      headerActions: [
-                        StreamButton.icon(
+                      header: StreamModalDialogHeader(
+                        title: const Text('Choose what to share'),
+                        trailing: StreamButton.icon(
                           icon: Icon(context.streamIcons.refresh),
                           style: StreamButtonStyle.secondary,
                           type: StreamButtonType.ghost,
                           onPressed: () {},
                         ),
-                      ],
+                      ),
+                      content: _body(),
                       actions: [
                         StreamButton(
                           style: StreamButtonStyle.secondary,
@@ -61,7 +62,6 @@ void main() {
                         ),
                         StreamButton(onPressed: () {}, child: const Text('Share')),
                       ],
-                      child: _body(),
                     ),
                   ),
                   variant: variant,
@@ -69,12 +69,31 @@ void main() {
                 ),
               ),
               GoldenTestScenario(
-                name: 'no title, no close button',
+                name: 'back button and subtitle',
                 child: _buildInTheme(
-                  StreamModalDialog(
-                    showCloseButton: false,
-                    child: _body(),
+                  Builder(
+                    builder: (context) => StreamModalDialog(
+                      header: StreamModalDialogHeader(
+                        leading: StreamButton.icon(
+                          icon: Icon(context.streamIcons.arrowLeft),
+                          style: StreamButtonStyle.secondary,
+                          type: StreamButtonType.ghost,
+                          onPressed: () {},
+                        ),
+                        title: const Text('Audio'),
+                        subtitle: const Text('Settings'),
+                      ),
+                      content: _body(),
+                    ),
                   ),
+                  variant: variant,
+                  brightness: brightness,
+                ),
+              ),
+              GoldenTestScenario(
+                name: 'no header',
+                child: _buildInTheme(
+                  StreamModalDialog(content: _body()),
                   variant: variant,
                   brightness: brightness,
                 ),

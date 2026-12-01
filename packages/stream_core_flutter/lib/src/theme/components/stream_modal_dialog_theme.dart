@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:theme_extensions_builder_annotation/theme_extensions_builder_annotation.dart';
 
 import '../../components/dialog/stream_modal_dialog.dart';
+import '../../components/dialog/stream_modal_dialog_header.dart';
 import '../stream_theme.dart';
 
 part 'stream_modal_dialog_theme.g.theme.dart';
@@ -169,7 +170,7 @@ class StreamModalDialogThemeData with _$StreamModalDialogThemeData {
   /// Pass [EdgeInsets.zero] for a body that runs edge to edge.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// The style of the dialog's header: the title and the header actions.
+  /// The style of the dialog's [StreamModalDialogHeader].
   final StreamModalDialogHeaderStyle? headerStyle;
 
   /// The style of the dialog's footer: the row of actions at the bottom.
@@ -195,11 +196,13 @@ class StreamModalDialogThemeData with _$StreamModalDialogThemeData {
   ) => _$StreamModalDialogThemeData.lerp(a, b, t);
 }
 
-/// The style of the header of a [StreamModalDialog].
+/// The style of a [StreamModalDialogHeader].
 ///
 /// See also:
 ///
 ///  * [StreamModalDialogThemeData.headerStyle], which holds this style.
+///  * [StreamModalDialogHeader.new], whose `style` overrides it for one
+///    header.
 @themeGen
 @immutable
 @experimental
@@ -208,6 +211,7 @@ class StreamModalDialogHeaderStyle with _$StreamModalDialogHeaderStyle {
   const StreamModalDialogHeaderStyle({
     this.padding,
     this.titleTextStyle,
+    this.subtitleTextStyle,
     this.spacing,
     this.actionsSpacing,
   });
@@ -225,13 +229,20 @@ class StreamModalDialogHeaderStyle with _$StreamModalDialogHeaderStyle {
   /// [StreamColorScheme.textPrimary].
   final TextStyle? titleTextStyle;
 
-  /// The gap between the title and the header actions.
+  /// The text style of the subtitle, including its color.
+  ///
+  /// Defaults to [StreamTextTheme.captionDefault] in
+  /// [StreamColorScheme.textSecondary].
+  final TextStyle? subtitleTextStyle;
+
+  /// The gap between the header's leading widget, its title and its trailing
+  /// widgets.
   ///
   /// Defaults to [StreamSpacing.sm] on Android and iOS, and to
   /// [StreamSpacing.md] on desktop and the web.
   final double? spacing;
 
-  /// The gap between adjacent header actions, including the close button.
+  /// The gap between the header's trailing widget and its close button.
   ///
   /// Defaults to [StreamSpacing.xs].
   final double? actionsSpacing;
@@ -275,7 +286,7 @@ class StreamModalDialogFooterStyle with _$StreamModalDialogFooterStyle {
   /// Whether the footer actions share the footer's width equally.
   ///
   /// When false, the actions keep their own width and sit at the trailing
-  /// edge. Defaults to true on Android and iOS, and to false on desktop and
+  /// edge, and stack, trailing-aligned, when they don't fit in one row. Defaults to true on Android and iOS, and to false on desktop and
   /// the web.
   final bool? expandActions;
 

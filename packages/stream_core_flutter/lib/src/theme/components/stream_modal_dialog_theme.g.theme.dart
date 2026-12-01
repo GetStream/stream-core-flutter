@@ -184,6 +184,11 @@ mixin _$StreamModalDialogHeaderStyle {
     return StreamModalDialogHeaderStyle(
       padding: EdgeInsetsGeometry.lerp(a.padding, b.padding, t),
       titleTextStyle: TextStyle.lerp(a.titleTextStyle, b.titleTextStyle, t),
+      subtitleTextStyle: TextStyle.lerp(
+        a.subtitleTextStyle,
+        b.subtitleTextStyle,
+        t,
+      ),
       spacing: lerpDouble$(a.spacing, b.spacing, t),
       actionsSpacing: lerpDouble$(a.actionsSpacing, b.actionsSpacing, t),
     );
@@ -192,6 +197,7 @@ mixin _$StreamModalDialogHeaderStyle {
   StreamModalDialogHeaderStyle copyWith({
     EdgeInsetsGeometry? padding,
     TextStyle? titleTextStyle,
+    TextStyle? subtitleTextStyle,
     double? spacing,
     double? actionsSpacing,
   }) {
@@ -200,6 +206,7 @@ mixin _$StreamModalDialogHeaderStyle {
     return StreamModalDialogHeaderStyle(
       padding: padding ?? _this.padding,
       titleTextStyle: titleTextStyle ?? _this.titleTextStyle,
+      subtitleTextStyle: subtitleTextStyle ?? _this.subtitleTextStyle,
       spacing: spacing ?? _this.spacing,
       actionsSpacing: actionsSpacing ?? _this.actionsSpacing,
     );
@@ -221,6 +228,9 @@ mixin _$StreamModalDialogHeaderStyle {
       titleTextStyle:
           _this.titleTextStyle?.merge(other.titleTextStyle) ??
           other.titleTextStyle,
+      subtitleTextStyle:
+          _this.subtitleTextStyle?.merge(other.subtitleTextStyle) ??
+          other.subtitleTextStyle,
       spacing: other.spacing,
       actionsSpacing: other.actionsSpacing,
     );
@@ -241,6 +251,7 @@ mixin _$StreamModalDialogHeaderStyle {
 
     return _other.padding == _this.padding &&
         _other.titleTextStyle == _this.titleTextStyle &&
+        _other.subtitleTextStyle == _this.subtitleTextStyle &&
         _other.spacing == _this.spacing &&
         _other.actionsSpacing == _this.actionsSpacing;
   }
@@ -253,6 +264,7 @@ mixin _$StreamModalDialogHeaderStyle {
       runtimeType,
       _this.padding,
       _this.titleTextStyle,
+      _this.subtitleTextStyle,
       _this.spacing,
       _this.actionsSpacing,
     );

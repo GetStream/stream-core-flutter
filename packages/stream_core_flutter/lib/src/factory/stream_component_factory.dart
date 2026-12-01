@@ -36,6 +36,7 @@ import '../components/controls/stream_radio_button.dart';
 import '../components/controls/stream_stepper.dart';
 import '../components/controls/stream_switch.dart';
 import '../components/dialog/stream_modal_dialog.dart';
+import '../components/dialog/stream_modal_dialog_header.dart';
 import '../components/inline_notification/stream_inline_notification.dart';
 import '../components/list/stream_list_tile.dart';
 import '../components/media_viewer/stream_media_viewer.dart';
@@ -228,6 +229,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     StreamComponentBuilder<StreamMessageRepliesProps>? messageReplies,
     StreamComponentBuilder<StreamMessageTextProps>? messageText,
     StreamComponentBuilder<StreamModalDialogProps>? modalDialog,
+    StreamComponentBuilder<StreamModalDialogHeaderProps>? modalDialogHeader,
     StreamComponentBuilder<StreamNetworkImageProps>? networkImage,
     StreamComponentBuilder<StreamOnlineIndicatorProps>? onlineIndicator,
     StreamComponentBuilder<StreamPlaybackSpeedToggleProps>? playbackSpeedToggle,
@@ -292,6 +294,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
       messageReplies: messageReplies,
       messageText: messageText,
       modalDialog: modalDialog,
+      modalDialogHeader: modalDialogHeader,
       networkImage: networkImage,
       onlineIndicator: onlineIndicator,
       playbackSpeedToggle: playbackSpeedToggle,
@@ -357,6 +360,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     required this.messageReplies,
     required this.messageText,
     required this.modalDialog,
+    required this.modalDialogHeader,
     required this.networkImage,
     required this.onlineIndicator,
     required this.playbackSpeedToggle,
@@ -601,6 +605,12 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
   ///
   /// When null, [StreamModalDialog] uses [DefaultStreamModalDialog].
   final StreamComponentBuilder<StreamModalDialogProps>? modalDialog;
+
+  /// Custom builder for modal dialog header widgets.
+  ///
+  /// When null, [StreamModalDialogHeader] uses
+  /// [DefaultStreamModalDialogHeader].
+  final StreamComponentBuilder<StreamModalDialogHeaderProps>? modalDialogHeader;
 
   /// Custom builder for network image widgets.
   ///

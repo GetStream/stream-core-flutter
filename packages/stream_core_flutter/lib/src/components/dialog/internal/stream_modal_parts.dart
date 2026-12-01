@@ -8,6 +8,7 @@ import '../../../theme/semantics/stream_text_theme.dart';
 import '../../../theme/stream_theme_extensions.dart';
 import '../../../utils/device_segmentation.dart';
 import '../../buttons/stream_button.dart';
+import '../stream_modal_dialog_header.dart';
 
 // The design's maximum size for a modal window; it shrinks with the window.
 const _kDefaultConstraints = BoxConstraints(maxWidth: 720, maxHeight: 640);
@@ -15,9 +16,6 @@ const _kDefaultConstraints = BoxConstraints(maxWidth: 720, maxHeight: 640);
 // The design's barrier blurs: `blur/50` on mobile and `blur/25` on the web.
 const _kMobileBarrierBlurSigma = 25.0;
 const _kWebBarrierBlurSigma = 12.5;
-
-// The height of a header button, which the title row keeps even without one.
-const _kHeaderTitleMinHeight = 40.0;
 
 /// Resolves the effective modal dialog theme at [context].
 ///
@@ -75,61 +73,30 @@ class StreamModalSurface extends StatelessWidget {
   }
 }
 
-/// The header of a modal: a one-line title at the leading edge and a row of
-/// actions at the trailing edge.
-class StreamModalHeader extends StatelessWidget {
-  /// Creates a modal header.
-  const StreamModalHeader({
+/// Tells the [StreamModalDialogHeader] below whether its title names the
+/// dialog's route.
+///
+/// A dialog with its own semantic label names the route itself, so it turns
+/// this off for its header.
+class StreamModalHeaderScope extends InheritedWidget {
+  /// Creates a scope that sets whether the header's title names the route.
+  const StreamModalHeaderScope({
     super.key,
-    required this.title,
-    this.titleNamesRoute = true,
-    required this.actions,
+    required this.titleNamesRoute,
+    required super.child,
   });
 
-  /// The title, read out as a heading.
-  final Widget? title;
-
-  /// Whether the [title] names the route it is in for screen readers.
+  /// Whether the header's title names the route it is in.
   final bool titleNamesRoute;
 
-  /// The buttons at the trailing edge.
-  final List<Widget> actions;
+  /// Whether the header's title at [context] names its route; true when there
+  /// is no scope.
+  static bool titleNamesRouteOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<StreamModalHeaderScope>()?.titleNamesRoute ?? true;
+  }
 
   @override
-  Widget build(BuildContext context) {
-    final style = resolveStreamModalDialogTheme(context).headerStyle!;
-
-    return Padding(
-      padding: style.padding!,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: style.spacing!,
-        children: [
-          Expanded(
-            child: Container(
-              constraints: const BoxConstraints(minHeight: _kHeaderTitleMinHeight),
-              alignment: AlignmentDirectional.centerStart,
-              child: DefaultTextStyle.merge(
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style.titleTextStyle,
-                child: switch (title) {
-                  final title? => Semantics(header: true, namesRoute: titleNamesRoute, child: title),
-                  null => const SizedBox.shrink(),
-                },
-              ),
-            ),
-          ),
-          if (actions.isNotEmpty)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: style.actionsSpacing!,
-              children: actions,
-            ),
-        ],
-      ),
-    );
-  }
+  bool updateShouldNotify(StreamModalHeaderScope oldWidget) => titleNamesRoute != oldWidget.titleNamesRoute;
 }
 
 /// The close button of a modal's header.
@@ -227,6 +194,10 @@ class _StreamModalDialogHeaderStyleDefaults extends StreamModalDialogHeaderStyle
 
   @override
   TextStyle get titleTextStyle => _textTheme.headingSm.copyWith(color: _context.streamColorScheme.textPrimary);
+
+  @override
+  TextStyle get subtitleTextStyle =>
+      _textTheme.captionDefault.copyWith(color: _context.streamColorScheme.textSecondary);
 
   @override
   double get spacing => _isDesktopOrWeb ? _spacing.md : _spacing.sm;

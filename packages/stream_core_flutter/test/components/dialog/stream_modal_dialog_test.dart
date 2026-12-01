@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stream_core_flutter/src/components/dialog/internal/stream_modal_parts.dart';
 import 'package:stream_core_flutter/video.dart';
 
 Widget _app({
@@ -72,15 +71,15 @@ void main() {
     await _openDialog(
       tester,
       builder: (context) => StreamModalDialog(
-        title: const Text('Choose what to share'),
-        headerActions: [
-          StreamButton.icon(icon: Icon(context.streamIcons.refresh), onPressed: () {}),
-        ],
+        header: StreamModalDialogHeader(
+          title: const Text('Choose what to share'),
+          trailing: StreamButton.icon(icon: Icon(context.streamIcons.refresh), onPressed: () {}),
+        ),
+        content: const Text('body'),
         actions: [
           StreamButton(onPressed: () {}, child: const Text('Cancel')),
           StreamButton(onPressed: () {}, child: const Text('Share')),
         ],
-        child: const Text('body'),
       ),
     );
 
@@ -94,7 +93,10 @@ void main() {
   testWidgets('reads the title out as a heading', (tester) async {
     await _openDialog(
       tester,
-      builder: (context) => StreamModalDialog(title: const Text('Settings'), child: const Text('body')),
+      builder: (context) => StreamModalDialog(
+        header: StreamModalDialogHeader(title: const Text('Settings')),
+        content: const Text('body'),
+      ),
     );
 
     expect(tester.getSemantics(find.text('Settings')), containsSemantics(isHeader: true));
@@ -103,7 +105,10 @@ void main() {
   testWidgets('names its route after the title', (tester) async {
     await _openDialog(
       tester,
-      builder: (context) => StreamModalDialog(title: const Text('Settings'), child: const Text('body')),
+      builder: (context) => StreamModalDialog(
+        header: StreamModalDialogHeader(title: const Text('Settings')),
+        content: const Text('body'),
+      ),
     );
 
     expect(tester.getSemantics(find.text('Settings')), containsSemantics(namesRoute: true));
@@ -115,7 +120,7 @@ void main() {
 
     await _openDialog(
       tester,
-      builder: (context) => StreamModalDialog(child: const Text('body')),
+      builder: (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
       onResult: (value) {
         result = value;
         popped = true;
@@ -135,7 +140,7 @@ void main() {
       tester,
       builder: (context) => PopScope(
         canPop: false,
-        child: StreamModalDialog(child: const Text('body')),
+        child: StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
       ),
     );
 
@@ -145,11 +150,11 @@ void main() {
     expect(find.text('body'), findsOneWidget);
   });
 
-  testWidgets('an untitled dialog is named Alert on Android', (tester) async {
+  testWidgets('a dialog without a header is named Alert on Android', (tester) async {
     await _openDialog(
       tester,
       platform: TargetPlatform.android,
-      builder: (context) => StreamModalDialog(child: const Text('body')),
+      builder: (context) => StreamModalDialog(content: const Text('body')),
     );
 
     expect(
@@ -158,11 +163,11 @@ void main() {
     );
   });
 
-  testWidgets('an untitled dialog is left unnamed on iOS', (tester) async {
+  testWidgets('a dialog without a header is left unnamed on iOS', (tester) async {
     await _openDialog(
       tester,
       platform: TargetPlatform.iOS,
-      builder: (context) => StreamModalDialog(child: const Text('body')),
+      builder: (context) => StreamModalDialog(content: const Text('body')),
     );
 
     expect(find.bySemanticsLabel('Alert'), findsNothing);
@@ -172,7 +177,10 @@ void main() {
     await _openDialog(
       tester,
       platform: TargetPlatform.android,
-      builder: (context) => StreamModalDialog(title: const Text('Settings'), child: const Text('body')),
+      builder: (context) => StreamModalDialog(
+        header: StreamModalDialogHeader(title: const Text('Settings')),
+        content: const Text('body'),
+      ),
     );
 
     expect(tester.getSemantics(find.text('Settings')), containsSemantics(namesRoute: true));
@@ -183,9 +191,9 @@ void main() {
     await _openDialog(
       tester,
       builder: (context) => StreamModalDialog(
-        title: const Text('Settings'),
+        header: StreamModalDialogHeader(title: const Text('Settings')),
+        content: const Text('body'),
         semanticLabel: 'Call settings',
-        child: const Text('body'),
       ),
     );
 
@@ -207,11 +215,12 @@ void main() {
                 context: context,
                 useRootNavigator: false,
                 builder: (context) => StreamModalDialog(
+                  header: StreamModalDialogHeader(),
+                  content: const Text('body'),
                   actions: [
                     StreamButton(onPressed: () {}, child: const Text('one')),
                     StreamButton(onPressed: () {}, child: const Text('two')),
                   ],
-                  child: const Text('body'),
                 ),
               ),
               child: const Text('open'),
@@ -244,7 +253,8 @@ void main() {
     await _openDialog(
       tester,
       builder: (context) => StreamModalDialog(
-        child: ListView(children: [for (var i = 0; i < 100; i += 1) Text('row $i')]),
+        header: StreamModalDialogHeader(),
+        content: ListView(children: [for (var i = 0; i < 100; i += 1) Text('row $i')]),
       ),
     );
 
@@ -262,7 +272,8 @@ void main() {
       tester,
       useSafeArea: false,
       builder: (context) => StreamModalDialog(
-        child: ListView(children: [for (var i = 0; i < 100; i += 1) Text('row $i')]),
+        header: StreamModalDialogHeader(),
+        content: ListView(children: [for (var i = 0; i < 100; i += 1) Text('row $i')]),
       ),
     );
 
@@ -273,7 +284,7 @@ void main() {
     await _openDialog(
       tester,
       barrierColor: Colors.orange,
-      builder: (context) => StreamModalDialog(child: const Text('body')),
+      builder: (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
     );
 
     expect(_scrimFill(tester).color, Colors.orange);
@@ -283,9 +294,8 @@ void main() {
     await _openDialog(
       tester,
       builder: (context) => StreamModalDialog(
-        showCloseButton: false,
+        content: const SizedBox(width: 50, height: 50),
         contentPadding: const EdgeInsets.all(10),
-        child: const SizedBox(width: 50, height: 50),
       ),
     );
 
@@ -300,8 +310,8 @@ void main() {
         tester,
         platform: platform,
         builder: (context) => StreamModalDialog(
-          title: const Text('Settings'),
-          child: const SizedBox(width: 50, height: 50),
+          header: StreamModalDialogHeader(title: const Text('Settings')),
+          content: const SizedBox(width: 50, height: 50),
         ),
       );
 
@@ -316,10 +326,9 @@ void main() {
         tester,
         platform: platform,
         builder: (context) => StreamModalDialog(
-          title: const Text('Settings'),
-          showCloseButton: false,
+          header: StreamModalDialogHeader(title: const Text('Settings'), showCloseButton: false),
+          content: const SizedBox(width: 50, height: 50),
           actions: [StreamButton(onPressed: () {}, child: const Text('Done'))],
-          child: const SizedBox(width: 50, height: 50),
         ),
       );
 
@@ -341,7 +350,7 @@ void main() {
               onPressed: () => showStreamModalDialog<void>(
                 context: context,
                 animationStyle: animationStyle,
-                builder: (context) => StreamModalDialog(child: const Text('body')),
+                builder: (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
               ),
               child: const Text('open'),
             ),
@@ -394,10 +403,9 @@ void main() {
       tester,
       platform: TargetPlatform.macOS,
       builder: (context) => StreamModalDialog(
-        title: const Text('Settings'),
-        showCloseButton: false,
+        header: StreamModalDialogHeader(title: const Text('Settings'), showCloseButton: false),
+        content: const SizedBox.shrink(),
         contentPadding: EdgeInsets.zero,
-        child: const SizedBox.shrink(),
       ),
     );
 
@@ -409,27 +417,26 @@ void main() {
       tester,
       platform: TargetPlatform.iOS,
       builder: (context) => StreamModalDialog(
-        title: const Text('Settings'),
-        showCloseButton: false,
+        header: StreamModalDialogHeader(title: const Text('Settings'), showCloseButton: false),
+        content: const SizedBox.shrink(),
         contentPadding: EdgeInsets.zero,
-        child: const SizedBox.shrink(),
       ),
     );
 
     expect(tester.getSize(_surfaceMaterial()).height, 56);
   });
 
-  testWidgets('pads the body 24 from the top when there is nothing in the header', (tester) async {
+  testWidgets('pads the body 24 from the top when there is no header', (tester) async {
     await _openDialog(
       tester,
       platform: TargetPlatform.macOS,
       builder: (context) => StreamModalDialog(
-        showCloseButton: false,
-        child: const SizedBox(key: Key('body'), height: 10),
+        content: const SizedBox(key: Key('body'), height: 10),
       ),
     );
 
-    expect(find.byType(StreamModalHeader), findsNothing);
+    expect(find.byType(StreamModalDialogHeader), findsNothing);
+    expect(find.byIcon(const StreamIcons().xmark), findsNothing);
     final surface = tester.getRect(_surfaceMaterial());
     final body = tester.getRect(find.byKey(const Key('body')));
     expect(body.top - surface.top, 24);
@@ -441,11 +448,12 @@ void main() {
       tester,
       platform: TargetPlatform.android,
       builder: (context) => StreamModalDialog(
+        header: StreamModalDialogHeader(),
+        content: const Text('body'),
         actions: [
           StreamButton(onPressed: () {}, child: const Text('OK')),
           StreamButton(onPressed: () {}, child: const Text('Discard all changes')),
         ],
-        child: const Text('body'),
       ),
     );
 
@@ -459,11 +467,12 @@ void main() {
       tester,
       platform: TargetPlatform.windows,
       builder: (context) => StreamModalDialog(
+        header: StreamModalDialogHeader(),
+        content: const Text('body'),
         actions: [
           StreamButton(onPressed: () {}, child: const Text('OK')),
           StreamButton(onPressed: () {}, child: const Text('Discard all changes')),
         ],
-        child: const Text('body'),
       ),
     );
 
@@ -472,12 +481,38 @@ void main() {
     expect(ok.width, lessThan(discard.width));
   });
 
+  testWidgets('on the web and desktop, footer actions that do not fit stack instead of overflowing', (tester) async {
+    await _openDialog(
+      tester,
+      platform: TargetPlatform.macOS,
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2)),
+        child: StreamModalDialog(
+          content: const Text('body'),
+          actions: [
+            StreamButton(onPressed: () {}, child: const Text('Keep editing the message')),
+            StreamButton(onPressed: () {}, child: const Text('Discard all the changes')),
+          ],
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final keep = tester.getRect(find.widgetWithText(StreamButton, 'Keep editing the message'));
+    final discard = tester.getRect(find.widgetWithText(StreamButton, 'Discard all the changes'));
+    expect(discard.top, greaterThan(keep.bottom));
+    expect(keep.right, discard.right);
+  });
+
   testWidgets('the close button calls onClose instead of popping when given', (tester) async {
     var closed = 0;
 
     await _openDialog(
       tester,
-      builder: (context) => StreamModalDialog(onClose: () => closed += 1, child: const Text('body')),
+      builder: (context) => StreamModalDialog(
+        header: StreamModalDialogHeader(onClose: () => closed += 1),
+        content: const Text('body'),
+      ),
     );
 
     await tester.tap(find.byIcon(const StreamIcons().xmark));
@@ -493,10 +528,11 @@ void main() {
     await _openDialog(
       tester,
       builder: (context) => StreamModalDialog(
+        header: StreamModalDialogHeader(),
+        content: const Text('body'),
         actions: [
           StreamButton(onPressed: () => Navigator.pop(context, 'shared'), child: const Text('Share')),
         ],
-        child: const Text('body'),
       ),
       onResult: (value) => result = value,
     );
@@ -510,7 +546,7 @@ void main() {
   testWidgets('draws no footer without actions', (tester) async {
     await _openDialog(
       tester,
-      builder: (context) => StreamModalDialog(child: const Text('body')),
+      builder: (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
     );
 
     expect(find.byType(StreamButton), findsOneWidget); // the close button
@@ -519,7 +555,7 @@ void main() {
   testWidgets('draws no close button when showCloseButton is false', (tester) async {
     await _openDialog(
       tester,
-      builder: (context) => StreamModalDialog(showCloseButton: false, child: const Text('body')),
+      builder: (context) => StreamModalDialog(content: const Text('body')),
     );
 
     expect(find.byIcon(const StreamIcons().xmark), findsNothing);
@@ -529,7 +565,8 @@ void main() {
     await _openDialog(
       tester,
       builder: (context) => StreamModalDialog(
-        child: ListView(children: [for (var i = 0; i < 100; i += 1) Text('row $i')]),
+        header: StreamModalDialogHeader(),
+        content: ListView(children: [for (var i = 0; i < 100; i += 1) Text('row $i')]),
       ),
     );
 
@@ -545,7 +582,7 @@ void main() {
         builder: (context) => TextButton(
           onPressed: () => showStreamModalDialog<void>(
             context: context,
-            builder: (context) => StreamModalDialog(child: const Text('body')),
+            builder: (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
           ),
           child: const Text('open'),
         ),
@@ -576,7 +613,7 @@ void main() {
             builder: (context) => TextButton(
               onPressed: () => showStreamModalDialog<void>(
                 context: context,
-                builder: (context) => StreamModalDialog(child: const Text('body')),
+                builder: (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
               ),
               child: const Text('open'),
             ),
@@ -595,7 +632,7 @@ void main() {
   testWidgets('a tap outside dismisses it through the scrim', (tester) async {
     await _openDialog(
       tester,
-      builder: (context) => StreamModalDialog(child: const Text('body')),
+      builder: (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
     );
 
     expect(find.byType(StreamBlurScrim), findsOneWidget);
@@ -614,7 +651,7 @@ void main() {
             onPressed: () => showStreamModalDialog<void>(
               context: context,
               barrierDismissible: false,
-              builder: (context) => StreamModalDialog(child: const Text('body')),
+              builder: (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
             ),
             child: const Text('open'),
           ),
@@ -642,14 +679,136 @@ void main() {
               return const Text('custom dialog');
             },
           ),
-          child: StreamModalDialog(title: const Text('title'), child: const Text('body')),
+          child: StreamModalDialog(
+            header: StreamModalDialogHeader(title: const Text('title')),
+            content: const Text('body'),
+          ),
         ),
       ),
     );
 
     expect(find.text('custom dialog'), findsOneWidget);
     expect(find.byType(DefaultStreamModalDialog), findsNothing);
-    expect(received?.showCloseButton, isTrue);
+    expect(received?.header, isA<StreamModalDialogHeader>());
+  });
+
+  group('StreamModalDialogHeader', () {
+    testWidgets('draws leading, title, trailing and the close button in order', (tester) async {
+      await _openDialog(
+        tester,
+        builder: (context) => StreamModalDialog(
+          header: StreamModalDialogHeader(
+            leading: const SizedBox(key: Key('leading'), width: 40, height: 40),
+            title: const Text('Settings'),
+            trailing: const SizedBox(key: Key('trailing'), width: 40, height: 40),
+          ),
+          content: const Text('body'),
+        ),
+      );
+
+      final leading = tester.getRect(find.byKey(const Key('leading')));
+      final title = tester.getRect(find.text('Settings'));
+      final trailing = tester.getRect(find.byKey(const Key('trailing')));
+      final close = tester.getRect(find.byIcon(const StreamIcons().xmark));
+      expect(leading.right, lessThan(title.left));
+      expect(title.right, lessThan(trailing.left));
+      expect(trailing.right, lessThan(close.left));
+    });
+
+    testWidgets('draws the subtitle below the title in the caption style', (tester) async {
+      late StreamColorScheme colorScheme;
+      late StreamTextTheme textTheme;
+
+      await _openDialog(
+        tester,
+        builder: (context) {
+          colorScheme = context.streamColorScheme;
+          textTheme = context.streamTextTheme;
+          return StreamModalDialog(
+            header: StreamModalDialogHeader(title: const Text('Audio'), subtitle: const Text('Settings')),
+            content: const Text('body'),
+          );
+        },
+      );
+
+      expect(tester.getRect(find.text('Settings')).top, greaterThan(tester.getRect(find.text('Audio')).bottom));
+      final subtitle = tester.widget<RichText>(
+        find.descendant(of: find.text('Settings'), matching: find.byType(RichText)),
+      );
+      expect(subtitle.text.style?.fontSize, textTheme.captionDefault.fontSize);
+      expect(subtitle.text.style?.color, colorScheme.textSecondary);
+    });
+
+    testWidgets('its style beats the theme', (tester) async {
+      const themed = Color(0xFF00FF00);
+      const own = Color(0xFFFF0000);
+
+      await _openDialog(
+        tester,
+        builder: (context) => StreamModalDialogTheme(
+          data: const StreamModalDialogThemeData(
+            headerStyle: StreamModalDialogHeaderStyle(
+              titleTextStyle: TextStyle(color: themed),
+              subtitleTextStyle: TextStyle(color: themed),
+            ),
+          ),
+          child: StreamModalDialog(
+            header: StreamModalDialogHeader(
+              title: const Text('Audio'),
+              subtitle: const Text('Settings'),
+              style: const StreamModalDialogHeaderStyle(titleTextStyle: TextStyle(color: own)),
+            ),
+            content: const Text('body'),
+          ),
+        ),
+      );
+
+      Color? colorOf(String text) {
+        return tester
+            .widget<RichText>(find.descendant(of: find.text(text), matching: find.byType(RichText)))
+            .text
+            .style
+            ?.color;
+      }
+
+      expect(colorOf('Audio'), own);
+      expect(colorOf('Settings'), themed);
+    });
+
+    testWidgets('excludeHeaderSemantics leaves the heading role off the title', (tester) async {
+      await _openDialog(
+        tester,
+        builder: (context) => StreamModalDialog(
+          header: StreamModalDialogHeader(title: const Text('Settings'), excludeHeaderSemantics: true),
+          content: const Text('body'),
+        ),
+      );
+
+      expect(tester.getSemantics(find.text('Settings')), isNot(containsSemantics(isHeader: true)));
+      expect(tester.getSemantics(find.text('Settings')), isNot(containsSemantics(namesRoute: true)));
+    });
+
+    testWidgets('uses the builder from the component factory', (tester) async {
+      StreamModalDialogHeaderProps? received;
+
+      await tester.pumpWidget(
+        _app(
+          child: StreamComponentFactory(
+            builders: StreamComponentBuilders(
+              modalDialogHeader: (context, props) {
+                received = props;
+                return const Text('custom header');
+              },
+            ),
+            child: StreamModalDialogHeader(title: const Text('title'), showCloseButton: false),
+          ),
+        ),
+      );
+
+      expect(find.text('custom header'), findsOneWidget);
+      expect(find.byType(DefaultStreamModalDialogHeader), findsNothing);
+      expect(received?.showCloseButton, isFalse);
+    });
   });
 
   group('StreamBlurScrim', () {
@@ -698,7 +857,10 @@ void main() {
               onPressed: () => showStreamModalDialog<void>(
                 context: context,
                 anchorPoint: anchorPoint,
-                builder: (context) => StreamModalDialog(title: const Text('title'), child: const Text('body')),
+                builder: (context) => StreamModalDialog(
+                  header: StreamModalDialogHeader(title: const Text('title')),
+                  content: const Text('body'),
+                ),
               ),
               child: const Text('open'),
             ),
