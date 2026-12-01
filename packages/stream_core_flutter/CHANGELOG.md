@@ -9,6 +9,10 @@
 - Added `StreamSelectInput`, a select field with a borderless `StreamSelectInputStyle.ghost`
   variant, and `StreamSelectInputTheme`, both exported from `video.dart`.
 - Added `bottomAccessory` to `StreamScaffold`, a widget that floats over the body right above `bottom`.
+- Added `StreamRadioButton<T>`, used under a `RadioGroup<T>`, `StreamRadioIndicator` for rows that own
+  the tap, and `StreamRadioButtonTheme` to `video.dart`.
+- Added `StreamContextMenuHeading`, a section heading for `StreamContextMenu`, and
+  `StreamContextMenuHeadingTheme` to `video.dart`.
 - Added `fontFamily` and `fontFamilyFallback` to `StreamTheme`.
 - Added `semanticLabel` to `StreamTextInput`, a screen-reader label that
   replaces `labelText` without changing what is drawn.
@@ -22,6 +26,9 @@
 
 - Fixed component text ignoring the app's font family (`ThemeData.fontFamily`).
 - Fixed `StreamSheet` painting lighter than `backgroundElevation1` in dark mode under Material 3.
+- Fixed `StreamNetworkImage`, and so `StreamAvatar`, decoding images at full size instead of at the size shown,
+  capped at 4096 pixels on a side, except on web and for animated images.
+- Fixed `StreamNetworkImage` ignoring its `opacity`, `semanticLabel` and `excludeFromSemantics`.
 - Fixed `StreamMessageText` showing nothing when a mention's id is not valid percent-encoding. The mention now
   shows, and `onTapMention` receives the id as written.
 - Fixed a regular `StreamScaffold.bottom` overflowing when the on-screen keyboard leaves it less room than its height.
@@ -38,8 +45,13 @@
   allows them; an `imageBuilder` alone no longer shows them.
 - Stream text now follows Material's default font family when the app sets
   none, which can render differently on web and desktop.
+- `StreamNetworkImage` fails to load an image with more pixels than 8192 by 8192, or an animated image with more
+  than 4096 by 4096, except on web.
+- `StreamNetworkImage` given both `cacheWidth` and `cacheHeight` fits the image within them, keeping its aspect ratio,
+  instead of stretching it to that size.
 - `StreamColors.transparent` is now `Colors.transparent` (transparent black)
   instead of transparent white.
+- Added `StreamTabBar` and `StreamTabBarTheme`, a row of equal-width tabs, to `video.dart`.
 
 ## 0.5.4
 

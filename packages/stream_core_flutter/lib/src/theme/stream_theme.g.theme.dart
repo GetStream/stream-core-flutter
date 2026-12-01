@@ -35,6 +35,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
     StreamCommandChipThemeData? commandChipTheme,
     StreamContextMenuThemeData? contextMenuTheme,
     StreamContextMenuActionThemeData? contextMenuActionTheme,
+    StreamContextMenuHeadingThemeData? contextMenuHeadingTheme,
     StreamEmojiButtonThemeData? emojiButtonTheme,
     StreamEmojiChipThemeData? emojiChipTheme,
     StreamEmptyStateThemeData? emptyStateTheme,
@@ -61,6 +62,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
     StreamOnlineIndicatorThemeData? onlineIndicatorTheme,
     StreamPlaybackSpeedToggleThemeData? playbackSpeedToggleTheme,
     StreamProgressBarThemeData? progressBarTheme,
+    StreamRadioButtonThemeData? radioButtonTheme,
     StreamReactionPickerThemeData? reactionPickerTheme,
     StreamReactionsThemeData? reactionsTheme,
     StreamSelectInputThemeData? selectInputTheme,
@@ -71,6 +73,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
     StreamSplitButtonThemeData? splitButtonTheme,
     StreamStepperThemeData? stepperTheme,
     StreamSwitchThemeData? switchTheme,
+    StreamTabBarThemeData? tabBarTheme,
     StreamTypingIndicatorDotsThemeData? typingIndicatorDotsTheme,
   }) {
     final _this = (this as StreamTheme);
@@ -101,6 +104,8 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       contextMenuTheme: contextMenuTheme ?? _this.contextMenuTheme,
       contextMenuActionTheme:
           contextMenuActionTheme ?? _this.contextMenuActionTheme,
+      contextMenuHeadingTheme:
+          contextMenuHeadingTheme ?? _this.contextMenuHeadingTheme,
       emojiButtonTheme: emojiButtonTheme ?? _this.emojiButtonTheme,
       emojiChipTheme: emojiChipTheme ?? _this.emojiChipTheme,
       emptyStateTheme: emptyStateTheme ?? _this.emptyStateTheme,
@@ -138,6 +143,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       playbackSpeedToggleTheme:
           playbackSpeedToggleTheme ?? _this.playbackSpeedToggleTheme,
       progressBarTheme: progressBarTheme ?? _this.progressBarTheme,
+      radioButtonTheme: radioButtonTheme ?? _this.radioButtonTheme,
       reactionPickerTheme: reactionPickerTheme ?? _this.reactionPickerTheme,
       reactionsTheme: reactionsTheme ?? _this.reactionsTheme,
       selectInputTheme: selectInputTheme ?? _this.selectInputTheme,
@@ -148,6 +154,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       splitButtonTheme: splitButtonTheme ?? _this.splitButtonTheme,
       stepperTheme: stepperTheme ?? _this.stepperTheme,
       switchTheme: switchTheme ?? _this.switchTheme,
+      tabBarTheme: tabBarTheme ?? _this.tabBarTheme,
       typingIndicatorDotsTheme:
           typingIndicatorDotsTheme ?? _this.typingIndicatorDotsTheme,
     );
@@ -238,6 +245,11 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       contextMenuActionTheme: StreamContextMenuActionThemeData.lerp(
         _this.contextMenuActionTheme,
         other.contextMenuActionTheme,
+        t,
+      )!,
+      contextMenuHeadingTheme: StreamContextMenuHeadingThemeData.lerp(
+        _this.contextMenuHeadingTheme,
+        other.contextMenuHeadingTheme,
         t,
       )!,
       emojiButtonTheme: StreamEmojiButtonThemeData.lerp(
@@ -347,6 +359,11 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         other.progressBarTheme,
         t,
       )!,
+      radioButtonTheme: StreamRadioButtonThemeData.lerp(
+        _this.radioButtonTheme,
+        other.radioButtonTheme,
+        t,
+      )!,
       reactionPickerTheme: StreamReactionPickerThemeData.lerp(
         _this.reactionPickerTheme,
         other.reactionPickerTheme,
@@ -397,6 +414,11 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         other.switchTheme,
         t,
       )!,
+      tabBarTheme: StreamTabBarThemeData.lerp(
+        _this.tabBarTheme,
+        other.tabBarTheme,
+        t,
+      )!,
       typingIndicatorDotsTheme: StreamTypingIndicatorDotsThemeData.lerp(
         _this.typingIndicatorDotsTheme,
         other.typingIndicatorDotsTheme,
@@ -441,6 +463,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _other.commandChipTheme == _this.commandChipTheme &&
         _other.contextMenuTheme == _this.contextMenuTheme &&
         _other.contextMenuActionTheme == _this.contextMenuActionTheme &&
+        _other.contextMenuHeadingTheme == _this.contextMenuHeadingTheme &&
         _other.emojiButtonTheme == _this.emojiButtonTheme &&
         _other.emojiChipTheme == _this.emojiChipTheme &&
         _other.emptyStateTheme == _this.emptyStateTheme &&
@@ -468,6 +491,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _other.onlineIndicatorTheme == _this.onlineIndicatorTheme &&
         _other.playbackSpeedToggleTheme == _this.playbackSpeedToggleTheme &&
         _other.progressBarTheme == _this.progressBarTheme &&
+        _other.radioButtonTheme == _this.radioButtonTheme &&
         _other.reactionPickerTheme == _this.reactionPickerTheme &&
         _other.reactionsTheme == _this.reactionsTheme &&
         _other.selectInputTheme == _this.selectInputTheme &&
@@ -478,6 +502,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _other.splitButtonTheme == _this.splitButtonTheme &&
         _other.stepperTheme == _this.stepperTheme &&
         _other.switchTheme == _this.switchTheme &&
+        _other.tabBarTheme == _this.tabBarTheme &&
         _other.typingIndicatorDotsTheme == _this.typingIndicatorDotsTheme;
   }
 
@@ -510,6 +535,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       _this.commandChipTheme,
       _this.contextMenuTheme,
       _this.contextMenuActionTheme,
+      _this.contextMenuHeadingTheme,
       _this.emojiButtonTheme,
       _this.emojiChipTheme,
       _this.emptyStateTheme,
@@ -530,6 +556,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       _this.onlineIndicatorTheme,
       _this.playbackSpeedToggleTheme,
       _this.progressBarTheme,
+      _this.radioButtonTheme,
       _this.reactionPickerTheme,
       _this.reactionsTheme,
       _this.selectInputTheme,
@@ -540,6 +567,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       _this.splitButtonTheme,
       _this.stepperTheme,
       _this.switchTheme,
+      _this.tabBarTheme,
       _this.typingIndicatorDotsTheme,
     ]);
   }

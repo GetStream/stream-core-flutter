@@ -14,6 +14,7 @@ import 'components/stream_button_theme.dart';
 import 'components/stream_checkbox_theme.dart';
 import 'components/stream_command_chip_theme.dart';
 import 'components/stream_context_menu_action_theme.dart';
+import 'components/stream_context_menu_heading_theme.dart';
 import 'components/stream_context_menu_theme.dart';
 import 'components/stream_emoji_button_theme.dart';
 import 'components/stream_emoji_chip_theme.dart';
@@ -34,6 +35,7 @@ import 'components/stream_message_item_theme.dart';
 import 'components/stream_online_indicator_theme.dart';
 import 'components/stream_playback_speed_toggle_theme.dart';
 import 'components/stream_progress_bar_theme.dart';
+import 'components/stream_radio_button_theme.dart';
 import 'components/stream_reaction_picker_theme.dart';
 import 'components/stream_reactions_theme.dart';
 import 'components/stream_select_input_theme.dart';
@@ -44,6 +46,7 @@ import 'components/stream_snackbar_theme.dart';
 import 'components/stream_split_button_theme.dart';
 import 'components/stream_stepper_theme.dart';
 import 'components/stream_switch_theme.dart';
+import 'components/stream_tab_bar_theme.dart';
 import 'components/stream_text_input_theme.dart';
 import 'components/stream_typing_indicator_dots_theme.dart';
 import 'primitives/stream_elevation.dart';
@@ -150,6 +153,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     StreamCommandChipThemeData? commandChipTheme,
     StreamContextMenuThemeData? contextMenuTheme,
     StreamContextMenuActionThemeData? contextMenuActionTheme,
+    StreamContextMenuHeadingThemeData? contextMenuHeadingTheme,
     StreamEmojiButtonThemeData? emojiButtonTheme,
     StreamEmojiChipThemeData? emojiChipTheme,
     StreamEmptyStateThemeData? emptyStateTheme,
@@ -170,6 +174,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     StreamOnlineIndicatorThemeData? onlineIndicatorTheme,
     StreamPlaybackSpeedToggleThemeData? playbackSpeedToggleTheme,
     StreamProgressBarThemeData? progressBarTheme,
+    StreamRadioButtonThemeData? radioButtonTheme,
     StreamReactionPickerThemeData? reactionPickerTheme,
     StreamReactionsThemeData? reactionsTheme,
     StreamSelectInputThemeData? selectInputTheme,
@@ -180,6 +185,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     StreamSplitButtonThemeData? splitButtonTheme,
     StreamStepperThemeData? stepperTheme,
     StreamSwitchThemeData? switchTheme,
+    StreamTabBarThemeData? tabBarTheme,
     StreamTypingIndicatorDotsThemeData? typingIndicatorDotsTheme,
   }) {
     assert(
@@ -222,6 +228,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     commandChipTheme ??= const StreamCommandChipThemeData();
     contextMenuTheme ??= const StreamContextMenuThemeData();
     contextMenuActionTheme ??= const StreamContextMenuActionThemeData();
+    contextMenuHeadingTheme ??= const StreamContextMenuHeadingThemeData();
     emojiButtonTheme ??= const StreamEmojiButtonThemeData();
     emojiChipTheme ??= const StreamEmojiChipThemeData();
     emptyStateTheme ??= const StreamEmptyStateThemeData();
@@ -242,6 +249,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     onlineIndicatorTheme ??= const StreamOnlineIndicatorThemeData();
     playbackSpeedToggleTheme ??= const StreamPlaybackSpeedToggleThemeData();
     progressBarTheme ??= const StreamProgressBarThemeData();
+    radioButtonTheme ??= const StreamRadioButtonThemeData();
     reactionPickerTheme ??= const StreamReactionPickerThemeData();
     reactionsTheme ??= const StreamReactionsThemeData();
     selectInputTheme ??= const StreamSelectInputThemeData();
@@ -252,6 +260,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     splitButtonTheme ??= const StreamSplitButtonThemeData();
     stepperTheme ??= const StreamStepperThemeData();
     switchTheme ??= const StreamSwitchThemeData();
+    tabBarTheme ??= const StreamTabBarThemeData();
     typingIndicatorDotsTheme ??= const StreamTypingIndicatorDotsThemeData();
 
     return .raw(
@@ -278,6 +287,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       commandChipTheme: commandChipTheme,
       contextMenuTheme: contextMenuTheme,
       contextMenuActionTheme: contextMenuActionTheme,
+      contextMenuHeadingTheme: contextMenuHeadingTheme,
       emojiButtonTheme: emojiButtonTheme,
       emojiChipTheme: emojiChipTheme,
       emptyStateTheme: emptyStateTheme,
@@ -298,6 +308,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       onlineIndicatorTheme: onlineIndicatorTheme,
       playbackSpeedToggleTheme: playbackSpeedToggleTheme,
       progressBarTheme: progressBarTheme,
+      radioButtonTheme: radioButtonTheme,
       reactionPickerTheme: reactionPickerTheme,
       reactionsTheme: reactionsTheme,
       selectInputTheme: selectInputTheme,
@@ -308,6 +319,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       splitButtonTheme: splitButtonTheme,
       stepperTheme: stepperTheme,
       switchTheme: switchTheme,
+      tabBarTheme: tabBarTheme,
       typingIndicatorDotsTheme: typingIndicatorDotsTheme,
     );
   }
@@ -348,6 +360,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     required this.commandChipTheme,
     required this.contextMenuTheme,
     required this.contextMenuActionTheme,
+    required this.contextMenuHeadingTheme,
     required this.emojiButtonTheme,
     required this.emojiChipTheme,
     required this.emptyStateTheme,
@@ -368,6 +381,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     required this.onlineIndicatorTheme,
     required this.playbackSpeedToggleTheme,
     required this.progressBarTheme,
+    required this.radioButtonTheme,
     required this.reactionPickerTheme,
     required this.reactionsTheme,
     required this.selectInputTheme,
@@ -378,6 +392,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     required this.splitButtonTheme,
     required this.stepperTheme,
     required this.switchTheme,
+    required this.tabBarTheme,
     required this.typingIndicatorDotsTheme,
   });
 
@@ -524,6 +539,9 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
   /// The context menu action theme for this theme.
   final StreamContextMenuActionThemeData contextMenuActionTheme;
 
+  /// The context menu heading theme for this theme.
+  final StreamContextMenuHeadingThemeData contextMenuHeadingTheme;
+
   /// The emoji button theme for this theme.
   final StreamEmojiButtonThemeData emojiButtonTheme;
 
@@ -586,6 +604,9 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
   /// The progress bar theme for this theme.
   final StreamProgressBarThemeData progressBarTheme;
 
+  /// The radio button theme for this theme.
+  final StreamRadioButtonThemeData radioButtonTheme;
+
   /// The reaction picker theme for this theme.
   final StreamReactionPickerThemeData reactionPickerTheme;
 
@@ -615,6 +636,9 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
 
   /// The switch theme for this theme.
   final StreamSwitchThemeData switchTheme;
+
+  /// The tab bar theme for this theme.
+  final StreamTabBarThemeData tabBarTheme;
 
   /// The typing indicator dots theme for this theme.
   final StreamTypingIndicatorDotsThemeData typingIndicatorDotsTheme;
@@ -667,6 +691,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       commandChipTheme: commandChipTheme,
       contextMenuTheme: contextMenuTheme,
       contextMenuActionTheme: contextMenuActionTheme,
+      contextMenuHeadingTheme: contextMenuHeadingTheme,
       emojiButtonTheme: emojiButtonTheme,
       emojiChipTheme: emojiChipTheme,
       emptyStateTheme: emptyStateTheme,
@@ -687,6 +712,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       onlineIndicatorTheme: onlineIndicatorTheme,
       playbackSpeedToggleTheme: playbackSpeedToggleTheme,
       progressBarTheme: progressBarTheme,
+      radioButtonTheme: radioButtonTheme,
       reactionPickerTheme: reactionPickerTheme,
       reactionsTheme: reactionsTheme,
       selectInputTheme: selectInputTheme,
@@ -697,6 +723,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       splitButtonTheme: splitButtonTheme,
       stepperTheme: stepperTheme,
       switchTheme: switchTheme,
+      tabBarTheme: tabBarTheme,
       typingIndicatorDotsTheme: typingIndicatorDotsTheme,
     );
   }

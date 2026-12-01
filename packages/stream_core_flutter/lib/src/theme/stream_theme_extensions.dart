@@ -12,6 +12,7 @@ import 'components/stream_button_theme.dart';
 import 'components/stream_checkbox_theme.dart';
 import 'components/stream_command_chip_theme.dart';
 import 'components/stream_context_menu_action_theme.dart';
+import 'components/stream_context_menu_heading_theme.dart';
 import 'components/stream_context_menu_theme.dart';
 import 'components/stream_emoji_button_theme.dart';
 import 'components/stream_emoji_chip_theme.dart';
@@ -32,6 +33,7 @@ import 'components/stream_message_item_theme.dart';
 import 'components/stream_online_indicator_theme.dart';
 import 'components/stream_playback_speed_toggle_theme.dart';
 import 'components/stream_progress_bar_theme.dart';
+import 'components/stream_radio_button_theme.dart';
 import 'components/stream_reaction_picker_theme.dart';
 import 'components/stream_reactions_theme.dart';
 import 'components/stream_select_input_theme.dart';
@@ -42,6 +44,7 @@ import 'components/stream_snackbar_theme.dart';
 import 'components/stream_split_button_theme.dart';
 import 'components/stream_stepper_theme.dart';
 import 'components/stream_switch_theme.dart';
+import 'components/stream_tab_bar_theme.dart';
 import 'components/stream_text_input_theme.dart';
 import 'components/stream_typing_indicator_dots_theme.dart';
 import 'primitives/stream_elevation.dart';
@@ -145,6 +148,9 @@ extension StreamThemeExtension on BuildContext {
   /// Returns the [StreamContextMenuActionThemeData] from the nearest ancestor.
   StreamContextMenuActionThemeData get streamContextMenuActionTheme => StreamContextMenuActionTheme.of(this);
 
+  /// Returns the [StreamContextMenuHeadingThemeData] from the nearest ancestor.
+  StreamContextMenuHeadingThemeData get streamContextMenuHeadingTheme => StreamContextMenuHeadingTheme.of(this);
+
   /// Returns the [StreamEmojiButtonThemeData] from the nearest ancestor.
   StreamEmojiButtonThemeData get streamEmojiButtonTheme => StreamEmojiButtonTheme.of(this);
 
@@ -212,6 +218,9 @@ extension StreamThemeExtension on BuildContext {
   /// Returns the [StreamProgressBarThemeData] from the nearest ancestor.
   StreamProgressBarThemeData get streamProgressBarTheme => StreamProgressBarTheme.of(this);
 
+  /// Returns the [StreamRadioButtonThemeData] from the nearest ancestor.
+  StreamRadioButtonThemeData get streamRadioButtonTheme => StreamRadioButtonTheme.of(this);
+
   /// Returns the [StreamReactionPickerThemeData] from the nearest ancestor.
   StreamReactionPickerThemeData get streamReactionPickerTheme => StreamReactionPickerTheme.of(this);
 
@@ -241,6 +250,9 @@ extension StreamThemeExtension on BuildContext {
 
   /// Returns the [StreamSwitchThemeData] from the nearest ancestor.
   StreamSwitchThemeData get streamSwitchTheme => StreamSwitchTheme.of(this);
+
+  /// Returns the [StreamTabBarThemeData] from the nearest ancestor.
+  StreamTabBarThemeData get streamTabBarTheme => StreamTabBarTheme.of(this);
 
   /// Returns the [StreamTypingIndicatorDotsThemeData] from the nearest ancestor.
   StreamTypingIndicatorDotsThemeData get streamTypingIndicatorDotsTheme => StreamTypingIndicatorDotsTheme.of(this);

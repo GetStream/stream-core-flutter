@@ -44,6 +44,7 @@ mixin _$StreamComponentBuilders {
       checkbox: t < 0.5 ? a.checkbox : b.checkbox,
       commandChip: t < 0.5 ? a.commandChip : b.commandChip,
       contextMenuAction: t < 0.5 ? a.contextMenuAction : b.contextMenuAction,
+      contextMenuHeading: t < 0.5 ? a.contextMenuHeading : b.contextMenuHeading,
       emoji: t < 0.5 ? a.emoji : b.emoji,
       emojiButton: t < 0.5 ? a.emojiButton : b.emojiButton,
       emojiChip: t < 0.5 ? a.emojiChip : b.emojiChip,
@@ -88,6 +89,7 @@ mixin _$StreamComponentBuilders {
           ? a.playbackSpeedToggle
           : b.playbackSpeedToggle,
       progressBar: t < 0.5 ? a.progressBar : b.progressBar,
+      radioButton: t < 0.5 ? a.radioButton : b.radioButton,
       reactionPicker: t < 0.5 ? a.reactionPicker : b.reactionPicker,
       reactions: t < 0.5 ? a.reactions : b.reactions,
       retryBadge: t < 0.5 ? a.retryBadge : b.retryBadge,
@@ -97,6 +99,7 @@ mixin _$StreamComponentBuilders {
       snackbar: t < 0.5 ? a.snackbar : b.snackbar,
       splitButton: t < 0.5 ? a.splitButton : b.splitButton,
       stepper: t < 0.5 ? a.stepper : b.stepper,
+      tabBar: t < 0.5 ? a.tabBar : b.tabBar,
       textInput: t < 0.5 ? a.textInput : b.textInput,
       toggleSwitch: t < 0.5 ? a.toggleSwitch : b.toggleSwitch,
       typingIndicatorDots: t < 0.5
@@ -124,6 +127,8 @@ mixin _$StreamComponentBuilders {
     Widget Function(BuildContext, StreamCommandChipProps)? commandChip,
     Widget Function(BuildContext, StreamContextMenuActionProps<Object?>)?
     contextMenuAction,
+    Widget Function(BuildContext, StreamContextMenuHeadingProps)?
+    contextMenuHeading,
     Widget Function(BuildContext, StreamEmojiProps)? emoji,
     Widget Function(BuildContext, StreamEmojiButtonProps)? emojiButton,
     Widget Function(BuildContext, StreamEmojiChipProps)? emojiChip,
@@ -172,6 +177,7 @@ mixin _$StreamComponentBuilders {
     Widget Function(BuildContext, StreamPlaybackSpeedToggleProps)?
     playbackSpeedToggle,
     Widget Function(BuildContext, StreamProgressBarProps)? progressBar,
+    Widget Function(BuildContext, StreamRadioButtonProps<Object?>)? radioButton,
     Widget Function(BuildContext, StreamReactionPickerProps)? reactionPicker,
     Widget Function(BuildContext, StreamReactionsProps)? reactions,
     Widget Function(BuildContext, StreamRetryBadgeProps)? retryBadge,
@@ -181,6 +187,7 @@ mixin _$StreamComponentBuilders {
     Widget Function(BuildContext, StreamSnackbarProps)? snackbar,
     Widget Function(BuildContext, StreamSplitButtonProps)? splitButton,
     Widget Function(BuildContext, StreamStepperProps)? stepper,
+    Widget Function(BuildContext, StreamTabBarProps)? tabBar,
     Widget Function(BuildContext, StreamTextInputProps)? textInput,
     Widget Function(BuildContext, StreamSwitchProps)? toggleSwitch,
     Widget Function(BuildContext, StreamTypingIndicatorDotsProps)?
@@ -207,6 +214,7 @@ mixin _$StreamComponentBuilders {
       checkbox: checkbox ?? _this.checkbox,
       commandChip: commandChip ?? _this.commandChip,
       contextMenuAction: contextMenuAction ?? _this.contextMenuAction,
+      contextMenuHeading: contextMenuHeading ?? _this.contextMenuHeading,
       emoji: emoji ?? _this.emoji,
       emojiButton: emojiButton ?? _this.emojiButton,
       emojiChip: emojiChip ?? _this.emojiChip,
@@ -247,6 +255,7 @@ mixin _$StreamComponentBuilders {
       onlineIndicator: onlineIndicator ?? _this.onlineIndicator,
       playbackSpeedToggle: playbackSpeedToggle ?? _this.playbackSpeedToggle,
       progressBar: progressBar ?? _this.progressBar,
+      radioButton: radioButton ?? _this.radioButton,
       reactionPicker: reactionPicker ?? _this.reactionPicker,
       reactions: reactions ?? _this.reactions,
       retryBadge: retryBadge ?? _this.retryBadge,
@@ -256,6 +265,7 @@ mixin _$StreamComponentBuilders {
       snackbar: snackbar ?? _this.snackbar,
       splitButton: splitButton ?? _this.splitButton,
       stepper: stepper ?? _this.stepper,
+      tabBar: tabBar ?? _this.tabBar,
       textInput: textInput ?? _this.textInput,
       toggleSwitch: toggleSwitch ?? _this.toggleSwitch,
       typingIndicatorDots: typingIndicatorDots ?? _this.typingIndicatorDots,
@@ -290,6 +300,7 @@ mixin _$StreamComponentBuilders {
       checkbox: other.checkbox,
       commandChip: other.commandChip,
       contextMenuAction: other.contextMenuAction,
+      contextMenuHeading: other.contextMenuHeading,
       emoji: other.emoji,
       emojiButton: other.emojiButton,
       emojiChip: other.emojiChip,
@@ -321,6 +332,7 @@ mixin _$StreamComponentBuilders {
       onlineIndicator: other.onlineIndicator,
       playbackSpeedToggle: other.playbackSpeedToggle,
       progressBar: other.progressBar,
+      radioButton: other.radioButton,
       reactionPicker: other.reactionPicker,
       reactions: other.reactions,
       retryBadge: other.retryBadge,
@@ -330,6 +342,7 @@ mixin _$StreamComponentBuilders {
       snackbar: other.snackbar,
       splitButton: other.splitButton,
       stepper: other.stepper,
+      tabBar: other.tabBar,
       textInput: other.textInput,
       toggleSwitch: other.toggleSwitch,
       typingIndicatorDots: other.typingIndicatorDots,
@@ -365,6 +378,7 @@ mixin _$StreamComponentBuilders {
         _other.checkbox == _this.checkbox &&
         _other.commandChip == _this.commandChip &&
         _other.contextMenuAction == _this.contextMenuAction &&
+        _other.contextMenuHeading == _this.contextMenuHeading &&
         _other.emoji == _this.emoji &&
         _other.emojiButton == _this.emojiButton &&
         _other.emojiChip == _this.emojiChip &&
@@ -399,6 +413,7 @@ mixin _$StreamComponentBuilders {
         _other.onlineIndicator == _this.onlineIndicator &&
         _other.playbackSpeedToggle == _this.playbackSpeedToggle &&
         _other.progressBar == _this.progressBar &&
+        _other.radioButton == _this.radioButton &&
         _other.reactionPicker == _this.reactionPicker &&
         _other.reactions == _this.reactions &&
         _other.retryBadge == _this.retryBadge &&
@@ -408,6 +423,7 @@ mixin _$StreamComponentBuilders {
         _other.snackbar == _this.snackbar &&
         _other.splitButton == _this.splitButton &&
         _other.stepper == _this.stepper &&
+        _other.tabBar == _this.tabBar &&
         _other.textInput == _this.textInput &&
         _other.toggleSwitch == _this.toggleSwitch &&
         _other.typingIndicatorDots == _this.typingIndicatorDots &&
@@ -435,6 +451,7 @@ mixin _$StreamComponentBuilders {
       _this.checkbox,
       _this.commandChip,
       _this.contextMenuAction,
+      _this.contextMenuHeading,
       _this.emoji,
       _this.emojiButton,
       _this.emojiChip,
@@ -463,6 +480,7 @@ mixin _$StreamComponentBuilders {
       _this.onlineIndicator,
       _this.playbackSpeedToggle,
       _this.progressBar,
+      _this.radioButton,
       _this.reactionPicker,
       _this.reactions,
       _this.retryBadge,
@@ -472,6 +490,7 @@ mixin _$StreamComponentBuilders {
       _this.snackbar,
       _this.splitButton,
       _this.stepper,
+      _this.tabBar,
       _this.textInput,
       _this.toggleSwitch,
       _this.typingIndicatorDots,

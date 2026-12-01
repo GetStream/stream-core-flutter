@@ -27,10 +27,12 @@ import '../components/common/stream_skeleton_loading.dart';
 import '../components/common/stream_text_input.dart';
 import '../components/common/stream_typing_indicator_dots.dart';
 import '../components/context_menu/stream_context_menu_action.dart';
+import '../components/context_menu/stream_context_menu_heading.dart';
 import '../components/controls/stream_command_chip.dart';
 import '../components/controls/stream_emoji_chip.dart';
 import '../components/controls/stream_emoji_chip_bar.dart';
 import '../components/controls/stream_playback_speed_toggle.dart';
+import '../components/controls/stream_radio_button.dart';
 import '../components/controls/stream_stepper.dart';
 import '../components/controls/stream_switch.dart';
 import '../components/inline_notification/stream_inline_notification.dart';
@@ -56,6 +58,7 @@ import '../components/toolbar/stream_app_bar.dart';
 import '../components/toolbar/stream_bottom_app_bar.dart';
 import '../components/toolbar/stream_bottom_nav_bar.dart';
 import '../components/toolbar/stream_sheet_header.dart';
+import '../components/toolbar/stream_tab_bar.dart';
 
 part 'stream_component_factory.g.theme.dart';
 
@@ -198,6 +201,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     StreamComponentBuilder<StreamCheckboxProps>? checkbox,
     StreamComponentBuilder<StreamCommandChipProps>? commandChip,
     StreamComponentBuilder<StreamContextMenuActionProps>? contextMenuAction,
+    StreamComponentBuilder<StreamContextMenuHeadingProps>? contextMenuHeading,
     StreamComponentBuilder<StreamEmojiProps>? emoji,
     StreamComponentBuilder<StreamEmojiButtonProps>? emojiButton,
     StreamComponentBuilder<StreamEmojiChipProps>? emojiChip,
@@ -226,6 +230,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     StreamComponentBuilder<StreamOnlineIndicatorProps>? onlineIndicator,
     StreamComponentBuilder<StreamPlaybackSpeedToggleProps>? playbackSpeedToggle,
     StreamComponentBuilder<StreamProgressBarProps>? progressBar,
+    StreamComponentBuilder<StreamRadioButtonProps>? radioButton,
     StreamComponentBuilder<StreamReactionPickerProps>? reactionPicker,
     StreamComponentBuilder<StreamReactionsProps>? reactions,
     StreamComponentBuilder<StreamRetryBadgeProps>? retryBadge,
@@ -235,6 +240,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     StreamComponentBuilder<StreamSnackbarProps>? snackbar,
     StreamComponentBuilder<StreamSplitButtonProps>? splitButton,
     StreamComponentBuilder<StreamStepperProps>? stepper,
+    StreamComponentBuilder<StreamTabBarProps>? tabBar,
     StreamComponentBuilder<StreamTextInputProps>? textInput,
     StreamComponentBuilder<StreamSwitchProps>? toggleSwitch,
     StreamComponentBuilder<StreamTypingIndicatorDotsProps>? typingIndicatorDots,
@@ -258,6 +264,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
       checkbox: checkbox,
       commandChip: commandChip,
       contextMenuAction: contextMenuAction,
+      contextMenuHeading: contextMenuHeading,
       emoji: emoji,
       emojiButton: emojiButton,
       emojiChip: emojiChip,
@@ -286,6 +293,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
       onlineIndicator: onlineIndicator,
       playbackSpeedToggle: playbackSpeedToggle,
       progressBar: progressBar,
+      radioButton: radioButton,
       reactionPicker: reactionPicker,
       reactions: reactions,
       retryBadge: retryBadge,
@@ -295,6 +303,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
       snackbar: snackbar,
       splitButton: splitButton,
       stepper: stepper,
+      tabBar: tabBar,
       textInput: textInput,
       toggleSwitch: toggleSwitch,
       typingIndicatorDots: typingIndicatorDots,
@@ -319,6 +328,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     required this.checkbox,
     required this.commandChip,
     required this.contextMenuAction,
+    required this.contextMenuHeading,
     required this.emoji,
     required this.emojiButton,
     required this.emojiChip,
@@ -347,6 +357,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     required this.onlineIndicator,
     required this.playbackSpeedToggle,
     required this.progressBar,
+    required this.radioButton,
     required this.reactionPicker,
     required this.reactions,
     required this.retryBadge,
@@ -356,6 +367,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     required this.snackbar,
     required this.splitButton,
     required this.stepper,
+    required this.tabBar,
     required this.textInput,
     required this.toggleSwitch,
     required this.typingIndicatorDots,
@@ -448,6 +460,11 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
   ///
   /// When null, [StreamContextMenuAction] uses [DefaultStreamContextMenuAction].
   final StreamComponentBuilder<StreamContextMenuActionProps>? contextMenuAction;
+
+  /// Custom builder for context menu heading widgets.
+  ///
+  /// When null, [StreamContextMenuHeading] uses [DefaultStreamContextMenuHeading].
+  final StreamComponentBuilder<StreamContextMenuHeadingProps>? contextMenuHeading;
 
   /// Custom builder for emoji widgets.
   ///
@@ -597,6 +614,15 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
   /// When null, [StreamProgressBar] uses [DefaultStreamProgressBar].
   final StreamComponentBuilder<StreamProgressBarProps>? progressBar;
 
+  /// Custom builder for radio button widgets.
+  ///
+  /// Receives the props of a [StreamRadioButton] of any value type. Pass them
+  /// on to [DefaultStreamRadioButton] unchanged to keep the radio button
+  /// working with its [RadioGroup].
+  ///
+  /// When null, [StreamRadioButton] uses [DefaultStreamRadioButton].
+  final StreamComponentBuilder<StreamRadioButtonProps>? radioButton;
+
   /// Custom builder for reaction picker widgets.
   ///
   /// When null, [StreamReactionPicker] uses [DefaultStreamReactionPicker].
@@ -644,6 +670,11 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
   ///
   /// When null, [StreamStepper] uses [DefaultStreamStepper].
   final StreamComponentBuilder<StreamStepperProps>? stepper;
+
+  /// Custom builder for tab bar widgets.
+  ///
+  /// When null, [StreamTabBar] uses [DefaultStreamTabBar].
+  final StreamComponentBuilder<StreamTabBarProps>? tabBar;
 
   /// Custom builder for text input widgets.
   ///
