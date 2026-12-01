@@ -32,6 +32,7 @@ import 'components/stream_message_item_theme.dart';
 import 'components/stream_online_indicator_theme.dart';
 import 'components/stream_playback_speed_toggle_theme.dart';
 import 'components/stream_progress_bar_theme.dart';
+import 'components/stream_radio_button_theme.dart';
 import 'components/stream_reaction_picker_theme.dart';
 import 'components/stream_reactions_theme.dart';
 import 'components/stream_select_input_theme.dart';
@@ -211,6 +212,9 @@ extension StreamThemeExtension on BuildContext {
 
   /// Returns the [StreamProgressBarThemeData] from the nearest ancestor.
   StreamProgressBarThemeData get streamProgressBarTheme => StreamProgressBarTheme.of(this);
+
+  /// Returns the [StreamRadioButtonThemeData] from the nearest ancestor.
+  StreamRadioButtonThemeData get streamRadioButtonTheme => StreamRadioButtonTheme.of(this);
 
   /// Returns the [StreamReactionPickerThemeData] from the nearest ancestor.
   StreamReactionPickerThemeData get streamReactionPickerTheme => StreamReactionPickerTheme.of(this);

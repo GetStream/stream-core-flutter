@@ -31,6 +31,7 @@ import '../components/controls/stream_command_chip.dart';
 import '../components/controls/stream_emoji_chip.dart';
 import '../components/controls/stream_emoji_chip_bar.dart';
 import '../components/controls/stream_playback_speed_toggle.dart';
+import '../components/controls/stream_radio_button.dart';
 import '../components/controls/stream_stepper.dart';
 import '../components/controls/stream_switch.dart';
 import '../components/inline_notification/stream_inline_notification.dart';
@@ -226,6 +227,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     StreamComponentBuilder<StreamOnlineIndicatorProps>? onlineIndicator,
     StreamComponentBuilder<StreamPlaybackSpeedToggleProps>? playbackSpeedToggle,
     StreamComponentBuilder<StreamProgressBarProps>? progressBar,
+    StreamComponentBuilder<StreamRadioButtonProps>? radioButton,
     StreamComponentBuilder<StreamReactionPickerProps>? reactionPicker,
     StreamComponentBuilder<StreamReactionsProps>? reactions,
     StreamComponentBuilder<StreamRetryBadgeProps>? retryBadge,
@@ -286,6 +288,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
       onlineIndicator: onlineIndicator,
       playbackSpeedToggle: playbackSpeedToggle,
       progressBar: progressBar,
+      radioButton: radioButton,
       reactionPicker: reactionPicker,
       reactions: reactions,
       retryBadge: retryBadge,
@@ -347,6 +350,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     required this.onlineIndicator,
     required this.playbackSpeedToggle,
     required this.progressBar,
+    required this.radioButton,
     required this.reactionPicker,
     required this.reactions,
     required this.retryBadge,
@@ -596,6 +600,15 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
   ///
   /// When null, [StreamProgressBar] uses [DefaultStreamProgressBar].
   final StreamComponentBuilder<StreamProgressBarProps>? progressBar;
+
+  /// Custom builder for radio button widgets.
+  ///
+  /// Receives the props of a [StreamRadioButton] of any value type. Pass them
+  /// on to [DefaultStreamRadioButton] unchanged to keep the radio button
+  /// working with its [RadioGroup].
+  ///
+  /// When null, [StreamRadioButton] uses [DefaultStreamRadioButton].
+  final StreamComponentBuilder<StreamRadioButtonProps>? radioButton;
 
   /// Custom builder for reaction picker widgets.
   ///

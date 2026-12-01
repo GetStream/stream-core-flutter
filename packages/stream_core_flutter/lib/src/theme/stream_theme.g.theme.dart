@@ -61,6 +61,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
     StreamOnlineIndicatorThemeData? onlineIndicatorTheme,
     StreamPlaybackSpeedToggleThemeData? playbackSpeedToggleTheme,
     StreamProgressBarThemeData? progressBarTheme,
+    StreamRadioButtonThemeData? radioButtonTheme,
     StreamReactionPickerThemeData? reactionPickerTheme,
     StreamReactionsThemeData? reactionsTheme,
     StreamSelectInputThemeData? selectInputTheme,
@@ -138,6 +139,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       playbackSpeedToggleTheme:
           playbackSpeedToggleTheme ?? _this.playbackSpeedToggleTheme,
       progressBarTheme: progressBarTheme ?? _this.progressBarTheme,
+      radioButtonTheme: radioButtonTheme ?? _this.radioButtonTheme,
       reactionPickerTheme: reactionPickerTheme ?? _this.reactionPickerTheme,
       reactionsTheme: reactionsTheme ?? _this.reactionsTheme,
       selectInputTheme: selectInputTheme ?? _this.selectInputTheme,
@@ -347,6 +349,11 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         other.progressBarTheme,
         t,
       )!,
+      radioButtonTheme: StreamRadioButtonThemeData.lerp(
+        _this.radioButtonTheme,
+        other.radioButtonTheme,
+        t,
+      )!,
       reactionPickerTheme: StreamReactionPickerThemeData.lerp(
         _this.reactionPickerTheme,
         other.reactionPickerTheme,
@@ -468,6 +475,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _other.onlineIndicatorTheme == _this.onlineIndicatorTheme &&
         _other.playbackSpeedToggleTheme == _this.playbackSpeedToggleTheme &&
         _other.progressBarTheme == _this.progressBarTheme &&
+        _other.radioButtonTheme == _this.radioButtonTheme &&
         _other.reactionPickerTheme == _this.reactionPickerTheme &&
         _other.reactionsTheme == _this.reactionsTheme &&
         _other.selectInputTheme == _this.selectInputTheme &&
@@ -530,6 +538,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       _this.onlineIndicatorTheme,
       _this.playbackSpeedToggleTheme,
       _this.progressBarTheme,
+      _this.radioButtonTheme,
       _this.reactionPickerTheme,
       _this.reactionsTheme,
       _this.selectInputTheme,
