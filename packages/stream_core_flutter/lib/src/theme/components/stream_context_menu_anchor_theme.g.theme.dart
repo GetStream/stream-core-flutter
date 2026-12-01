@@ -37,6 +37,11 @@ mixin _$StreamContextMenuAnchorThemeData {
         b.actionStyle,
         t,
       ),
+      headingStyle: StreamContextMenuHeadingStyle.lerp(
+        a.headingStyle,
+        b.headingStyle,
+        t,
+      ),
     );
   }
 
@@ -44,6 +49,7 @@ mixin _$StreamContextMenuAnchorThemeData {
     BoxConstraints? constraints,
     Offset? alignmentOffset,
     StreamContextMenuActionStyle? actionStyle,
+    StreamContextMenuHeadingStyle? headingStyle,
   }) {
     final _this = (this as StreamContextMenuAnchorThemeData);
 
@@ -51,6 +57,7 @@ mixin _$StreamContextMenuAnchorThemeData {
       constraints: constraints ?? _this.constraints,
       alignmentOffset: alignmentOffset ?? _this.alignmentOffset,
       actionStyle: actionStyle ?? _this.actionStyle,
+      headingStyle: headingStyle ?? _this.headingStyle,
     );
   }
 
@@ -72,6 +79,8 @@ mixin _$StreamContextMenuAnchorThemeData {
       alignmentOffset: other.alignmentOffset,
       actionStyle:
           _this.actionStyle?.merge(other.actionStyle) ?? other.actionStyle,
+      headingStyle:
+          _this.headingStyle?.merge(other.headingStyle) ?? other.headingStyle,
     );
   }
 
@@ -90,7 +99,8 @@ mixin _$StreamContextMenuAnchorThemeData {
 
     return _other.constraints == _this.constraints &&
         _other.alignmentOffset == _this.alignmentOffset &&
-        _other.actionStyle == _this.actionStyle;
+        _other.actionStyle == _this.actionStyle &&
+        _other.headingStyle == _this.headingStyle;
   }
 
   @override
@@ -102,6 +112,7 @@ mixin _$StreamContextMenuAnchorThemeData {
       _this.constraints,
       _this.alignmentOffset,
       _this.actionStyle,
+      _this.headingStyle,
     );
   }
 }

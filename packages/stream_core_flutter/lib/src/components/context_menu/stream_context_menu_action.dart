@@ -486,6 +486,7 @@ class _ContextMenuActionThemeDefaults extends StreamContextMenuActionStyle {
   @override
   WidgetStateProperty<BorderSide?> get side => WidgetStateBorderSide.resolveWith((states) {
     if (states.contains(WidgetState.focused)) return BorderSide(color: _colorScheme.borderFocus, width: 2);
-    return BorderSide.none;
+    // Null keeps the side of the shape, so a themed shape keeps its border when unfocused.
+    return null;
   });
 }

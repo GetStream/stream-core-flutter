@@ -6,6 +6,7 @@ import '../../components/context_menu/stream_context_menu.dart';
 import '../../components/context_menu/stream_context_menu_anchor.dart';
 import '../stream_theme.dart';
 import 'stream_context_menu_action_theme.dart';
+import 'stream_context_menu_heading_theme.dart';
 import 'stream_context_menu_theme.dart';
 
 part 'stream_context_menu_anchor_theme.g.theme.dart';
@@ -105,6 +106,7 @@ class StreamContextMenuAnchorThemeData with _$StreamContextMenuAnchorThemeData {
     this.constraints,
     this.alignmentOffset,
     this.actionStyle,
+    this.headingStyle,
   });
 
   /// The bounds of the menu panel.
@@ -127,6 +129,13 @@ class StreamContextMenuAnchorThemeData with _$StreamContextMenuAnchorThemeData {
   /// in effect, so only the properties set here change. See
   /// [StreamContextMenuAnchor.defaultActionStyle].
   final StreamContextMenuActionStyle? actionStyle;
+
+  /// Overrides for the section headings inside the menu.
+  ///
+  /// Merged over the anchored heading metrics and the
+  /// [StreamContextMenuHeadingTheme] in effect, so only the properties set
+  /// here change. See [StreamContextMenuAnchor.defaultHeadingStyle].
+  final StreamContextMenuHeadingStyle? headingStyle;
 
   /// Linearly interpolate between two [StreamContextMenuAnchorThemeData]
   /// objects.

@@ -32,6 +32,31 @@ void main() {
     expect(border('Delete').side, BorderSide.none);
   });
 
+  testWidgets('StreamContextMenuAction keeps the border of a themed shape when unfocused', (tester) async {
+    const themedSide = BorderSide(color: Color(0xFF00FF00));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: [StreamTheme()]),
+        home: Scaffold(
+          body: StreamContextMenuActionTheme(
+            data: const StreamContextMenuActionThemeData(
+              style: StreamContextMenuActionStyle(
+                shape: WidgetStatePropertyAll(RoundedRectangleBorder(side: themedSide)),
+              ),
+            ),
+            child: StreamContextMenu(
+              children: [StreamContextMenuAction<void>(label: const Text('Reply'))],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final row = find.widgetWithText(StreamContextMenuAction<void>, 'Reply');
+    final material = tester.widget<Material>(find.descendant(of: row, matching: find.byType(Material)).first);
+    expect((material.shape! as OutlinedBorder).side, themedSide);
+  });
+
   testWidgets('StreamContextMenuAction pops the popup route it is shown in with its value', (
     tester,
   ) async {

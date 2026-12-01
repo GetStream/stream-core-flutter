@@ -6,10 +6,12 @@ import 'package:meta/meta.dart';
 import '../../factory/stream_component_factory.dart';
 import '../../theme/components/stream_context_menu_action_theme.dart';
 import '../../theme/components/stream_context_menu_anchor_theme.dart';
+import '../../theme/components/stream_context_menu_heading_theme.dart';
 import '../../theme/components/stream_context_menu_theme.dart';
 import '../../theme/stream_theme_extensions.dart';
 import 'stream_context_menu.dart';
 import 'stream_context_menu_action.dart';
+import 'stream_context_menu_heading.dart';
 
 /// Opens a [StreamContextMenu] from the widget built by [builder].
 ///
@@ -61,6 +63,7 @@ import 'stream_context_menu_action.dart';
 ///
 ///  * [StreamContextMenu], the menu surface this anchors.
 ///  * [StreamContextMenuAction], for the rows of the menu.
+///  * [StreamContextMenuHeading], for section headings in the menu.
 ///  * [StreamContextMenuAnchorTheme], for customizing anchored menus.
 ///  * [StreamContextMenuTheme], for customizing the menu surface.
 @experimental
@@ -139,6 +142,21 @@ class StreamContextMenuAnchor extends StatelessWidget {
         .merge(context.streamContextMenuAnchorTheme.actionStyle);
   }
 
+  /// The style every [StreamContextMenuHeading] in an anchored menu at
+  /// [context] starts from.
+  ///
+  /// Anchored headings use smaller text and icons and a tighter radius, to
+  /// match the denser rows of [defaultActionStyle]; their row size and padding
+  /// come from those rows. The [StreamContextMenuHeadingTheme] and then the
+  /// [StreamContextMenuAnchorThemeData.headingStyle] in effect at [context]
+  /// are merged over those metrics.
+  static StreamContextMenuHeadingStyle defaultHeadingStyle(BuildContext context) {
+    final designStyle = _StreamContextMenuAnchorThemeDefaults(context).headingStyle;
+    return designStyle
+        .merge(context.streamContextMenuHeadingTheme.style)
+        .merge(context.streamContextMenuAnchorTheme.headingStyle);
+  }
+
   /// The properties that configure this menu anchor.
   final StreamContextMenuAnchorProps props;
 
@@ -182,7 +200,7 @@ class StreamContextMenuAnchorProps {
   /// The items of the menu, passed to [StreamContextMenu.children].
   ///
   /// Typically [StreamContextMenuAction]s, [StreamContextMenuSeparator]s and
-  /// section headings.
+  /// [StreamContextMenuHeading]s.
   ///
   /// Tapping a [StreamContextMenuAction] closes the menu, unless its
   /// `closeOnActivate` is false.
@@ -313,6 +331,7 @@ class _DefaultStreamContextMenuAnchorState extends State<DefaultStreamContextMen
     final effectiveConstraints = props.constraints ?? anchorTheme.constraints ?? defaults.constraints;
     final effectiveAlignmentOffset = props.alignmentOffset ?? anchorTheme.alignmentOffset ?? defaults.alignmentOffset;
     final effectiveActionStyle = StreamContextMenuAnchor.defaultActionStyle(context).merge(props.actionStyle);
+    final effectiveHeadingStyle = StreamContextMenuAnchor.defaultHeadingStyle(context);
 
     // MenuAnchor's panel is the screen minus the reserved padding, and scrolls as a whole once the menu outgrows it.
     final reservedPadding = props.reservedPadding ?? _defaultReservedPadding;
@@ -347,9 +366,12 @@ class _DefaultStreamContextMenuAnchorState extends State<DefaultStreamContextMen
             constraints: menuConstraints,
             child: StreamContextMenuActionTheme(
               data: StreamContextMenuActionThemeData(style: effectiveActionStyle),
-              child: StreamContextMenu(
-                elevation: props.elevation,
-                children: props.menuChildren,
+              child: StreamContextMenuHeadingTheme(
+                data: StreamContextMenuHeadingThemeData(style: effectiveHeadingStyle),
+                child: StreamContextMenu(
+                  elevation: props.elevation,
+                  children: props.menuChildren,
+                ),
               ),
             ),
           ),
@@ -380,6 +402,17 @@ class _StreamContextMenuAnchorThemeDefaults extends StreamContextMenuAnchorTheme
       iconSize: const WidgetStatePropertyAll(16),
       minimumSize: const WidgetStatePropertyAll(Size(200, 32)),
       padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: context.streamSpacing.xs)),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: .all(context.streamRadius.md))),
+    );
+  }
+
+  // Figma's Web Menu Heading. The row size and padding are left to the
+  // heading, which takes them from the anchored rows.
+  @override
+  StreamContextMenuHeadingStyle get headingStyle {
+    return StreamContextMenuHeadingStyle(
+      textStyle: WidgetStatePropertyAll(context.streamTextTheme.captionEmphasis),
+      iconSize: const WidgetStatePropertyAll(16),
       shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: .all(context.streamRadius.md))),
     );
   }

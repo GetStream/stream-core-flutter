@@ -145,6 +145,64 @@ void main() {
     expect(style.iconSize?.resolve({}), 16);
   });
 
+  testWidgets('StreamContextMenuAnchor.defaultHeadingStyle carries the theme headingStyle', (tester) async {
+    const themeIconSize = WidgetStatePropertyAll<double?>(24);
+    late StreamContextMenuHeadingStyle style;
+    late BuildContext context;
+
+    await tester.pumpWidget(
+      _app(
+        child: StreamContextMenuAnchorTheme(
+          data: const StreamContextMenuAnchorThemeData(
+            headingStyle: StreamContextMenuHeadingStyle(iconSize: themeIconSize),
+          ),
+          child: Builder(
+            builder: (builderContext) {
+              context = builderContext;
+              style = StreamContextMenuAnchor.defaultHeadingStyle(builderContext);
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(style.iconSize, themeIconSize);
+    expect(style.textStyle?.resolve({}), context.streamTextTheme.captionEmphasis);
+    expect(
+      style.shape?.resolve({}),
+      RoundedRectangleBorder(borderRadius: .all(context.streamRadius.md)),
+    );
+    // The row size and padding are left to the heading, which takes them from the anchored rows.
+    expect(style.minimumSize, isNull);
+    expect(style.padding, isNull);
+  });
+
+  testWidgets('StreamContextMenuAnchorTheme headingStyle reaches a heading in the menu', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        child: StreamContextMenuAnchorTheme(
+          data: const StreamContextMenuAnchorThemeData(
+            headingStyle: StreamContextMenuHeadingStyle(iconSize: WidgetStatePropertyAll(24)),
+          ),
+          child: StreamContextMenuAnchor(
+            menuChildren: [
+              StreamContextMenuHeading(label: const Text('Devices'), trailing: const Icon(Icons.expand_more)),
+            ],
+            builder: (context, controller, child) => TextButton(onPressed: controller.open, child: const Text('open')),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byIcon(Icons.expand_more)), const Size.square(24));
+    final context = tester.element(find.text('Devices'));
+    expect(DefaultTextStyle.of(context).style.fontSize, context.streamTextTheme.captionEmphasis.fontSize);
+  });
+
   testWidgets('StreamTheme contextMenuAnchorTheme applies app-wide', (tester) async {
     await tester.pumpWidget(
       _app(

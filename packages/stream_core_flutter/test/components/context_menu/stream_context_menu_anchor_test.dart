@@ -326,6 +326,25 @@ void main() {
     expect(pageTapped, isFalse);
   });
 
+  testWidgets('StreamContextMenuAnchor gives a heading the Web metrics of its rows', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        child: _anchor(
+          heading: StreamContextMenuHeading(label: const Text('Devices'), trailing: const Icon(Icons.expand_more)),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.text('Devices'));
+    expect(tester.getSize(find.byType(StreamContextMenuHeading)).height, 32);
+    expect(DefaultTextStyle.of(context).style.fontSize, context.streamTextTheme.captionEmphasis.fontSize);
+    expect(DefaultTextStyle.of(context).style.color, context.streamColorScheme.textTertiary);
+    expect(tester.getSize(find.byIcon(Icons.expand_more)), const Size.square(16));
+  });
+
   testWidgets('StreamContextMenuAnchor rows follow an enclosing StreamContextMenuActionTheme', (tester) async {
     await tester.pumpWidget(
       _app(
@@ -458,6 +477,7 @@ StreamContextMenuAnchor _anchor({
   BoxConstraints? constraints,
   Offset? alignmentOffset,
   StreamContextMenuActionStyle? actionStyle,
+  Widget? heading,
   double? elevation,
   VoidCallback? onTap,
   VoidCallback? onOpen,
@@ -475,6 +495,7 @@ StreamContextMenuAnchor _anchor({
     onOpen: onOpen,
     onClose: onClose,
     menuChildren: [
+      ?heading,
       for (final label in labels)
         StreamContextMenuAction<void>(
           onTap: onTap ?? () {},
