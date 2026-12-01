@@ -50,12 +50,6 @@ class _TitleMessenger extends BinaryMessenger {
   void setMessageHandler(String channel, MessageHandler? handler) => _inner.setMessageHandler(channel, handler);
 
   @override
-  @Deprecated(
-    'Instead of calling this method, use ServicesBinding.instance.channelBuffers.push. '
-    'In tests, consider using tester.binding.defaultBinaryMessenger.handlePlatformMessage '
-    'or TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage. '
-    'This feature was deprecated after v3.9.0-19.0.pre.',
-  )
   Future<void> handlePlatformMessage(String channel, ByteData? data, PlatformMessageResponseCallback? callback) =>
       _inner.handlePlatformMessage(channel, data, callback);
 }
