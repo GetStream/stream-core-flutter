@@ -103,6 +103,114 @@ void main() {
     expect(_accessoryRect(tester).bottom, _screenHeight(tester) - _kHomeIndicator);
   });
 
+  testWidgets('StreamScaffold rests the bottom accessory on a docked bottom that owns the bottom inset', (
+    tester,
+  ) async {
+    _setViewPadding(tester, bottom: _kHomeIndicator);
+    final bottomKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: const _Body(),
+        bottomAccessory: const _Accessory(),
+        bottom: SizedBox(key: bottomKey, height: _kBarHeight),
+      ),
+    );
+
+    expect(_accessoryRect(tester).bottom, _rectOf(tester, bottomKey).top);
+  });
+
+  testWidgets('StreamScaffold leaves the bottom inset out of the body inset above a docked bottom', (tester) async {
+    _setViewPadding(tester, bottom: _kHomeIndicator);
+
+    await _pumpApp(
+      tester,
+      home: const StreamScaffold(
+        body: _Body(),
+        bottomAccessory: _Accessory(),
+        bottom: SizedBox(height: _kBarHeight),
+      ),
+    );
+
+    expect(_bodyPadding(tester).bottom, _kAccessoryHeight + _gap(tester));
+  });
+
+  testWidgets('StreamScaffold insets the body again when the bottom switches from docked to floating', (tester) async {
+    Widget scaffold(StreamSurfaceStyle bottomSurfaceStyle) {
+      return StreamScaffold(
+        bottomSurfaceStyle: bottomSurfaceStyle,
+        body: const _Body(),
+        bottomAccessory: const _Accessory(),
+        bottom: const SizedBox(height: _kBarHeight),
+      );
+    }
+
+    await _pumpApp(tester, home: scaffold(StreamSurfaceStyle.regular));
+    await _pumpApp(tester, home: scaffold(StreamSurfaceStyle.floating));
+
+    expect(_bodyPadding(tester).bottom, _kBarHeight + _kAccessoryHeight + _gap(tester));
+  });
+
+  testWidgets('StreamScaffold moves the bottom accessory when the bottom inset changes', (tester) async {
+    _setViewPadding(tester, bottom: _kHomeIndicator);
+    await _pumpApp(
+      tester,
+      home: const StreamScaffold(body: _Body(), bottomAccessory: _Accessory()),
+    );
+
+    _setViewPadding(tester, bottom: 0);
+    await tester.pump();
+
+    expect(_accessoryRect(tester).bottom, _screenHeight(tester));
+  });
+
+  testWidgets('StreamScaffold without a bottom rests the bottom accessory above the keyboard', (tester) async {
+    _setKeyboard(tester, height: _kKeyboard);
+
+    await _pumpApp(
+      tester,
+      home: const StreamScaffold(body: _Body(), bottomAccessory: _Accessory()),
+    );
+
+    expect(_accessoryRect(tester).bottom, _screenHeight(tester) - _kKeyboard);
+  });
+
+  testWidgets('StreamScaffold rests the bottom accessory on a floating bottom above the keyboard', (tester) async {
+    _setKeyboard(tester, height: _kKeyboard);
+    final bottomKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        bottomSurfaceStyle: StreamSurfaceStyle.floating,
+        body: const _Body(),
+        bottomAccessory: const _Accessory(),
+        bottom: SizedBox(key: bottomKey, height: _kBarHeight),
+      ),
+    );
+
+    expect(_accessoryRect(tester).bottom, _rectOf(tester, bottomKey).top);
+  });
+
+  testWidgets('StreamScaffold leaves the bottom accessory on its bottom behind the keyboard when it does not resize', (
+    tester,
+  ) async {
+    _setKeyboard(tester, height: _kKeyboard);
+
+    await _pumpApp(
+      tester,
+      home: const StreamScaffold(
+        resizeToAvoidBottomInset: false,
+        body: _Body(),
+        bottomAccessory: _Accessory(),
+        bottom: SizedBox(height: _kBarHeight),
+      ),
+    );
+
+    expect(_accessoryRect(tester).bottom, _screenHeight(tester) - _kBarHeight);
+  });
+
   testWidgets('StreamScaffold floats the bottom accessory over the body', (tester) async {
     final bodyKey = GlobalKey();
 

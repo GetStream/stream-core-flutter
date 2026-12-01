@@ -408,9 +408,10 @@ enum StreamSnackbarPopupPlacement {
 /// `StreamSnackbarMessenger.of(context).show(...)`. For fire-from-outside
 /// usage, construct with [withState] and hold a reference yourself.
 ///
-/// Inside a `StreamScaffold`, a popup created without [withState] leaves its
-/// snackbars to the scaffold, which shows them above its bottom and
-/// [StreamScaffold.bottomAccessory], and ignores [placement].
+/// A popup created without [withState] in the body or bottom of a
+/// `StreamScaffold`, under a [StreamSnackbarScope] with no other messenger in
+/// between, shows its snackbars through the scaffold instead: above its bottom
+/// and `StreamScaffold.bottomAccessory`, whatever its [placement].
 ///
 /// {@tool snippet}
 ///
@@ -463,7 +464,8 @@ class StreamSnackbarPopup extends StatefulWidget {
 
   /// Where the snackbar is positioned relative to [child].
   ///
-  /// Defaults to [StreamSnackbarPopupPlacement.over].
+  /// Has no effect when the popup shows its snackbars through a
+  /// `StreamScaffold`. Defaults to [StreamSnackbarPopupPlacement.over].
   final StreamSnackbarPopupPlacement placement;
 
   /// External messenger used when constructed via [withState].

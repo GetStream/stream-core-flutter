@@ -280,32 +280,33 @@ class StreamScaffold extends StatelessWidget {
 // Layout slot identifiers, named after the scaffold's properties.
 enum _Slot { body, bottom, bottomAccessory, snackbar }
 
-// Custom BoxConstraints that carries the measured bottomHeight so a
+// Custom BoxConstraints that carries the body's bottom inset so a
 // LayoutBuilder inside the body can read it synchronously within the same
 // layout pass.
 //
 // == and hashCode are overridden to trigger a child re-layout whenever
-// bottomHeight changes, even when the outer size constraints are unchanged.
+// bottomInset changes, even when the outer size constraints are unchanged.
 class _BodyBoxConstraints extends BoxConstraints {
   const _BodyBoxConstraints({
     super.minWidth,
     super.maxWidth,
     super.minHeight,
     super.maxHeight,
-    required this.bottomHeight,
-  }) : assert(bottomHeight >= 0, 'bottomHeight must be non-negative');
+    required this.bottomInset,
+  }) : assert(bottomInset >= 0, 'bottomInset must be non-negative');
 
-  // The height, up from where the body ends, that the bottom widgets cover.
-  final double bottomHeight;
+  // The inset, up from where the body ends, that keeps its content clear of
+  // the bottom widgets.
+  final double bottomInset;
 
   @override
   bool operator ==(Object other) {
     if (super != other) return false;
-    return other is _BodyBoxConstraints && other.bottomHeight == bottomHeight;
+    return other is _BodyBoxConstraints && other.bottomInset == bottomInset;
   }
 
   @override
-  int get hashCode => Object.hash(super.hashCode, bottomHeight);
+  int get hashCode => Object.hash(super.hashCode, bottomInset);
 }
 
 // Lays the body out with its bottom, bottom accessory and snackbar.
@@ -394,12 +395,12 @@ class _BodyInsets extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bottomHeight = constraints is _BodyBoxConstraints ? constraints.bottomHeight : 0.0;
+        final bottomInset = constraints is _BodyBoxConstraints ? constraints.bottomInset : 0.0;
 
         final ambient = MediaQuery.of(context);
         final mediaQuery = isDocked ? ambient.removePadding(removeBottom: true) : ambient;
         final effectivePadding = mediaQuery.padding.copyWith(
-          bottom: math.max(mediaQuery.padding.bottom, bottomHeight),
+          bottom: math.max(mediaQuery.padding.bottom, bottomInset),
         );
 
         return MediaQuery(
@@ -460,21 +461,21 @@ class _StreamScaffoldLayout extends MultiChildLayoutDelegate {
     }
 
     final gap = accessoryHeight > 0 ? accessoryGap : 0.0;
-    final bodyBottomHeight = restInset + accessoryHeight + gap;
+    final bodyBottomInset = restInset + accessoryHeight + gap;
     final bodyConstraints = switch ((hasBottom, bottomFloating)) {
       // Keeps its own width, as it would without a bottom.
       (true, false) => _BodyBoxConstraints(
         maxWidth: size.width,
         minHeight: contentBottom,
         maxHeight: contentBottom,
-        bottomHeight: bodyBottomHeight,
+        bottomInset: bodyBottomInset,
       ),
       (true, true) => _BodyBoxConstraints(
         minWidth: size.width,
         maxWidth: size.width,
         minHeight: size.height,
         maxHeight: size.height,
-        bottomHeight: bodyBottomHeight,
+        bottomInset: bodyBottomInset,
       ),
       // Takes the region's constraints as they came, so a body that
       // shrink-wraps does so exactly as it would without the other slots.
@@ -483,7 +484,7 @@ class _StreamScaffoldLayout extends MultiChildLayoutDelegate {
         maxWidth: size.width,
         minHeight: _constraints.minHeight,
         maxHeight: size.height,
-        bottomHeight: bodyBottomHeight,
+        bottomInset: bodyBottomInset,
       ),
     };
     layoutChild(_Slot.body, bodyConstraints);
