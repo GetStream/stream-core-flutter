@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:stream_core_flutter/core.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -9,9 +8,6 @@ import '../widgets/theme_studio/theme_customization_panel.dart';
 import '../widgets/toolbar/toolbar.dart';
 import 'gallery_app.directories.g.dart';
 import 'home.dart';
-
-/// The gallery's title, shown in the browser tab and app switcher.
-const kGalleryTitle = 'Stream Design System';
 
 /// Width of the theme customization panel.
 const kThemePanelWidth = 340.0;
@@ -55,18 +51,6 @@ class _GalleryShellState extends State<GalleryShell> {
   Widget build(BuildContext context) {
     final materialTheme = Theme.of(context);
     final isDark = materialTheme.brightness == .dark;
-
-    // Widgetbook's own MaterialApp hardcodes the title 'Widgetbook', and sets
-    // it on every rebuild, which only happens when this widget rebuilds it.
-    // Put the gallery's title back after each of those frames.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      SystemChrome.setApplicationSwitcherDescription(
-        ApplicationSwitcherDescription(
-          label: kGalleryTitle,
-          primaryColor: materialTheme.primaryColor.toARGB32(),
-        ),
-      );
-    });
 
     final widgetbook = Widgetbook.material(
       key: _retainedWidgetbookKey,
