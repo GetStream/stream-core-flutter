@@ -56,7 +56,7 @@ class StreamMenuOption {
 
   /// Drawn before the label.
   ///
-  /// If null, defaults to a decorative [StreamRadioButton] when [selected] is set, and
+  /// If null, defaults to a [StreamRadioIndicator] when [selected] is set, and
   /// to nothing otherwise.
   final Widget? leading;
 
@@ -527,18 +527,14 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
     // this menu's overrides on top.
     final rowStyle = StreamContextMenuAnchor.defaultActionStyle(context).merge(effectiveMenuItemStyle);
 
-    // The headings line up with the rows: the same minimum size, padding,
-    // highlight shape and icon size.
-    final headingTheme = context.streamContextMenuHeadingTheme
-        .merge(
-          StreamContextMenuHeadingThemeData(
-            minimumSize: rowStyle.minimumSize?.resolve(const {}),
-            padding: rowStyle.padding?.resolve(const {}),
-            shape: rowStyle.shape?.resolve(const {}),
-            iconSize: rowStyle.iconSize?.resolve(const {}),
-          ),
-        )
-        .merge(style?.menuHeadingStyle);
+    // The anchor already gives its headings the Web heading style, and a
+    // heading takes its row size and padding from the rows around it, so only
+    // this menu's own heading overrides are layered on here. The heading
+    // reads the nearest theme only, so they go over the anchor's full style.
+    final menuHeadingStyle = style?.menuHeadingStyle;
+    final headingStyle = menuHeadingStyle == null
+        ? null
+        : StreamContextMenuAnchor.defaultHeadingStyle(context).merge(menuHeadingStyle);
 
     // [StreamContextMenuActionTheme.of] reads the nearest theme only, so the
     // selected row's fill is layered over the full row style rather than set
@@ -581,9 +577,9 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
               // A heading with nothing under it would label nothing.
               if (!section.isEmpty)
                 if (section.heading case final heading?)
-                  StreamContextMenuHeadingTheme(
-                    data: headingTheme,
-                    child: _sectionHeading(
+                  _withHeadingStyle(
+                    headingStyle,
+                    _sectionHeading(
                       context,
                       label: heading,
                       collapsible: section.collapsible,
@@ -620,7 +616,7 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
   Widget _anchoredOption(StreamMenuOption option) {
     final onSelected = option.onSelected;
 
-    // The radio button is decorative, so the row announces the choice itself,
+    // The radio indicator has no semantics, so the row announces the choice itself,
     // as the sheet's [StreamListTile] does through its selected state.
     return MergeSemantics(
       child: Semantics(
@@ -652,9 +648,18 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
 Widget? _leadingOf(StreamMenuOption option) {
   if (option.leading case final leading?) return leading;
   if (option.selected case final selected?) {
-    return StreamRadioButton.decorative(selected: selected, size: StreamRadioButtonSize.sm);
+    return StreamRadioIndicator(selected: selected, size: StreamRadioButtonSize.sm);
   }
   return null;
+}
+
+// [heading] under [style], or as it is when there is no style to add.
+Widget _withHeadingStyle(StreamContextMenuHeadingStyle? style, Widget heading) {
+  if (style == null) return heading;
+  return StreamContextMenuHeadingTheme(
+    data: StreamContextMenuHeadingThemeData(style: style),
+    child: heading,
+  );
 }
 
 // A section's heading, carrying a chevron and a press when the section folds
@@ -673,7 +678,7 @@ Widget _sectionHeading(
   return StreamContextMenuHeading(
     label: Text(label),
     trailing: Icon(collapsed ? icons.chevronDown : icons.chevronUp),
-    expanded: !collapsed,
+    isExpanded: !collapsed,
     onTap: onToggle,
   );
 }
@@ -712,11 +717,11 @@ class _MenuSheet extends StatelessWidget {
     // A heading is inset by as much as the list tiles under it, so the two
     // line up.
     final tilePadding = tileTheme.contentPadding?.resolve(Directionality.of(context));
-    final headingTheme = context.streamContextMenuHeadingTheme
+    final headingStyle = (context.streamContextMenuHeadingTheme.style ?? const StreamContextMenuHeadingStyle())
         .merge(
-          StreamContextMenuHeadingThemeData(
+          StreamContextMenuHeadingStyle(
             padding: switch (tilePadding) {
-              final padding? => EdgeInsets.only(left: padding.left, right: padding.right),
+              final padding? => WidgetStatePropertyAll(EdgeInsets.only(left: padding.left, right: padding.right)),
               null => null,
             },
           ),
@@ -731,7 +736,7 @@ class _MenuSheet extends StatelessWidget {
           child: StreamListTileTheme(
             data: tileTheme,
             child: StreamContextMenuHeadingTheme(
-              data: headingTheme,
+              data: StreamContextMenuHeadingThemeData(style: headingStyle),
               child: ListView(
                 // The sheet hands this down so that dragging the list past its
                 // top drags the sheet instead of overscrolling.

@@ -82,7 +82,7 @@ void main() {
         expect(find.text('Rene'), findsOneWidget);
         expect(find.byIcon(Icons.person), findsOneWidget);
         // No choice, so no radio and no heading.
-        expect(find.byType(StreamRadioButton), findsNothing);
+        expect(find.byType(StreamRadioIndicator), findsNothing);
         expect(find.byType(StreamContextMenuHeading), findsNothing);
       });
     }
@@ -941,7 +941,7 @@ void main() {
       // The heading's label starts where the row's content does.
       expect(
         tester.getTopLeft(find.text('Microphone')).dx,
-        tester.getTopLeft(find.byType(StreamRadioButton).first).dx,
+        tester.getTopLeft(find.byType(StreamRadioIndicator).first).dx,
       );
     });
 
@@ -964,7 +964,7 @@ void main() {
       expect(tester.getSize(find.byType(StreamContextMenuHeading).first).height, 48);
       expect(
         tester.getTopLeft(find.text('Microphone')).dx,
-        tester.getTopLeft(find.byType(StreamRadioButton).first).dx,
+        tester.getTopLeft(find.byType(StreamRadioIndicator).first).dx,
       );
     });
 
@@ -974,7 +974,7 @@ void main() {
           platform: .macOS,
           menuTheme: StreamAdaptiveMenuAnchorThemeData(
             style: StreamAdaptiveMenuAnchorStyle(
-              menuHeadingStyle: StreamContextMenuHeadingThemeData(minimumSize: Size(200, 24)),
+              menuHeadingStyle: StreamContextMenuHeadingStyle(minimumSize: WidgetStatePropertyAll(Size(200, 24))),
             ),
           ),
           child: _Menu(),
@@ -995,7 +995,7 @@ void main() {
 
       expect(
         tester.getTopLeft(find.text('Speaker')).dx,
-        tester.getTopLeft(find.byType(StreamRadioButton).last).dx,
+        tester.getTopLeft(find.byType(StreamRadioIndicator).last).dx,
       );
     });
 
@@ -1004,7 +1004,7 @@ void main() {
         const _ThemedApp(
           menuTheme: StreamAdaptiveMenuAnchorThemeData(
             style: StreamAdaptiveMenuAnchorStyle(
-              sheetHeadingStyle: StreamContextMenuHeadingThemeData(minimumSize: Size(0, 56)),
+              sheetHeadingStyle: StreamContextMenuHeadingStyle(minimumSize: WidgetStatePropertyAll(Size(0, 56))),
             ),
           ),
           child: _Menu(),
@@ -1040,12 +1040,12 @@ void main() {
         StreamContextMenuHeading heading() =>
             tester.widget<StreamContextMenuHeading>(find.byType(StreamContextMenuHeading));
 
-        expect(heading().props.expanded, isFalse);
+        expect(heading().props.isExpanded, isFalse);
 
         await tester.tap(find.text('Input device'));
         await tester.pumpAndSettle();
 
-        expect(heading().props.expanded, isTrue);
+        expect(heading().props.isExpanded, isTrue);
       });
     }
 
@@ -1056,7 +1056,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final heading = tester.widget<StreamContextMenuHeading>(find.byType(StreamContextMenuHeading).first);
-      expect(heading.props.expanded, isNull);
+      expect(heading.props.isExpanded, isNull);
       expect(heading.props.onTap, isNull);
     });
   });

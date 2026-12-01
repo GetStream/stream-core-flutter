@@ -148,9 +148,10 @@ class StreamAdaptiveMenuAnchorStyle with _$StreamAdaptiveMenuAnchorStyle {
 
   /// Overrides for the section headings of the anchored menu.
   ///
-  /// If null, a heading takes the minimum size, padding, shape and icon size
-  /// of the menu's rows, so it lines up with them.
-  final StreamContextMenuHeadingThemeData? menuHeadingStyle;
+  /// Merged over [StreamContextMenuAnchor.defaultHeadingStyle]. If null, a
+  /// heading uses that style and takes its row size and padding from the
+  /// menu's rows, so it lines up with them.
+  final StreamContextMenuHeadingStyle? menuHeadingStyle;
 
   /// How far the anchored menu opens from its anchor, on the side
   /// [StreamAdaptiveMenuAnchor.direction] names.
@@ -171,7 +172,7 @@ class StreamAdaptiveMenuAnchorStyle with _$StreamAdaptiveMenuAnchorStyle {
   ///
   /// If null, a heading is inset horizontally by the same amount as the
   /// [StreamListTile]s under it, so the two line up.
-  final StreamContextMenuHeadingThemeData? sheetHeadingStyle;
+  final StreamContextMenuHeadingStyle? sheetHeadingStyle;
 
   /// The inset around every row, heading and content of the bottom sheet.
   ///

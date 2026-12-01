@@ -121,7 +121,7 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
         b.menuSelectedItemColor,
         t,
       ),
-      menuHeadingStyle: StreamContextMenuHeadingThemeData.lerp(
+      menuHeadingStyle: StreamContextMenuHeadingStyle.lerp(
         a.menuHeadingStyle,
         b.menuHeadingStyle,
         t,
@@ -132,7 +132,7 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
         b.sheetTileStyle,
         t,
       ),
-      sheetHeadingStyle: StreamContextMenuHeadingThemeData.lerp(
+      sheetHeadingStyle: StreamContextMenuHeadingStyle.lerp(
         a.sheetHeadingStyle,
         b.sheetHeadingStyle,
         t,
@@ -144,10 +144,10 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
   StreamAdaptiveMenuAnchorStyle copyWith({
     StreamContextMenuActionStyle? menuItemStyle,
     Color? menuSelectedItemColor,
-    StreamContextMenuHeadingThemeData? menuHeadingStyle,
+    StreamContextMenuHeadingStyle? menuHeadingStyle,
     double? menuGap,
     StreamListTileThemeData? sheetTileStyle,
-    StreamContextMenuHeadingThemeData? sheetHeadingStyle,
+    StreamContextMenuHeadingStyle? sheetHeadingStyle,
     EdgeInsetsGeometry? sheetPadding,
   }) {
     final _this = (this as StreamAdaptiveMenuAnchorStyle);
