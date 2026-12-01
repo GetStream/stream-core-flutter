@@ -43,7 +43,7 @@ class _StreamDesignSystemGalleryState extends State<StreamDesignSystemGallery> {
           final materialTheme = themeConfig.buildMaterialTheme();
 
           return MaterialApp(
-            title: 'Stream Design System',
+            title: kGalleryTitle,
             debugShowCheckedModeBanner: false,
             // Use Stream-themed Material theme for all regular widgets
             theme: materialTheme,
