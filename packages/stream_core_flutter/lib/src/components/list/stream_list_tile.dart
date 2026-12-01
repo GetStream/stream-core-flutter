@@ -9,8 +9,8 @@ import '../../theme/semantics/stream_color_scheme.dart';
 import '../../theme/semantics/stream_text_theme.dart';
 import '../../theme/stream_theme_extensions.dart';
 
-/// A single fixed-height row inspired by Flutter's [ListTile], adapted for the
-/// Stream design system.
+/// A row with an optional leading widget, a title and subtitle, a description and
+/// a trailing widget, adapted for the Stream design system.
 ///
 /// [StreamListTile] displays an optional [leading] widget, a [title], an
 /// optional [subtitle] below the title, an optional right-side [description],
@@ -241,7 +241,6 @@ class DefaultStreamListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(debugCheckHasMaterial(context));
 
-    final spacing = context.streamSpacing;
     final theme = context.streamListTileTheme;
     final defaults = _StreamListTileThemeDefaults(context);
 
@@ -260,13 +259,19 @@ class DefaultStreamListTile extends StatelessWidget {
     final effectiveSubtitleTextStyle = props.subtitleTextStyle ?? theme.subtitleTextStyle ?? defaults.subtitleTextStyle;
     final effectiveDescriptionTextStyle = theme.descriptionTextStyle ?? defaults.descriptionTextStyle;
     final effectiveMinTileHeight = theme.minTileHeight ?? defaults.minTileHeight;
+    final effectiveSpacing = theme.spacing ?? defaults.spacing;
+    final effectiveIconSize = theme.iconSize ?? defaults.iconSize;
+    final titleSpacing = context.streamSpacing.xxxs;
 
     Widget? leadingWidget;
     if (props.leading case final leading?) {
-      leadingWidget = AnimatedDefaultTextStyle(
-        style: TextStyle(color: effectiveIconColor),
-        duration: kThemeChangeDuration,
-        child: leading,
+      leadingWidget = IconTheme.merge(
+        data: IconThemeData(size: effectiveIconSize),
+        child: AnimatedDefaultTextStyle(
+          style: TextStyle(color: effectiveIconColor),
+          duration: kThemeChangeDuration,
+          child: leading,
+        ),
       );
     }
 
@@ -299,10 +304,13 @@ class DefaultStreamListTile extends StatelessWidget {
 
     Widget? trailingWidget;
     if (props.trailing case final trailing?) {
-      trailingWidget = AnimatedDefaultTextStyle(
-        style: TextStyle(color: effectiveIconColor),
-        duration: kThemeChangeDuration,
-        child: trailing,
+      trailingWidget = IconTheme.merge(
+        data: IconThemeData(size: effectiveIconSize),
+        child: AnimatedDefaultTextStyle(
+          style: TextStyle(color: effectiveIconColor),
+          duration: kThemeChangeDuration,
+          child: trailing,
+        ),
       );
     }
 
@@ -319,13 +327,13 @@ class DefaultStreamListTile extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: effectiveMinTileHeight),
           child: Row(
-            spacing: spacing.xs,
+            spacing: effectiveSpacing,
             children: [
               ?leadingWidget,
               Expanded(
                 child: Column(
                   mainAxisSize: .min,
-                  spacing: spacing.xxs,
+                  spacing: titleSpacing,
                   crossAxisAlignment: .start,
                   children: [?titleWidget, ?subtitleWidget],
                 ),
@@ -357,7 +365,13 @@ class _StreamListTileThemeDefaults extends StreamListTileThemeData {
   late final StreamRadius _radius = _context.streamRadius;
 
   @override
-  double get minTileHeight => 40;
+  double get minTileHeight => 32;
+
+  @override
+  double get spacing => _spacing.sm;
+
+  @override
+  double get iconSize => 20;
 
   @override
   TextStyle get titleTextStyle => _textTheme.bodyDefault;
@@ -366,7 +380,7 @@ class _StreamListTileThemeDefaults extends StreamListTileThemeData {
   TextStyle get subtitleTextStyle => _textTheme.metadataDefault;
 
   @override
-  TextStyle get descriptionTextStyle => _textTheme.bodyDefault;
+  TextStyle get descriptionTextStyle => _textTheme.captionDefault;
 
   @override
   ShapeBorder get shape => RoundedRectangleBorder(borderRadius: .all(_radius.lg));
