@@ -265,10 +265,13 @@ class DefaultStreamListTile extends StatelessWidget {
 
     Widget? leadingWidget;
     if (props.leading case final leading?) {
-      leadingWidget = AnimatedDefaultTextStyle(
-        style: TextStyle(color: effectiveIconColor),
-        duration: kThemeChangeDuration,
-        child: leading,
+      leadingWidget = IconTheme.merge(
+        data: IconThemeData(size: effectiveIconSize),
+        child: AnimatedDefaultTextStyle(
+          style: TextStyle(color: effectiveIconColor),
+          duration: kThemeChangeDuration,
+          child: leading,
+        ),
       );
     }
 
@@ -301,10 +304,13 @@ class DefaultStreamListTile extends StatelessWidget {
 
     Widget? trailingWidget;
     if (props.trailing case final trailing?) {
-      trailingWidget = AnimatedDefaultTextStyle(
-        style: TextStyle(color: effectiveIconColor),
-        duration: kThemeChangeDuration,
-        child: trailing,
+      trailingWidget = IconTheme.merge(
+        data: IconThemeData(size: effectiveIconSize),
+        child: AnimatedDefaultTextStyle(
+          style: TextStyle(color: effectiveIconColor),
+          duration: kThemeChangeDuration,
+          child: trailing,
+        ),
       );
     }
 
@@ -317,7 +323,7 @@ class DefaultStreamListTile extends StatelessWidget {
       focusNode: props.focusNode,
       autofocus: props.autofocus,
       child: IconTheme.merge(
-        data: IconThemeData(color: effectiveIconColor, size: effectiveIconSize),
+        data: IconThemeData(color: effectiveIconColor),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: effectiveMinTileHeight),
           child: Row(

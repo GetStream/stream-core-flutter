@@ -118,6 +118,35 @@ void main() {
 
     expect(tester.getSize(find.byType(StreamListTile)).height, 40);
   });
+
+  testWidgets('is as tall as its minimum height when its padding has no vertical part', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        StreamListTileTheme(
+          data: const StreamListTileThemeData(minTileHeight: 48),
+          child: StreamListTile(
+            title: const Text('Title'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(StreamListTile)).height, 48);
+  });
+
+  testWidgets('leaves icons outside leading and trailing at their own size', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        StreamListTile(
+          title: const Text('Title'),
+          description: const Icon(Icons.star, key: Key('description')),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byKey(const Key('description'))), const Size.square(24));
+  });
 }
 
 Widget _app(Widget child) {
