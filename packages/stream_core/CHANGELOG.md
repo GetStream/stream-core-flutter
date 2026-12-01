@@ -3,7 +3,8 @@
 ### ✨ Features
 
 - Added `redactedHeaders` and `redactedQueryParameters` to `LoggingInterceptor`, naming the headers and query
-  parameters it logs as `<redacted>`, and `LoggingInterceptor.defaultRedactedHeaders`.
+  parameters it logs as `<redacted>`, and `LoggingInterceptor.defaultRedactedHeaders`. A query parameter sent
+  without a value has nothing to redact and is logged as sent.
 - Added `ConnectUserDetailsRequest.privacySettings` and `PrivacySettingsRequest`, which set the user's typing indicator, read receipt and delivery receipt settings on connect
 - Added `WsAuthMessageRequest.memberCustomInclude`, which adds channel member custom data to received chat messages, and `WsAuthMessageRequest.eventProtocol`, which picks the realtime event protocol version from `EventProtocol`
 
