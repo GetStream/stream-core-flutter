@@ -1,20 +1,29 @@
 name: Publish Design System Gallery
 
 # Deploys the gallery to https://flutter.getstream.io/design-system/beta/ on
-# every push to main. A manual run on main deploys beta again; flutter-web
+# every push to main. A manual run on main deploys the chosen flavor; flutter-web
 # refuses other branches.
 #
-# Prod (https://flutter.getstream.io/design-system/) is deployed by
-# release_publish.yml, once a stream_core_flutter release is on pub.dev.
+# Prod (https://flutter.getstream.io/design-system/) is also deployed by
+# release_publish.yml, once a stream_core_flutter release is on pub.dev. A
+# manual prod run deploys main without a release; the next release overwrites it.
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      flavor:
+        description: Where to deploy main.
+        type: choice
+        options:
+          - beta
+          - prod
+        default: beta
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.flavor || 'beta' }}
   cancel-in-progress: true
 
 permissions:
@@ -26,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
-      group: web-deploy-design-system-beta
+      group: web-deploy-design-system-${{ inputs.flavor || 'beta' }}
       cancel-in-progress: true
     environment:
       name: flutter-web
@@ -48,7 +57,7 @@ jobs:
         uses: ./.github/actions/flutter-web-target
         with:
           app: design-system
-          flavor: beta
+          flavor: ${{ inputs.flavor || 'beta' }}
 
       - name: 🏗️ Build
         working-directory: apps/design_system_gallery
