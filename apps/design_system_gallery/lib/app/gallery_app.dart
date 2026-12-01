@@ -4,6 +4,7 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../config/preview_configuration.dart';
 import '../config/theme_configuration.dart';
+import '../core/gallery_title.dart';
 import 'gallery_shell.dart';
 
 /// Stream Design System Gallery
@@ -43,7 +44,7 @@ class _StreamDesignSystemGalleryState extends State<StreamDesignSystemGallery> {
           final materialTheme = themeConfig.buildMaterialTheme();
 
           return MaterialApp(
-            title: 'Stream Design System',
+            title: kGalleryTitle,
             debugShowCheckedModeBanner: false,
             // Use Stream-themed Material theme for all regular widgets
             theme: materialTheme,
