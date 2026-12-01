@@ -17,6 +17,8 @@
 - Added `StreamContextMenuAnchor` and `StreamContextMenuAnchorTheme`, which open a
   `StreamContextMenu` from an anchor widget the way `MenuAnchor` does, to `video.dart`.
 - Added `side` to `StreamContextMenuActionStyle`. A focused `StreamContextMenuAction` now shows a focus ring.
+- Added `selected` to `StreamContextMenuAction`. A `StreamContextMenuAction` with no `onTap` and
+  `closeOnActivate: false` is now plain content: not focusable and not a button.
 - Added `StreamModalDialog`, `StreamModalHeader`, `showStreamModalDialog`, `StreamBlurScrim`,
   `StreamModalDialogTheme` and `StreamModalHeaderTheme`, a centered modal with a header and footer over a blurred
   scrim, to `video.dart`.

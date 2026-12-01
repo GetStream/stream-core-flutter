@@ -3,10 +3,9 @@ import 'package:meta/meta.dart';
 import 'package:theme_extensions_builder_annotation/theme_extensions_builder_annotation.dart';
 
 import '../../components/context_menu/stream_adaptive_menu_anchor.dart';
-import '../../components/context_menu/stream_context_menu_anchor.dart';
 import '../../components/list/stream_list_tile.dart';
 import '../stream_theme.dart';
-import 'stream_context_menu_action_theme.dart';
+import 'stream_context_menu_anchor_theme.dart';
 import 'stream_context_menu_heading_theme.dart';
 import 'stream_list_tile_theme.dart';
 
@@ -16,8 +15,11 @@ part 'stream_adaptive_menu_anchor_theme.g.theme.dart';
 /// [StreamAdaptiveMenuAnchor] widgets.
 ///
 /// Wrap a subtree with [StreamAdaptiveMenuAnchorTheme] to override how its
-/// menus are presented and how their rows are styled. Access the merged theme
-/// using [BuildContext.streamAdaptiveMenuAnchorTheme].
+/// menus are presented and how the bottom sheet is styled. Access the merged
+/// theme using [BuildContext.streamAdaptiveMenuAnchorTheme].
+///
+/// The anchored menu's rows and headings are themed through
+/// [StreamContextMenuAnchorTheme].
 ///
 /// {@tool snippet}
 ///
@@ -38,6 +40,8 @@ part 'stream_adaptive_menu_anchor_theme.g.theme.dart';
 ///
 ///  * [StreamAdaptiveMenuAnchorThemeData], which describes the theme.
 ///  * [StreamAdaptiveMenuAnchor], the widget affected by this theme.
+///  * [StreamContextMenuAnchorTheme], which themes the anchored menu's rows
+///    and headings.
 @experimental
 class StreamAdaptiveMenuAnchorTheme extends InheritedTheme {
   /// Creates an adaptive menu anchor theme that controls descendant anchors.
@@ -95,13 +99,14 @@ class StreamAdaptiveMenuAnchorThemeData with _$StreamAdaptiveMenuAnchorThemeData
   /// Creates adaptive menu anchor theme data with optional overrides.
   const StreamAdaptiveMenuAnchorThemeData({this.style, this.useSheet});
 
-  /// The visual style of the menu in each of its two presentations.
+  /// The visual style of the menu.
   final StreamAdaptiveMenuAnchorStyle? style;
 
   /// Whether the menus present a bottom sheet instead of an anchored menu.
   ///
-  /// If null, follows the platform: a sheet on Android and iOS, the anchored
-  /// menu everywhere else. [StreamAdaptiveMenuAnchor.useSheet] wins over this.
+  /// If null, defaults to the sheet on Android and iOS and the anchored menu on
+  /// desktop and the web. [StreamAdaptiveMenuAnchorProps.useSheet] wins over
+  /// this.
   final bool? useSheet;
 
   /// Linearly interpolate between two [StreamAdaptiveMenuAnchorThemeData]
@@ -113,71 +118,46 @@ class StreamAdaptiveMenuAnchorThemeData with _$StreamAdaptiveMenuAnchorThemeData
   ) => _$StreamAdaptiveMenuAnchorThemeData.lerp(a, b, t);
 }
 
-/// The visual style of a [StreamAdaptiveMenuAnchor], in each of its two
-/// presentations.
+/// The visual style of a [StreamAdaptiveMenuAnchor].
 ///
-/// The `menu` fields style the anchored menu shown on desktop and web, and the
-/// `sheet` fields style the bottom sheet shown on Android and iOS.
+/// The `menu` fields style the anchored menu, and the `sheet` fields style the
+/// bottom sheet. The anchored menu's rows and headings are themed through
+/// [StreamContextMenuAnchorThemeData.actionStyle] and
+/// [StreamContextMenuAnchorThemeData.headingStyle].
 @themeGen
 @immutable
 @experimental
 class StreamAdaptiveMenuAnchorStyle with _$StreamAdaptiveMenuAnchorStyle {
   /// Creates a style for [StreamAdaptiveMenuAnchor].
   const StreamAdaptiveMenuAnchorStyle({
-    this.menuItemStyle,
-    this.menuSelectedItemColor,
-    this.menuHeadingStyle,
     this.menuGap,
     this.sheetTileStyle,
     this.sheetHeadingStyle,
     this.sheetPadding,
   });
 
-  /// Overrides for the rows of the anchored menu.
+  /// The gap between the anchored menu and its anchor, on the side
+  /// [StreamAdaptiveMenuAnchorProps.direction] names.
   ///
-  /// Merged over [StreamContextMenuAnchor.defaultActionStyle], the design's
-  /// `Web / Menu Item`. [StreamAdaptiveMenuAnchor.menuItemStyle] wins over
-  /// this.
-  final StreamContextMenuActionStyle? menuItemStyle;
-
-  /// The fill behind the anchored menu's row for the option currently in
-  /// effect.
-  ///
-  /// If null, defaults to [StreamColorScheme.backgroundSelected].
-  final Color? menuSelectedItemColor;
-
-  /// Overrides for the section headings of the anchored menu.
-  ///
-  /// Merged over [StreamContextMenuAnchor.defaultHeadingStyle]. If null, a
-  /// heading uses that style and takes its row size and padding from the
-  /// menu's rows, so it lines up with them.
-  final StreamContextMenuHeadingStyle? menuHeadingStyle;
-
-  /// How far the anchored menu opens from its anchor, on the side
-  /// [StreamAdaptiveMenuAnchor.direction] names.
-  ///
-  /// Ignored when [StreamAdaptiveMenuAnchor.alignmentOffset] is given. If
-  /// null, defaults to [StreamSpacing.xs].
+  /// Ignored when [StreamAdaptiveMenuAnchorProps.alignmentOffset] is given.
+  /// If null, defaults to [StreamSpacing.xs].
   final double? menuGap;
 
-  /// The rows of the bottom sheet.
+  /// The style of the bottom sheet's rows.
   ///
-  /// Applies on top of the app's list tile theme, so a row keeps its colors
-  /// and text styles. Its padding comes from here rather than from the app's
-  /// list tile theme: defaults to [StreamSpacing.sm] across and
-  /// [StreamSpacing.xxs] down, which makes a row 48 tall.
+  /// Merged over the app's list tile theme. Its padding defaults to
+  /// [StreamSpacing.sm] horizontally and [StreamSpacing.xxs] vertically.
   final StreamListTileThemeData? sheetTileStyle;
 
-  /// Overrides for the section headings of the bottom sheet.
+  /// The style of the bottom sheet's section headings.
   ///
-  /// If null, a heading is inset horizontally by the same amount as the
-  /// [StreamListTile]s under it, so the two line up.
+  /// If null, a heading is inset horizontally as much as the
+  /// [StreamListTile]s under it.
   final StreamContextMenuHeadingStyle? sheetHeadingStyle;
 
-  /// The inset around every row, heading and content of the bottom sheet.
+  /// The padding around every row, heading and content of the bottom sheet.
   ///
-  /// Keeps a selected row's rounded fill clear of the sheet's edges. If null,
-  /// defaults to [StreamSpacing.xxs] on either side.
+  /// If null, defaults to [StreamSpacing.xxs] horizontally.
   final EdgeInsetsGeometry? sheetPadding;
 
   /// Linearly interpolate between two [StreamAdaptiveMenuAnchorStyle] objects.

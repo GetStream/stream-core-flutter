@@ -33,8 +33,8 @@ Widget buildStreamAdaptiveMenuAnchorPlayground(BuildContext context) {
 
   final direction = context.knobs.object.dropdown(
     label: 'Direction',
-    options: StreamMenuDirection.values,
-    initialOption: StreamMenuDirection.down,
+    options: VerticalDirection.values,
+    initialOption: VerticalDirection.down,
     labelBuilder: (option) => option.name,
     description: 'Which side of the anchor the menu clears, and which way the caret points.',
   );
@@ -72,7 +72,7 @@ Widget buildStreamAdaptiveMenuAnchorPlayground(BuildContext context) {
   );
 
   return Align(
-    alignment: direction == StreamMenuDirection.up ? Alignment.bottomCenter : Alignment.topCenter,
+    alignment: direction == VerticalDirection.up ? Alignment.bottomCenter : Alignment.topCenter,
     child: Padding(
       padding: EdgeInsets.all(context.streamSpacing.xl),
       child: _DeviceMenu(
@@ -128,8 +128,8 @@ Widget buildStreamAdaptiveMenuAnchorShowcase(BuildContext context) {
           ),
           _ExampleCard(
             title: 'Opening upwards',
-            description: 'StreamMenuDirection.up, as a toolbar along the bottom of the screen does.',
-            child: _DeviceMenu(useSheet: false, anchor: _AnchorKind.caret, direction: StreamMenuDirection.up),
+            description: 'VerticalDirection.up, as a toolbar along the bottom of the screen does.',
+            child: _DeviceMenu(useSheet: false, anchor: _AnchorKind.caret, direction: VerticalDirection.up),
           ),
         ],
       ),
@@ -169,7 +169,7 @@ class _DeviceMenu extends StatefulWidget {
   const _DeviceMenu({
     required this.useSheet,
     required this.anchor,
-    this.direction = StreamMenuDirection.down,
+    this.direction = VerticalDirection.down,
     this.showHeadings = true,
     this.collapsible = true,
     this.showContent = true,
@@ -179,7 +179,7 @@ class _DeviceMenu extends StatefulWidget {
 
   final bool? useSheet;
   final _AnchorKind anchor;
-  final StreamMenuDirection direction;
+  final VerticalDirection direction;
   final bool showHeadings;
   final bool collapsible;
   final bool showContent;
@@ -238,7 +238,7 @@ class _DeviceMenuState extends State<_DeviceMenu> {
       if (widget.showContent)
         StreamMenuSection(
           heading: widget.showHeadings ? 'Reactions' : null,
-          content: (context, handle) => Padding(
+          content: (context, controller) => Padding(
             padding: EdgeInsets.symmetric(horizontal: spacing.xs, vertical: spacing.xxs),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -252,7 +252,7 @@ class _DeviceMenuState extends State<_DeviceMenu> {
                     size: StreamButtonSize.small,
                     onPressed: () {
                       setState(() => _reaction = reaction);
-                      handle.close();
+                      controller.close();
                     },
                   ),
               ],
@@ -268,31 +268,31 @@ class _DeviceMenuState extends State<_DeviceMenu> {
       matchAnchorWidth: widget.anchor == _AnchorKind.field,
       menuElevation: widget.menuElevation,
       sections: sections,
-      builder: (context, handle) => switch (widget.anchor) {
+      builder: (context, controller) => switch (widget.anchor) {
         _AnchorKind.caret => _CaretButton(
-          handle: handle,
+          controller: controller,
           direction: widget.direction,
           label: _reaction == null ? 'Devices' : 'Devices $_reaction',
-          enabled: !sections.hasNoOptions,
+          enabled: sections.hasEntries,
         ),
-        _AnchorKind.field => _Field(handle: handle, direction: widget.direction, value: _microphone),
+        _AnchorKind.field => _Field(controller: controller, direction: widget.direction, value: _microphone),
       },
     );
   }
 }
 
 // Points the caret the way the menu opens, and flips it while the menu is up.
-IconData _caret(BuildContext context, StreamMenuHandle handle, StreamMenuDirection direction) {
+IconData _caret(BuildContext context, StreamAdaptiveMenuController controller, VerticalDirection direction) {
   final icons = context.streamIcons;
-  final pointsUp = (direction == StreamMenuDirection.up) != handle.isOpen;
+  final pointsUp = (direction == VerticalDirection.up) != controller.isOpen;
   return pointsUp ? icons.chevronUp : icons.chevronDown;
 }
 
 class _CaretButton extends StatelessWidget {
-  const _CaretButton({required this.handle, required this.direction, required this.label, required this.enabled});
+  const _CaretButton({required this.controller, required this.direction, required this.label, required this.enabled});
 
-  final StreamMenuHandle handle;
-  final StreamMenuDirection direction;
+  final StreamAdaptiveMenuController controller;
+  final VerticalDirection direction;
   final String label;
   final bool enabled;
 
@@ -301,18 +301,18 @@ class _CaretButton extends StatelessWidget {
     return StreamButton(
       type: StreamButtonType.outline,
       style: StreamButtonStyle.secondary,
-      iconRight: Icon(_caret(context, handle, direction)),
-      onPressed: enabled ? handle.toggle : null,
+      iconRight: Icon(_caret(context, controller, direction)),
+      onPressed: enabled ? controller.toggle : null,
       child: Text(label),
     );
   }
 }
 
 class _Field extends StatelessWidget {
-  const _Field({required this.handle, required this.direction, required this.value});
+  const _Field({required this.controller, required this.direction, required this.value});
 
-  final StreamMenuHandle handle;
-  final StreamMenuDirection direction;
+  final StreamAdaptiveMenuController controller;
+  final VerticalDirection direction;
   final String value;
 
   @override
@@ -323,7 +323,7 @@ class _Field extends StatelessWidget {
     final spacing = context.streamSpacing;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(radius.md),
-      side: BorderSide(color: handle.isOpen ? colorScheme.borderFocus : colorScheme.borderDefault),
+      side: BorderSide(color: controller.isOpen ? colorScheme.borderFocus : colorScheme.borderDefault),
     );
 
     return SizedBox(
@@ -333,7 +333,7 @@ class _Field extends StatelessWidget {
         color: colorScheme.backgroundElevation1,
         child: InkWell(
           customBorder: shape,
-          onTap: handle.toggle,
+          onTap: controller.toggle,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: spacing.sm, vertical: spacing.xs),
             child: Row(
@@ -342,7 +342,7 @@ class _Field extends StatelessWidget {
                 Expanded(
                   child: Text(value, style: textTheme.bodyDefault.copyWith(color: colorScheme.textPrimary)),
                 ),
-                Icon(_caret(context, handle, direction), size: 20, color: colorScheme.textSecondary),
+                Icon(_caret(context, controller, direction), size: 20, color: colorScheme.textSecondary),
               ],
             ),
           ),

@@ -143,7 +143,9 @@ class StreamContextMenuActionStyle with _$StreamContextMenuActionStyle {
 
   /// The background color of the action.
   ///
-  /// If null, defaults to [StreamColors.transparent].
+  /// Resolves with [WidgetState.selected] for a selected action. If null,
+  /// defaults to [StreamColorScheme.backgroundSelected] when selected and to
+  /// [StreamColors.transparent] otherwise.
   final WidgetStateProperty<Color?>? backgroundColor;
 
   /// The foreground color for the action's text and icons.

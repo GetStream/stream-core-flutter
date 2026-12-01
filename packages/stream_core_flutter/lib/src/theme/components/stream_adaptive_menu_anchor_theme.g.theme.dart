@@ -111,21 +111,6 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
     }
 
     return StreamAdaptiveMenuAnchorStyle(
-      menuItemStyle: StreamContextMenuActionStyle.lerp(
-        a.menuItemStyle,
-        b.menuItemStyle,
-        t,
-      ),
-      menuSelectedItemColor: Color.lerp(
-        a.menuSelectedItemColor,
-        b.menuSelectedItemColor,
-        t,
-      ),
-      menuHeadingStyle: StreamContextMenuHeadingStyle.lerp(
-        a.menuHeadingStyle,
-        b.menuHeadingStyle,
-        t,
-      ),
       menuGap: lerpDouble$(a.menuGap, b.menuGap, t),
       sheetTileStyle: StreamListTileThemeData.lerp(
         a.sheetTileStyle,
@@ -142,9 +127,6 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
   }
 
   StreamAdaptiveMenuAnchorStyle copyWith({
-    StreamContextMenuActionStyle? menuItemStyle,
-    Color? menuSelectedItemColor,
-    StreamContextMenuHeadingStyle? menuHeadingStyle,
     double? menuGap,
     StreamListTileThemeData? sheetTileStyle,
     StreamContextMenuHeadingStyle? sheetHeadingStyle,
@@ -153,10 +135,6 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
     final _this = (this as StreamAdaptiveMenuAnchorStyle);
 
     return StreamAdaptiveMenuAnchorStyle(
-      menuItemStyle: menuItemStyle ?? _this.menuItemStyle,
-      menuSelectedItemColor:
-          menuSelectedItemColor ?? _this.menuSelectedItemColor,
-      menuHeadingStyle: menuHeadingStyle ?? _this.menuHeadingStyle,
       menuGap: menuGap ?? _this.menuGap,
       sheetTileStyle: sheetTileStyle ?? _this.sheetTileStyle,
       sheetHeadingStyle: sheetHeadingStyle ?? _this.sheetHeadingStyle,
@@ -176,13 +154,6 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
     }
 
     return copyWith(
-      menuItemStyle:
-          _this.menuItemStyle?.merge(other.menuItemStyle) ??
-          other.menuItemStyle,
-      menuSelectedItemColor: other.menuSelectedItemColor,
-      menuHeadingStyle:
-          _this.menuHeadingStyle?.merge(other.menuHeadingStyle) ??
-          other.menuHeadingStyle,
       menuGap: other.menuGap,
       sheetTileStyle:
           _this.sheetTileStyle?.merge(other.sheetTileStyle) ??
@@ -207,10 +178,7 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
     final _this = (this as StreamAdaptiveMenuAnchorStyle);
     final _other = (other as StreamAdaptiveMenuAnchorStyle);
 
-    return _other.menuItemStyle == _this.menuItemStyle &&
-        _other.menuSelectedItemColor == _this.menuSelectedItemColor &&
-        _other.menuHeadingStyle == _this.menuHeadingStyle &&
-        _other.menuGap == _this.menuGap &&
+    return _other.menuGap == _this.menuGap &&
         _other.sheetTileStyle == _this.sheetTileStyle &&
         _other.sheetHeadingStyle == _this.sheetHeadingStyle &&
         _other.sheetPadding == _this.sheetPadding;
@@ -222,9 +190,6 @@ mixin _$StreamAdaptiveMenuAnchorStyle {
 
     return Object.hash(
       runtimeType,
-      _this.menuItemStyle,
-      _this.menuSelectedItemColor,
-      _this.menuHeadingStyle,
       _this.menuGap,
       _this.sheetTileStyle,
       _this.sheetHeadingStyle,

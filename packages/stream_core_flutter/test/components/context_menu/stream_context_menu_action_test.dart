@@ -233,6 +233,65 @@ void main() {
     expect(tapped, isTrue);
     expect(find.text('Reply'), findsOneWidget);
   });
+
+  testWidgets('StreamContextMenuAction fills a selected row with backgroundSelected', (tester) async {
+    await tester.pumpWidget(_menu(StreamContextMenuAction<void>(label: const Text('Grid'), selected: true)));
+
+    final fill = tester.widget<TextButton>(find.byType(TextButton)).style?.backgroundColor?.resolve(const {});
+    expect(fill, tester.element(find.text('Grid')).streamColorScheme.backgroundSelected);
+  });
+
+  testWidgets('StreamContextMenuAction leaves an unselected row unfilled', (tester) async {
+    await tester.pumpWidget(_menu(StreamContextMenuAction<void>(label: const Text('Grid'))));
+
+    final fill = tester.widget<TextButton>(find.byType(TextButton)).style?.backgroundColor?.resolve(const {});
+    expect(fill, StreamColors.transparent);
+  });
+
+  testWidgets('StreamContextMenuAction with nothing to do is not a button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _menu(StreamContextMenuAction<void>(label: const Text('Rene'), closeOnActivate: false)),
+    );
+
+    expect(tester.getSemantics(find.text('Rene')), isNot(containsSemantics(isButton: true)));
+    semantics.dispose();
+  });
+
+  testWidgets('StreamContextMenuAction with nothing to do is not focusable', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _menu(StreamContextMenuAction<void>(label: const Text('Rene'), closeOnActivate: false)),
+    );
+
+    expect(tester.getSemantics(find.text('Rene')), isNot(containsSemantics(isFocusable: true)));
+    semantics.dispose();
+  });
+
+  testWidgets('StreamContextMenuAction with nothing to do keeps the enabled text color', (tester) async {
+    await tester.pumpWidget(
+      _menu(StreamContextMenuAction<void>(label: const Text('Rene'), closeOnActivate: false)),
+    );
+
+    final style = DefaultTextStyle.of(tester.element(find.text('Rene'))).style;
+    expect(style.color, tester.element(find.text('Rene')).streamColorScheme.textPrimary);
+  });
+
+  testWidgets('StreamContextMenuAction with nothing to do draws no ink', (tester) async {
+    await tester.pumpWidget(
+      _menu(StreamContextMenuAction<void>(label: const Text('Rene'), closeOnActivate: false)),
+    );
+
+    expect(find.byType(InkWell), findsNothing);
+  });
+}
+
+// An inline menu of [action].
+Widget _menu(Widget action) {
+  return MaterialApp(
+    theme: ThemeData(extensions: [StreamTheme()]),
+    home: Scaffold(body: StreamContextMenu(children: [action])),
+  );
 }
 
 /// Opens a dialog showing [content]. The returned list receives what the
