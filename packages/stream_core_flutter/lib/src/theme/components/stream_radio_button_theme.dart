@@ -196,7 +196,8 @@ class StreamRadioButtonStyle with _$StreamRadioButtonStyle {
   /// State-specific parameters take precedence for their states, and
   /// unprefixed parameters are the default for all other states:
   ///
-  ///  * `selected` parameters apply to an enabled, selected radio button.
+  ///  * `selected` parameters apply to a selected radio button, including a
+  ///    disabled one unless the matching `disabled` parameter is given.
   ///  * `disabled` parameters apply to a disabled radio button, selected or
   ///    not.
   ///  * `hovered` and `pressed` parameters apply to the overlay in those
