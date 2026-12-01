@@ -187,6 +187,25 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
   });
 
+  testWidgets('StreamContextMenuAnchor opened from the keyboard moves into the menu on arrow down', (tester) async {
+    await tester.pumpWidget(_app(child: _anchor()));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+
+    final focused = FocusManager.instance.primaryFocus!.context!;
+    expect(
+      find.ancestor(
+        of: find.byElementPredicate((e) => e == focused),
+        matching: find.byType(StreamContextMenuAction<void>),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('StreamContextMenuAnchor passes child to the builder', (tester) async {
     await tester.pumpWidget(
       _app(

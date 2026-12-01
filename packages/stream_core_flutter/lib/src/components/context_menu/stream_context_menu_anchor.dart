@@ -353,10 +353,13 @@ class _DefaultStreamContextMenuAnchorState extends State<DefaultStreamContextMen
       onClose: props.onClose,
       style: StreamContextMenuAnchor.transparentPanelStyle,
       builder: (context, controller, child) {
-        return Focus(
-          focusNode: _fallbackFocusNode,
-          canRequestFocus: childFocusNode == null,
-          child: props.builder(context, controller, child),
+        return Actions(
+          actions: {DirectionalFocusIntent: _FallbackDirectionalFocusAction(_fallbackFocusNode)},
+          child: Focus(
+            focusNode: _fallbackFocusNode,
+            canRequestFocus: childFocusNode == null,
+            child: props.builder(context, controller, child),
+          ),
         );
       },
       menuChildren: [
@@ -379,6 +382,26 @@ class _DefaultStreamContextMenuAnchorState extends State<DefaultStreamContextMen
       ],
       child: props.child,
     );
+  }
+}
+
+// Moves focus in a direction from the fallback focus node, which traversal
+// skips and so can't start from: it continues from the first focusable widget
+// in the anchor instead, so the arrow keys reach the open menu.
+class _FallbackDirectionalFocusAction extends Action<DirectionalFocusIntent> {
+  _FallbackDirectionalFocusAction(this.node);
+
+  final FocusNode node;
+
+  @override
+  bool isEnabled(DirectionalFocusIntent intent) => node.hasPrimaryFocus;
+
+  @override
+  void invoke(DirectionalFocusIntent intent) {
+    final start = node.traversalDescendants.firstOrNull;
+    if (start == null) return;
+    start.requestFocus();
+    start.focusInDirection(intent.direction);
   }
 }
 
