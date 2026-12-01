@@ -60,7 +60,7 @@ Widget buildStreamAdaptiveMenuAnchorPlayground(BuildContext context) {
   final showToggle = context.knobs.boolean(
     label: 'Toggle Row',
     initialValue: true,
-    description: 'Add a row with a trailing value that keeps the menu open (closesMenu: false).',
+    description: 'Add a row with a trailing value that keeps the menu open (closeOnActivate: false).',
   );
 
   final elevation = context.knobs.double.slider(
@@ -203,9 +203,9 @@ class _DeviceMenuState extends State<_DeviceMenu> {
     final sections = [
       StreamMenuSection(
         heading: widget.showHeadings ? 'Microphone' : null,
-        options: [
+        entries: [
           for (final microphone in _microphones)
-            StreamMenuOption(
+            StreamMenuEntry(
               label: microphone,
               selected: microphone == _microphone,
               onSelected: () => setState(() => _microphone = microphone),
@@ -215,9 +215,9 @@ class _DeviceMenuState extends State<_DeviceMenu> {
       StreamMenuSection(
         heading: widget.showHeadings ? 'Speaker' : null,
         collapsible: widget.collapsible,
-        options: [
+        entries: [
           for (final speaker in _speakers)
-            StreamMenuOption(
+            StreamMenuEntry(
               label: speaker,
               selected: speaker == _speaker,
               onSelected: () => setState(() => _speaker = speaker),
@@ -226,11 +226,11 @@ class _DeviceMenuState extends State<_DeviceMenu> {
       ),
       if (widget.showToggle)
         StreamMenuSection(
-          options: [
-            StreamMenuOption(
+          entries: [
+            StreamMenuEntry(
               label: 'Noise cancellation',
               trailing: Text(_noiseCancellation ? 'On' : 'Off'),
-              closesMenu: false,
+              closeOnActivate: false,
               onSelected: () => setState(() => _noiseCancellation = !_noiseCancellation),
             ),
           ],
@@ -268,7 +268,7 @@ class _DeviceMenuState extends State<_DeviceMenu> {
       matchAnchorWidth: widget.anchor == _AnchorKind.field,
       menuElevation: widget.menuElevation,
       sections: sections,
-      builder: (context, controller) => switch (widget.anchor) {
+      builder: (context, controller, child) => switch (widget.anchor) {
         _AnchorKind.caret => _CaretButton(
           controller: controller,
           direction: widget.direction,

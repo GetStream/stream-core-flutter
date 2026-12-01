@@ -100,7 +100,7 @@ void main() {
               StreamMenuSection(
                 heading: 'Input device',
                 collapsible: true,
-                options: [StreamMenuOption(label: 'Jabra Evolve2 65')],
+                entries: [StreamMenuEntry(label: 'Jabra Evolve2 65')],
               ),
             ],
           ),

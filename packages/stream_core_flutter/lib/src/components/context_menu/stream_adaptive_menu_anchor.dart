@@ -28,15 +28,15 @@ import 'stream_context_menu_heading.dart';
 /// something, such as the members of a group, sets neither.
 @immutable
 @experimental
-class StreamMenuOption {
-  /// Creates a menu option.
-  const StreamMenuOption({
+class StreamMenuEntry {
+  /// Creates a menu entry.
+  const StreamMenuEntry({
     required this.label,
     this.leading,
     this.trailing,
     this.selected,
     this.onSelected,
-    this.closesMenu = true,
+    this.closeOnActivate = true,
   });
 
   /// The text of the row.
@@ -54,23 +54,23 @@ class StreamMenuOption {
   /// resolution beside a quality picker.
   final Widget? trailing;
 
-  /// Whether this is the option currently in effect.
+  /// Whether this is the entry currently in effect.
   ///
   /// Null when the section is not a choice; the row then has no radio
   /// indicator and is not announced as checked.
   final bool? selected;
 
-  /// Called when the user picks this option.
+  /// Called when the user picks this entry.
   ///
-  /// The menu closes before this is called unless [closesMenu] is false. If
-  /// null, the row cannot be pressed.
+  /// The menu closes before this is called unless [closeOnActivate] is false.
+  /// If null, the row cannot be pressed.
   final VoidCallback? onSelected;
 
-  /// Whether picking this option closes the menu.
+  /// Whether picking this entry closes the menu.
   ///
   /// Set it to false for a row whose state the menu shows, such as a toggle,
-  /// so the user sees the change.
-  final bool closesMenu;
+  /// so the user sees the change. Defaults to true.
+  final bool closeOnActivate;
 }
 
 /// Builds the body of a [StreamMenuSection] that is not a list of rows.
@@ -79,16 +79,16 @@ class StreamMenuOption {
 /// reaction is sent.
 typedef StreamMenuContentBuilder = Widget Function(BuildContext context, StreamAdaptiveMenuController controller);
 
-/// A group of [StreamMenuOption]s, optionally under a [heading].
+/// A group of [StreamMenuEntry]s, optionally under a [heading].
 ///
-/// A section draws its [options] as rows, or its [content] in their place for
+/// A section draws its [entries] as rows, or its [content] in their place for
 /// a group that is not a list, such as a row of emoji.
 @immutable
 @experimental
 class StreamMenuSection {
   /// Creates a menu section.
   const StreamMenuSection({
-    this.options = const [],
+    this.entries = const [],
     this.heading,
     this.content,
     this.collapsible = false,
@@ -101,9 +101,9 @@ class StreamMenuSection {
   final String? heading;
 
   /// The rows in the group.
-  final List<StreamMenuOption> options;
+  final List<StreamMenuEntry> entries;
 
-  /// The widget drawn in place of [options], for a group that is not a list of
+  /// The widget drawn in place of [entries], for a group that is not a list of
   /// rows.
   ///
   /// It sizes itself rather than taking the row metrics.
@@ -120,7 +120,7 @@ class StreamMenuSection {
   final bool initiallyCollapsed;
 
   /// Whether this section draws nothing.
-  bool get isEmpty => content == null && options.isEmpty;
+  bool get isEmpty => content == null && entries.isEmpty;
 }
 
 /// Queries over a list of [StreamMenuSection]s.
@@ -150,8 +150,11 @@ abstract interface class StreamAdaptiveMenuController {
 }
 
 /// Builds the widget a [StreamAdaptiveMenuAnchor] opens its menu from.
+///
+/// The [child] is [StreamAdaptiveMenuAnchorProps.child], passed through so the
+/// builder can reuse a subtree that does not depend on the [controller].
 typedef StreamAdaptiveMenuAnchorBuilder =
-    Widget Function(BuildContext context, StreamAdaptiveMenuController controller);
+    Widget Function(BuildContext context, StreamAdaptiveMenuController controller, Widget? child);
 
 /// Presents [StreamMenuSection]s as an anchored context menu on desktop and
 /// the web, and as a bottom sheet on Android and iOS.
@@ -170,9 +173,9 @@ typedef StreamAdaptiveMenuAnchorBuilder =
 ///   sections: [
 ///     StreamMenuSection(
 ///       heading: 'Microphone',
-///       options: [
+///       entries: [
 ///         for (final device in devices)
-///           StreamMenuOption(
+///           StreamMenuEntry(
 ///             label: device.label,
 ///             selected: device == selected,
 ///             onSelected: () => select(device),
@@ -180,7 +183,7 @@ typedef StreamAdaptiveMenuAnchorBuilder =
 ///       ],
 ///     ),
 ///   ],
-///   builder: (context, controller) => StreamButton.icon(
+///   builder: (context, controller, child) => StreamButton.icon(
 ///     icon: Icon(context.streamIcons.chevronDown),
 ///     onPressed: controller.toggle,
 ///   ),
@@ -202,6 +205,7 @@ class StreamAdaptiveMenuAnchor extends StatelessWidget {
     super.key,
     required List<StreamMenuSection> sections,
     required StreamAdaptiveMenuAnchorBuilder builder,
+    Widget? child,
     String? title,
     bool? useSheet,
     bool matchAnchorWidth = false,
@@ -212,6 +216,7 @@ class StreamAdaptiveMenuAnchor extends StatelessWidget {
   }) : props = .new(
          sections: sections,
          builder: builder,
+         child: child,
          title: title,
          useSheet: useSheet,
          matchAnchorWidth: matchAnchorWidth,
@@ -248,6 +253,7 @@ class StreamAdaptiveMenuAnchorProps {
   const StreamAdaptiveMenuAnchorProps({
     required this.sections,
     required this.builder,
+    this.child,
     this.title,
     this.useSheet,
     this.matchAnchorWidth = false,
@@ -262,6 +268,11 @@ class StreamAdaptiveMenuAnchorProps {
 
   /// Builds the widget the menu is anchored to.
   final StreamAdaptiveMenuAnchorBuilder builder;
+
+  /// A widget passed to [builder] as its `child`.
+  ///
+  /// If null, the builder gets null.
+  final Widget? child;
 
   /// The title of the bottom sheet.
   ///
@@ -419,9 +430,9 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
 
   bool get _useSheet => _props.useSheet ?? context.streamAdaptiveMenuAnchorTheme.useSheet ?? !isDesktopOrWeb(context);
 
-  void _select(StreamMenuOption option) {
-    if (option.closesMenu) close();
-    option.onSelected?.call();
+  void _select(StreamMenuEntry entry) {
+    if (entry.closeOnActivate) close();
+    entry.onSelected?.call();
   }
 
   Future<void> _openSheet() async {
@@ -454,7 +465,7 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
 
   @override
   Widget build(BuildContext context) {
-    if (_useSheet) return _props.builder(context, this);
+    if (_useSheet) return _props.builder(context, this, _props.child);
     if (!_props.matchAnchorWidth) return _anchored(context);
 
     return LayoutBuilder(
@@ -509,35 +520,35 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
               if (!_isCollapsed(section))
                 if (section.content case final content?) content(context, this),
               if (!_isCollapsed(section))
-                for (final option in section.options) _anchoredOption(option),
+                for (final entry in section.entries) _anchoredEntry(entry),
             ],
         ],
       ),
-      builder: (context, _, _) => _props.builder(context, this),
+      builder: (context, _, _) => _props.builder(context, this, _props.child),
     );
   }
 
-  Widget _anchoredOption(StreamMenuOption option) {
-    final onSelected = option.onSelected;
+  Widget _anchoredEntry(StreamMenuEntry entry) {
+    final onSelected = entry.onSelected;
 
     return _withChoiceSemantics(
-      option,
+      entry,
       StreamContextMenuAction<void>(
         // A row without onSelected has nothing to do, so it can't be pressed.
-        closeOnActivate: onSelected != null && option.closesMenu,
-        onTap: onSelected == null ? null : () => _select(option),
-        selected: option.selected ?? false,
-        leading: _leadingOf(option),
-        trailing: option.trailing,
-        label: Text(option.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        closeOnActivate: onSelected != null && entry.closeOnActivate,
+        onTap: onSelected == null ? null : () => _select(entry),
+        selected: entry.selected ?? false,
+        leading: _leadingOf(entry, radioSize: StreamRadioButtonSize.sm),
+        trailing: entry.trailing,
+        label: Text(entry.label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
 }
 
 // A choice row is announced as a radio: checked, in a mutually exclusive group.
-Widget _withChoiceSemantics(StreamMenuOption option, Widget row) {
-  final selected = option.selected;
+Widget _withChoiceSemantics(StreamMenuEntry entry, Widget row) {
+  final selected = entry.selected;
   if (selected == null) return row;
 
   return MergeSemantics(
@@ -545,12 +556,38 @@ Widget _withChoiceSemantics(StreamMenuOption option, Widget row) {
   );
 }
 
-Widget? _leadingOf(StreamMenuOption option) {
-  if (option.leading case final leading?) return leading;
-  if (option.selected case final selected?) {
-    return StreamRadioIndicator(selected: selected, size: StreamRadioButtonSize.sm);
+// The radio is the size of the row's icon slot: 16 in the anchored menu and
+// 20 in the sheet.
+Widget? _leadingOf(StreamMenuEntry entry, {required StreamRadioButtonSize radioSize}) {
+  if (entry.leading case final leading?) return leading;
+  if (entry.selected case final selected?) {
+    return StreamRadioIndicator(selected: selected, size: radioSize);
   }
   return null;
+}
+
+// Styles [tile] as selected without announcing it: a choice announces
+// `checked` instead, and the tile's own `selected` would add a second state.
+Widget _styledAsSelected(BuildContext context, Widget tile) {
+  final theme = context.streamListTileTheme;
+
+  WidgetStateProperty<Color?>? asSelected(WidgetStateProperty<Color?>? property) {
+    if (property == null) return null;
+    return WidgetStateProperty.resolveWith((states) => property.resolve({...states, WidgetState.selected}));
+  }
+
+  return StreamListTileTheme(
+    data: theme.copyWith(
+      titleColor: asSelected(theme.titleColor),
+      subtitleColor: asSelected(theme.subtitleColor),
+      descriptionColor: asSelected(theme.descriptionColor),
+      iconColor: asSelected(theme.iconColor),
+      overlayColor: asSelected(theme.overlayColor),
+      backgroundColor:
+          asSelected(theme.backgroundColor) ?? WidgetStatePropertyAll(context.streamColorScheme.backgroundSelected),
+    ),
+    child: tile,
+  );
 }
 
 Widget _sectionHeading(
@@ -590,7 +627,20 @@ class _MenuSheet extends StatelessWidget {
   final StreamAdaptiveMenuController controller;
   final bool Function(StreamMenuSection) isCollapsed;
   final ValueChanged<StreamMenuSection> onToggleCollapsed;
-  final ValueChanged<StreamMenuOption> onSelected;
+  final ValueChanged<StreamMenuEntry> onSelected;
+
+  Widget _sheetTile(StreamMenuEntry entry) {
+    final tile = StreamListTile(
+      leading: _leadingOf(entry, radioSize: StreamRadioButtonSize.md),
+      title: Text(entry.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: entry.trailing,
+      onTap: entry.onSelected == null ? null : () => onSelected(entry),
+    );
+
+    if (entry.selected != true) return tile;
+    // Below the sheet's own list tile theme, which the selected style builds on.
+    return Builder(builder: (context) => _styledAsSelected(context, tile));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -644,19 +694,10 @@ class _MenuSheet extends StatelessWidget {
                       if (section.content case final content?)
                         Padding(padding: effectivePadding, child: content(context, controller)),
                     if (!isCollapsed(section))
-                      for (final option in section.options)
+                      for (final entry in section.entries)
                         Padding(
                           padding: effectivePadding,
-                          child: _withChoiceSemantics(
-                            option,
-                            StreamListTile(
-                              leading: _leadingOf(option),
-                              title: Text(option.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                              trailing: option.trailing,
-                              selected: option.selected ?? false,
-                              onTap: option.onSelected == null ? null : () => onSelected(option),
-                            ),
-                          ),
+                          child: _withChoiceSemantics(entry, _sheetTile(entry)),
                         ),
                   ],
                 ],

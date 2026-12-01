@@ -57,8 +57,8 @@ void main() {
           child: const TestMenu(
             sections: [
               StreamMenuSection(
-                options: [
-                  StreamMenuOption(
+                entries: [
+                  StreamMenuEntry(
                     label: 'Rene',
                     leading: Icon(Icons.person),
                   ),
@@ -87,7 +87,7 @@ void main() {
         platform: .macOS,
         child: TestMenu(
           sections: [
-            StreamMenuSection(options: [StreamMenuOption(label: 'Rene')]),
+            StreamMenuSection(entries: [StreamMenuEntry(label: 'Rene')]),
           ],
         ),
       ),
@@ -325,7 +325,7 @@ void main() {
             StreamMenuSection(heading: 'Speaker'),
             StreamMenuSection(
               heading: 'Microphone',
-              options: [StreamMenuOption(label: 'Jabra Evolve2 65')],
+              entries: [StreamMenuEntry(label: 'Jabra Evolve2 65')],
             ),
           ],
         ),
@@ -347,7 +347,7 @@ void main() {
     expect(
       const [
         StreamMenuSection(),
-        StreamMenuSection(options: [StreamMenuOption(label: 'Headset')]),
+        StreamMenuSection(entries: [StreamMenuEntry(label: 'Headset')]),
       ].hasEntries,
       isTrue,
     );
@@ -373,8 +373,8 @@ void main() {
           child: const TestMenu(
             sections: [
               StreamMenuSection(
-                options: [
-                  StreamMenuOption(
+                entries: [
+                  StreamMenuEntry(
                     label: 'Noise cancellation',
                     trailing: Text('On'),
                   ),
@@ -453,7 +453,7 @@ void main() {
   // A row reporting state the menu is showing keeps the menu up, so the value
   // it just changed is visible rather than hidden behind the dismissal.
   for (final platform in [TargetPlatform.android, TargetPlatform.macOS]) {
-    testWidgets('closesMenu false leaves the menu up on ${platform.name}', (
+    testWidgets('closeOnActivate false leaves the menu up on ${platform.name}', (
       tester,
     ) async {
       var picked = 0;
@@ -464,10 +464,10 @@ void main() {
           child: TestMenu(
             sections: [
               StreamMenuSection(
-                options: [
-                  StreamMenuOption(
+                entries: [
+                  StreamMenuEntry(
                     label: 'Closed captions',
-                    closesMenu: false,
+                    closeOnActivate: false,
                     onSelected: () => picked++,
                   ),
                 ],
@@ -502,6 +502,15 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('does not announce the selected choice as selected on ${platform.name}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(MenuTestApp(platform: platform, child: const TestMenu()));
+      await openMenu(tester);
+
+      expect(tester.getSemantics(find.text('MacBook Pro Microphone')), isNot(containsSemantics(isSelected: true)));
+      semantics.dispose();
+    });
+
     testWidgets('announces an unselected choice as unchecked in a group on ${platform.name}', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(MenuTestApp(platform: platform, child: const TestMenu()));
@@ -522,7 +531,7 @@ void main() {
         platform: .macOS,
         child: TestMenu(
           sections: [
-            StreamMenuSection(options: [StreamMenuOption(label: 'Rene')]),
+            StreamMenuSection(entries: [StreamMenuEntry(label: 'Rene')]),
           ],
         ),
       ),
@@ -555,6 +564,75 @@ void main() {
     );
     expect(action.props.selected, isFalse);
   });
+
+  testWidgets('fills the selected sheet row', (tester) async {
+    await tester.pumpWidget(const MenuTestApp(child: TestMenu()));
+    await openMenu(tester);
+
+    final row = find.widgetWithText(StreamListTile, 'MacBook Pro Microphone');
+    final ink = tester.widget<Ink>(find.descendant(of: row, matching: find.byType(Ink)));
+    final colorScheme = tester.element(row).streamColorScheme;
+    expect((ink.decoration! as ShapeDecoration).color, colorScheme.backgroundSelected);
+  });
+
+  testWidgets('does not fill an unselected sheet row', (tester) async {
+    await tester.pumpWidget(const MenuTestApp(child: TestMenu()));
+    await openMenu(tester);
+
+    final row = find.widgetWithText(StreamListTile, 'Jabra Evolve2 65');
+    final ink = tester.widget<Ink>(find.descendant(of: row, matching: find.byType(Ink)));
+    expect((ink.decoration! as ShapeDecoration).color, StreamColors.transparent);
+  });
+
+  testWidgets('draws the anchored menu radios at the small size', (tester) async {
+    await tester.pumpWidget(const MenuTestApp(platform: .macOS, child: TestMenu()));
+    await openMenu(tester);
+
+    final radio = tester.widget<StreamRadioIndicator>(
+      find.descendant(
+        of: find.widgetWithText(StreamContextMenuAction<void>, 'MacBook Pro Microphone'),
+        matching: find.byType(StreamRadioIndicator),
+      ),
+    );
+    expect(radio.size, StreamRadioButtonSize.sm);
+  });
+
+  testWidgets('draws the sheet radios at the medium size', (tester) async {
+    await tester.pumpWidget(const MenuTestApp(child: TestMenu()));
+    await openMenu(tester);
+
+    final radio = tester.widget<StreamRadioIndicator>(
+      find.descendant(
+        of: find.widgetWithText(StreamListTile, 'MacBook Pro Microphone'),
+        matching: find.byType(StreamRadioIndicator),
+      ),
+    );
+    expect(radio.size, StreamRadioButtonSize.md);
+  });
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.macOS]) {
+    testWidgets('passes child to the builder on ${platform.name}', (tester) async {
+      const prebuilt = Text('prebuilt');
+      Widget? received;
+
+      await tester.pumpWidget(
+        MenuTestApp(
+          platform: platform,
+          child: StreamAdaptiveMenuAnchor(
+            sections: const [],
+            child: prebuilt,
+            builder: (context, controller, child) {
+              received = child;
+              return child!;
+            },
+          ),
+        ),
+      );
+
+      expect(received, same(prebuilt));
+      expect(find.text('prebuilt'), findsOneWidget);
+    });
+  }
 
   testWidgets('uses the component factory builder when provided', (tester) async {
     await tester.pumpWidget(

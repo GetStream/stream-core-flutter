@@ -32,7 +32,7 @@ class TestMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    StreamMenuOption option(String label, {bool selected = false}) => StreamMenuOption(
+    StreamMenuEntry option(String label, {bool selected = false}) => StreamMenuEntry(
       label: label,
       selected: selected,
       onSelected: () => onPicked?.call(label),
@@ -51,17 +51,17 @@ class TestMenu extends StatelessWidget {
           [
             StreamMenuSection(
               heading: 'Microphone',
-              options: [
+              entries: [
                 option('MacBook Pro Microphone', selected: true),
                 option('Jabra Evolve2 65'),
               ],
             ),
             StreamMenuSection(
               heading: 'Speaker',
-              options: [option('MacBook Pro Speakers', selected: true)],
+              entries: [option('MacBook Pro Speakers', selected: true)],
             ),
           ],
-      builder: (context, controller) {
+      builder: (context, controller, child) {
         onController?.call(controller);
         return Column(
           mainAxisSize: MainAxisSize.min,

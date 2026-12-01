@@ -97,27 +97,27 @@ Widget _anchor({required bool useSheet}) {
     sections: [
       StreamMenuSection(
         heading: 'Microphone',
-        options: [
-          StreamMenuOption(label: 'Built-in microphone', selected: true, onSelected: () {}),
-          StreamMenuOption(label: 'External microphone', selected: false, onSelected: () {}),
+        entries: [
+          StreamMenuEntry(label: 'Built-in microphone', selected: true, onSelected: () {}),
+          StreamMenuEntry(label: 'External microphone', selected: false, onSelected: () {}),
         ],
       ),
       StreamMenuSection(
         heading: 'Speaker',
         collapsible: true,
         initiallyCollapsed: false,
-        options: [
-          StreamMenuOption(label: 'Built-in speakers', selected: true, onSelected: () {}),
+        entries: [
+          StreamMenuEntry(label: 'Built-in speakers', selected: true, onSelected: () {}),
         ],
       ),
       StreamMenuSection(
-        options: [
-          StreamMenuOption(label: 'Noise cancellation', trailing: const Text('On'), onSelected: () {}),
+        entries: [
+          StreamMenuEntry(label: 'Noise cancellation', trailing: const Text('On'), onSelected: () {}),
         ],
       ),
     ],
-    builder: (context, handle) => StreamButton(
-      onPressed: handle.toggle,
+    builder: (context, controller, child) => StreamButton(
+      onPressed: controller.toggle,
       child: const Text('Devices'),
     ),
   );
