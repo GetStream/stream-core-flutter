@@ -6,12 +6,12 @@ const kGalleryTitle = 'Stream Design System';
 
 /// A binding that keeps the app's title on [kGalleryTitle].
 ///
-/// Widgetbook's own `MaterialApp` has the title 'Widgetbook' hardcoded. Putting
-/// the gallery's title back after it is set isn't enough on the web: Chrome
-/// keeps a title per history entry, and when Widgetbook's router updates the
-/// URL around that change, the tab keeps showing 'Widgetbook' even though
-/// `document.title` is correct. So this binding rewrites the label of every
-/// title change before it reaches the platform, and the title never changes.
+/// Widgetbook hardcodes its own app title, so this binding rewrites the label of
+/// every title change before it reaches the platform.
+///
+/// See also:
+///
+///  * [kGalleryTitle], which is the title this binding enforces.
 class GalleryBinding extends WidgetsFlutterBinding {
   GalleryBinding._();
 
