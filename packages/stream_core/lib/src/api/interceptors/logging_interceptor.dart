@@ -121,7 +121,7 @@ class LoggingInterceptor extends Interceptor {
     final decodedName = Uri.decodeQueryComponent(name, encoding: const Utf8Codec(allowMalformed: true));
     if (!_queryParametersToRedact.contains(decodedName)) return pair;
 
-    return '$name=$_redacted';
+    return pair.contains('=') ? '$name=$_redacted' : pair;
   }
 
   // Consulted before a line is formatted, so a request costs nothing while nothing wants it.
