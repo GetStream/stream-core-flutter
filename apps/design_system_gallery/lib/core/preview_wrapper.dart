@@ -21,11 +21,6 @@ import '../widgets/scoped_semantics_debugger.dart';
 ///
 /// In Widgetbook's preview mode (`&preview`, used for embedding) the device
 /// frame and the surrounding sheet are skipped so only the use case renders.
-// Use cases, by Widgetbook path prefix, drawn straight on the preview area
-// instead of in the 540 wide bordered box: layouts that change with the
-// width, such as the modal window's sidebar, which collapses below 560.
-const _withoutContainerPaths = ['components/dialog/streammodalwindow/'];
-
 class PreviewWrapper extends StatelessWidget {
   const PreviewWrapper({super.key, required this.child});
 
@@ -89,9 +84,8 @@ class PreviewWrapper extends StatelessWidget {
       );
     }
 
-    final path = WidgetbookState.of(context).path ?? '';
-    final withContainer = !_withoutContainerPaths.any(path.startsWith);
-    if (!withContainer) return content;
+    // A use case can opt out of the bordered box with a GalleryPreview.
+    if (!previewConfig.withContainerFor(WidgetbookState.of(context).path)) return content;
 
     return Center(
       child: Container(

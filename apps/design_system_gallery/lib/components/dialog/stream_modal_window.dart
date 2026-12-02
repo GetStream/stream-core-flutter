@@ -5,6 +5,8 @@ import 'package:stream_core_flutter/video.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
+import '../../widgets/gallery_preview.dart';
+
 // =============================================================================
 // Playground
 // =============================================================================
@@ -78,11 +80,16 @@ Widget buildStreamModalWindowPlayground(BuildContext context) {
     );
   }
 
-  return Center(
-    child: Builder(
-      builder: (context) => StreamButton(
-        onPressed: () => showStreamModalDialog<void>(context: context, builder: buildWindow),
-        child: const Text('Open window'),
+  // The window's sidebar collapses below 560, so the preview takes the whole
+  // width rather than the gallery's narrower box.
+  return GalleryPreview(
+    withContainer: false,
+    child: Center(
+      child: Builder(
+        builder: (context) => StreamButton(
+          onPressed: () => showStreamModalDialog<void>(context: context, builder: buildWindow),
+          child: const Text('Open window'),
+        ),
       ),
     ),
   );
@@ -114,25 +121,30 @@ Widget buildStreamModalWindowShowcase(BuildContext context) {
     );
   }
 
-  return SingleChildScrollView(
-    padding: EdgeInsets.all(spacing.lg),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.xl,
-      children: [
-        _Example(
-          label: 'SIDEBAR WITH LABELS',
-          caption: 'The sidebar lists the tabs, and the selected tab is drawn under its label',
-          width: 784,
-          child: Builder(builder: window),
-        ),
-        _Example(
-          label: 'COLLAPSED SIDEBAR',
-          caption: 'Below 560 wide, the sidebar shows only icons, each with a tooltip',
-          width: 520,
-          child: Builder(builder: window),
-        ),
-      ],
+  // The collapsed and expanded sidebars need more width than the gallery's
+  // preview box.
+  return GalleryPreview(
+    withContainer: false,
+    child: SingleChildScrollView(
+      padding: EdgeInsets.all(spacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: spacing.xl,
+        children: [
+          _Example(
+            label: 'SIDEBAR WITH LABELS',
+            caption: 'The sidebar lists the tabs, and the selected tab is drawn under its label',
+            width: 784,
+            child: Builder(builder: window),
+          ),
+          _Example(
+            label: 'COLLAPSED SIDEBAR',
+            caption: 'Below 560 wide, the sidebar shows only icons, each with a tooltip',
+            width: 520,
+            child: Builder(builder: window),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -197,38 +209,27 @@ class _DevicesTabState extends State<_DevicesTab> {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
-    final textTheme = context.streamTextTheme;
-    final colorScheme = context.streamColorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing.xs,
-      children: [
-        Text('Microphone', style: textTheme.captionEmphasis.copyWith(color: colorScheme.textSecondary)),
-        StreamAdaptiveMenuAnchor(
-          title: 'Microphone',
-          matchAnchorWidth: true,
-          sections: [
-            StreamMenuSection(
-              entries: [
-                for (final microphone in _microphones)
-                  StreamMenuEntry(
-                    label: microphone,
-                    selected: microphone == _microphone,
-                    onSelected: () => setState(() => _microphone = microphone),
-                  ),
-              ],
-            ),
+    return StreamAdaptiveMenuAnchor(
+      title: 'Microphone',
+      matchAnchorWidth: true,
+      sections: [
+        StreamMenuSection(
+          entries: [
+            for (final microphone in _microphones)
+              StreamMenuEntry(
+                label: microphone,
+                selected: microphone == _microphone,
+                onSelected: () => setState(() => _microphone = microphone),
+              ),
           ],
-          builder: (context, controller, child) => StreamButton(
-            style: StreamButtonStyle.secondary,
-            type: StreamButtonType.outline,
-            onPressed: controller.toggle,
-            child: Text(_microphone),
-          ),
         ),
       ],
+      builder: (context, controller, child) => StreamSelectInput(
+        labelText: 'Microphone',
+        valueText: _microphone,
+        isOpen: controller.isOpen,
+        onPressed: controller.toggle,
+      ),
     );
   }
 }
