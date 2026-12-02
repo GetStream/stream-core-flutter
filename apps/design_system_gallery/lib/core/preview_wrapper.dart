@@ -84,6 +84,12 @@ class PreviewWrapper extends StatelessWidget {
       );
     }
 
+    // A use case can opt out of the bordered box with a GalleryPreview. It then
+    // fills the preview area, so that, say, its scrollbar sits at the edge.
+    if (!previewConfig.withContainerFor(WidgetbookState.of(context).path)) {
+      return SizedBox.expand(child: content);
+    }
+
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 540, maxHeight: 900),
