@@ -292,6 +292,39 @@ void main() {
     expect(_paintedCopies(tester, 'Page'), 1);
   });
 
+  testWidgets("StreamScaffold fades a scope snackbar back in once a popup's newer one closes", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+    final visible = <String>[];
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    final page = StreamSnackbar(message: const Text('Page'), onVisible: () => visible.add('Page'));
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(page);
+    await tester.pumpAndSettle();
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
+    await tester.pumpAndSettle();
+
+    popupMessenger.removeCurrent();
+    while (find.text('Composer').evaluate().isNotEmpty) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_paintedOpacity(tester, 'Page'), lessThan(1));
+
+    await tester.pumpAndSettle();
+    expect(_paintedOpacity(tester, 'Page'), 1);
+    expect(visible, ['Page']);
+  });
+
   testWidgets("a popup's snackbar does not show on a page pushed over its StreamScaffold", (tester) async {
     final navigatorKey = GlobalKey<NavigatorState>();
     final popupKey = GlobalKey();
@@ -761,6 +794,13 @@ Rect _snackbarRect(WidgetTester tester, [String text = _kMessage]) {
   final snackbars = find.ancestor(of: find.text(text), matching: find.byType(StreamSnackbar));
   final painted = snackbars.evaluate().where((element) => _isPainted(element.renderObject!));
   return tester.getRect(find.byElementPredicate(painted.contains));
+}
+
+// The opacity of the painted copy of the snackbar with [text].
+double _paintedOpacity(WidgetTester tester, String text) {
+  final fades = find.ancestor(of: find.text(text), matching: find.byType(FadeTransition));
+  final painted = fades.evaluate().where((element) => _isPainted(element.renderObject!));
+  return (painted.first.widget as FadeTransition).opacity.value;
 }
 
 Rect _rectOf(WidgetTester tester, GlobalKey key) => tester.getRect(find.byKey(key));

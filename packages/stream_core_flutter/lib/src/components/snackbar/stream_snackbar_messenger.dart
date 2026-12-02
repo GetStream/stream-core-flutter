@@ -414,7 +414,8 @@ enum StreamSnackbarPopupPlacement {
 /// above its bottom and bottom accessory for
 /// [StreamSnackbarPopupPlacement.over], and below its app bar for
 /// [StreamSnackbarPopupPlacement.under]. At each edge the newest snackbar
-/// shows, whether it came from the scope or a popup. Create the popup with
+/// shows, whether it came from the scope or a popup, and one hidden behind it
+/// keeps counting down its duration. Create the popup with
 /// [withState] to keep its snackbars next to [child].
 ///
 /// {@tool snippet}
@@ -523,8 +524,8 @@ class _StreamSnackbarPopupState extends State<StreamSnackbarPopup> with SingleTi
     _updateSurface();
   }
 
-  // Leaves in deactivate, during the build, so the surface drops this popup
-  // before the frame paints rather than after it.
+  // Leaves in deactivate, while the popup is still in the tree. The surface
+  // follows a frame late, as it does when the popup joins.
   @override
   void deactivate() {
     _surface?._detachPopup(_presenter);
@@ -1216,6 +1217,10 @@ class _SnackbarPresenter extends ChangeNotifier {
   // Counts snackbars started across all presenters.
   static var _showCount = 0;
 
+  // Whether the entrance playing is a replay, which neither restarts the
+  // timer nor calls onVisible again.
+  var _replayingEntrance = false;
+
   StreamSnackbarMessenger get messenger => _messenger;
 
   _HostedSnackbar? get showing => _showing;
@@ -1256,6 +1261,10 @@ class _SnackbarPresenter extends ChangeNotifier {
   void _handleAnimationStatus(AnimationStatus status) {
     if (_disposed) return;
     if (status == AnimationStatus.completed) {
+      if (_replayingEntrance) {
+        _replayingEntrance = false;
+        return;
+      }
       _startTimer();
       _showing?.snackbar.props.onVisible?.call();
     }
@@ -1281,6 +1290,7 @@ class _SnackbarPresenter extends ChangeNotifier {
 
     _timer?.cancel();
     _showing = next;
+    _replayingEntrance = false;
     if (next != null) _showOrder = ++_showCount;
     animation.value = 0;
     notifyListeners();
@@ -1290,6 +1300,15 @@ class _SnackbarPresenter extends ChangeNotifier {
     } else {
       animation.forward(from: 0);
     }
+  }
+
+  // Plays the entrance of the snackbar showing again, for when it comes back
+  // into view from behind a newer one. Its timer keeps running.
+  void replayEntrance() {
+    if (_showing == null || _exiting || !animation.isCompleted) return;
+    if (_accessibleNavigation()) return;
+    _replayingEntrance = true;
+    animation.forward(from: 0);
   }
 
   void _startTimer() {
@@ -1356,7 +1375,10 @@ enum _SnackbarEdge { bottom, top }
 
 // Shows the newest snackbar any of [presenters] is playing at one edge of a
 // surface. Only [flying] carries a hero across page transitions.
-class _EdgeSnackbar extends StatelessWidget {
+//
+// A snackbar that comes back from behind a newer one plays its entrance again.
+// Its timer keeps running while it is hidden.
+class _EdgeSnackbar extends StatefulWidget {
   const _EdgeSnackbar({required this.presenters, this.flying});
 
   // Null when no presenter can show anything at this edge.
@@ -1369,24 +1391,67 @@ class _EdgeSnackbar extends StatelessWidget {
   final _SnackbarPresenter? flying;
 
   @override
+  State<_EdgeSnackbar> createState() => _EdgeSnackbarState();
+}
+
+class _EdgeSnackbarState extends State<_EdgeSnackbar> {
+  _SnackbarPresenter? _newest;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final presenter in widget.presenters) {
+      presenter.addListener(_handlePresenterChanged);
+    }
+    _newest = _findNewest();
+  }
+
+  @override
+  void didUpdateWidget(_EdgeSnackbar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    for (final presenter in oldWidget.presenters) {
+      presenter.removeListener(_handlePresenterChanged);
+    }
+    for (final presenter in widget.presenters) {
+      presenter.addListener(_handlePresenterChanged);
+    }
+    _newest = _findNewest();
+  }
+
+  @override
+  void dispose() {
+    for (final presenter in widget.presenters) {
+      presenter.removeListener(_handlePresenterChanged);
+    }
+    super.dispose();
+  }
+
+  _SnackbarPresenter? _findNewest() {
+    _SnackbarPresenter? newest;
+    for (final presenter in widget.presenters) {
+      if (presenter.showing == null) continue;
+      if (newest == null || presenter._showOrder > newest._showOrder) newest = presenter;
+    }
+    return newest;
+  }
+
+  void _handlePresenterChanged() {
+    final newest = _findNewest();
+    if (newest == _newest) return;
+    if (_newest != null) newest?.replayEntrance();
+    setState(() => _newest = newest);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Listenable.merge(presenters),
-      builder: (context, _) {
-        _SnackbarPresenter? newest;
-        for (final presenter in presenters) {
-          if (presenter.showing == null) continue;
-          if (newest == null || presenter._showOrder > newest._showOrder) newest = presenter;
-        }
-        if (newest == null) return const SizedBox.shrink();
-        return _SnackbarView(
-          // Keyed so each presenter's snackbar keeps its own element.
-          key: ObjectKey(newest),
-          presenter: newest,
-          builder: _buildInlineSnackbar,
-          flies: identical(newest, flying),
-        );
-      },
+    final newest = _newest;
+    if (newest == null) return const SizedBox.shrink();
+    return _SnackbarView(
+      // Keyed so each presenter's snackbar keeps its own element.
+      key: ObjectKey(newest),
+      presenter: newest,
+      builder: _buildInlineSnackbar,
+      flies: identical(newest, widget.flying),
     );
   }
 }
