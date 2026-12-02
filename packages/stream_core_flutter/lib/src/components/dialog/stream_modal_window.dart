@@ -422,7 +422,7 @@ class _Sidebar extends StatelessWidget {
   }
 }
 
-class _NavItem extends StatelessWidget {
+class _NavItem extends StatefulWidget {
   const _NavItem({
     required this.tab,
     required this.selected,
@@ -446,32 +446,44 @@ class _NavItem extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_NavItem> createState() => _NavItemState();
+}
+
+class _NavItemState extends State<_NavItem> {
+  // The tooltip wraps the row only while the sidebar is collapsed. The key
+  // moves the row in and out of it without rebuilding it, so a focused row
+  // keeps its focus when the window crosses the collapse width.
+  final _rowKey = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = context.streamColorScheme;
-    final states = {if (selected) WidgetState.selected};
-    final iconColor = style.iconColor?.resolve(states) ?? colorScheme.textSecondary;
-    final labelColor = style.titleColor?.resolve(states) ?? colorScheme.textPrimary;
-    final labelStyle = (style.titleTextStyle ?? context.streamTextTheme.captionDefault).copyWith(color: labelColor);
+    final states = {if (widget.selected) WidgetState.selected};
+    final iconColor = widget.style.iconColor?.resolve(states) ?? colorScheme.textSecondary;
+    final labelColor = widget.style.titleColor?.resolve(states) ?? colorScheme.textPrimary;
+    final labelStyle = (widget.style.titleTextStyle ?? context.streamTextTheme.captionDefault).copyWith(
+      color: labelColor,
+    );
 
     final icon = IconTheme.merge(
-      data: IconThemeData(size: iconSize, color: iconColor),
-      child: tab.icon,
+      data: IconThemeData(size: widget.iconSize, color: iconColor),
+      child: widget.tab.icon,
     );
 
     final container = StreamListTileContainer(
-      selected: selected,
-      onTap: onTap,
-      child: collapsed
+      selected: widget.selected,
+      onTap: widget.onTap,
+      child: widget.collapsed
           ? Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 icon,
                 // The label is not drawn, but is still read out.
-                SizedBox.shrink(child: Visibility.maintain(visible: false, child: tab.label)),
+                SizedBox.shrink(child: Visibility.maintain(visible: false, child: widget.tab.label)),
               ],
             )
           : Row(
-              spacing: spacing,
+              spacing: widget.spacing,
               children: [
                 icon,
                 Expanded(
@@ -479,7 +491,7 @@ class _NavItem extends StatelessWidget {
                     style: labelStyle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    child: tab.label,
+                    child: widget.tab.label,
                   ),
                 ),
               ],
@@ -487,27 +499,28 @@ class _NavItem extends StatelessWidget {
     );
 
     final content = Stack(
+      key: _rowKey,
       children: [
         container,
-        Semantics(label: indexLabel),
+        Semantics(label: widget.indexLabel),
       ],
     );
 
-    final tooltip = switch (tab) {
+    final tooltip = switch (widget.tab) {
       StreamModalWindowTab(:final tooltip?) => tooltip,
       StreamModalWindowTab(label: Text(:final data?)) => data,
       _ => null,
     };
 
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: minHeight),
+      constraints: BoxConstraints(minHeight: widget.minHeight),
       child: Align(
-        widthFactor: collapsed ? 1 : null,
+        widthFactor: widget.collapsed ? 1 : null,
         child: MergeSemantics(
           child: Semantics(
             role: SemanticsRole.tab,
-            selected: selected,
-            child: collapsed && tooltip != null
+            selected: widget.selected,
+            child: widget.collapsed && tooltip != null
                 ? Tooltip(message: tooltip, excludeFromSemantics: true, child: content)
                 : content,
           ),

@@ -310,6 +310,23 @@ void main() {
         expect(tester.getSize(find.text('Effects')), Size.zero);
       });
 
+      testWidgets('a focused row keeps focus when the window crosses 560', (tester) async {
+        await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()), size: const Size(624, 600));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(_focusedRowLabel(tester), 'Effects');
+
+        tester.view.physicalSize = const Size(620, 600);
+        await tester.pump();
+        expect(tester.getSize(find.text('Effects')), Size.zero);
+        expect(_focusedRowLabel(tester), 'Effects');
+
+        tester.view.physicalSize = const Size(624, 600);
+        await tester.pump();
+        expect(_focusedRowLabel(tester), 'Effects');
+      });
+
       testWidgets('null shows the labels once the window is 560 wide', (tester) async {
         await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()), size: const Size(624, 600));
 
