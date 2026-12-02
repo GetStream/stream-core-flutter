@@ -21,10 +21,10 @@ import '../widgets/scoped_semantics_debugger.dart';
 ///
 /// In Widgetbook's preview mode (`&preview`, used for embedding) the device
 /// frame and the surrounding sheet are skipped so only the use case renders.
-// Use cases, by Widgetbook path prefix, whose preview takes the whole width
-// instead of the 540 wide box: layouts that change with the width, such as
-// the modal window's sidebar, which collapses below 560.
-const _fullWidthPaths = ['components/dialog/streammodalwindow/'];
+// Use cases, by Widgetbook path prefix, drawn straight on the preview area
+// instead of in the 540 wide bordered box: layouts that change with the
+// width, such as the modal window's sidebar, which collapses below 560.
+const _withoutContainerPaths = ['components/dialog/streammodalwindow/'];
 
 class PreviewWrapper extends StatelessWidget {
   const PreviewWrapper({super.key, required this.child});
@@ -89,11 +89,13 @@ class PreviewWrapper extends StatelessWidget {
       );
     }
 
-    final fullWidth = _fullWidthPaths.any((prefix) => WidgetbookState.of(context).path?.startsWith(prefix) ?? false);
+    final path = WidgetbookState.of(context).path ?? '';
+    final withContainer = !_withoutContainerPaths.any(path.startsWith);
+    if (!withContainer) return content;
 
     return Center(
       child: Container(
-        constraints: BoxConstraints(maxWidth: fullWidth ? double.infinity : 540, maxHeight: 900),
+        constraints: const BoxConstraints(maxWidth: 540, maxHeight: 900),
         margin: EdgeInsets.all(spacing.lg),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
