@@ -158,6 +158,7 @@ mixin _$StreamIcons {
       shield: t < 0.5 ? a.shield : b.shield,
       sidebar: t < 0.5 ? a.sidebar : b.sidebar,
       slidersFill: t < 0.5 ? a.slidersFill : b.slidersFill,
+      sparkle: t < 0.5 ? a.sparkle : b.sparkle,
       speakerBottomFill: t < 0.5 ? a.speakerBottomFill : b.speakerBottomFill,
       speakerLeftFill: t < 0.5 ? a.speakerLeftFill : b.speakerLeftFill,
       speakerRightFill: t < 0.5 ? a.speakerRightFill : b.speakerRightFill,
@@ -326,6 +327,7 @@ mixin _$StreamIcons {
     IconData? shield,
     IconData? sidebar,
     IconData? slidersFill,
+    IconData? sparkle,
     IconData? speakerBottomFill,
     IconData? speakerLeftFill,
     IconData? speakerRightFill,
@@ -494,6 +496,7 @@ mixin _$StreamIcons {
       shield: shield ?? _this.shield,
       sidebar: sidebar ?? _this.sidebar,
       slidersFill: slidersFill ?? _this.slidersFill,
+      sparkle: sparkle ?? _this.sparkle,
       speakerBottomFill: speakerBottomFill ?? _this.speakerBottomFill,
       speakerLeftFill: speakerLeftFill ?? _this.speakerLeftFill,
       speakerRightFill: speakerRightFill ?? _this.speakerRightFill,
@@ -672,6 +675,7 @@ mixin _$StreamIcons {
       shield: other.shield,
       sidebar: other.sidebar,
       slidersFill: other.slidersFill,
+      sparkle: other.sparkle,
       speakerBottomFill: other.speakerBottomFill,
       speakerLeftFill: other.speakerLeftFill,
       speakerRightFill: other.speakerRightFill,
@@ -850,6 +854,7 @@ mixin _$StreamIcons {
         _other.shield == _this.shield &&
         _other.sidebar == _this.sidebar &&
         _other.slidersFill == _this.slidersFill &&
+        _other.sparkle == _this.sparkle &&
         _other.speakerBottomFill == _this.speakerBottomFill &&
         _other.speakerLeftFill == _this.speakerLeftFill &&
         _other.speakerRightFill == _this.speakerRightFill &&
@@ -1020,6 +1025,7 @@ mixin _$StreamIcons {
       _this.shield,
       _this.sidebar,
       _this.slidersFill,
+      _this.sparkle,
       _this.speakerBottomFill,
       _this.speakerLeftFill,
       _this.speakerRightFill,

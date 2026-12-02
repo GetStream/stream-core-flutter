@@ -184,6 +184,7 @@ class StreamIcons with _$StreamIcons {
     this.shield = StreamIconData.shield,
     this.sidebar = StreamIconData.sidebar,
     this.slidersFill = StreamIconData.slidersFill,
+    this.sparkle = StreamIconData.sparkle,
     this.speakerBottomFill = StreamIconData.speakerBottomFill,
     this.speakerLeftFill = StreamIconData.speakerLeftFill,
     this.speakerRightFill = StreamIconData.speakerRightFill,
@@ -597,6 +598,9 @@ class StreamIcons with _$StreamIcons {
   /// The sliders fill icon.
   final IconData slidersFill;
 
+  /// The sparkle icon.
+  final IconData sparkle;
+
   /// The speaker bottom fill icon.
   final IconData speakerBottomFill;
 
@@ -847,6 +851,7 @@ class StreamIcons with _$StreamIcons {
     'shield': shield,
     'sidebar': sidebar,
     'slidersFill': slidersFill,
+    'sparkle': sparkle,
     'speakerBottomFill': speakerBottomFill,
     'speakerLeftFill': speakerLeftFill,
     'speakerRightFill': speakerRightFill,
