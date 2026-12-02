@@ -7,7 +7,7 @@ import '../../factory/stream_component_factory.dart';
 import '../../theme/components/stream_modal_dialog_theme.dart';
 import '../../utils/display_fold.dart';
 import 'internal/stream_modal_parts.dart';
-import 'stream_modal_dialog_header.dart';
+import 'stream_modal_header.dart';
 
 /// Shows [builder] as a modal dialog over a blurred scrim.
 ///
@@ -241,7 +241,7 @@ class StreamBlurScrim extends StatelessWidget {
 /// final layout = await showStreamModalDialog<String>(
 ///   context: context,
 ///   builder: (context) => StreamModalDialog(
-///     header: StreamModalDialogHeader(title: const Text('Choose a layout')),
+///     header: StreamModalHeader(title: const Text('Choose a layout')),
 ///     content: const Text('Pick how participants are arranged.'),
 ///     actions: [
 ///       StreamButton(
@@ -263,7 +263,7 @@ class StreamBlurScrim extends StatelessWidget {
 /// See also:
 ///
 ///  * [showStreamModalDialog], which shows the dialog over a scrim.
-///  * [StreamModalDialogHeader], the header typically passed as `header`.
+///  * [StreamModalHeader], the header typically passed as `header`.
 ///  * [StreamModalDialogTheme], for customizing the dialog's appearance.
 @experimental
 class StreamModalDialog extends StatelessWidget {
@@ -319,7 +319,7 @@ class StreamModalDialogProps {
 
   /// The widget pinned above the [content].
   ///
-  /// Typically a [StreamModalDialogHeader], which draws the title and the
+  /// Typically a [StreamModalHeader], which draws the title and the
   /// close button. When null, the dialog has no header and no close button.
   /// Unless [semanticLabel] is set, the header's title names the dialog for
   /// screen readers.
@@ -350,10 +350,12 @@ class StreamModalDialogProps {
 
   /// The name screen readers announce when the dialog opens.
   ///
-  /// When null, the title of the [header] names the dialog. A dialog with
-  /// neither is named
-  /// [MaterialLocalizations.alertDialogLabel] on Android, Fuchsia, Linux and
-  /// Windows, and is left unnamed on iOS and macOS, as [AlertDialog] does.
+  /// When null, the title of the [header] names the dialog. A dialog whose
+  /// header has no title or subtitle, or sets
+  /// [StreamModalHeaderProps.excludeHeaderSemantics], or that has no header,
+  /// is named [MaterialLocalizations.alertDialogLabel] on Android, Fuchsia,
+  /// Linux and Windows, and is left unnamed on iOS and macOS, as [AlertDialog]
+  /// does.
   final String? semanticLabel;
 }
 
@@ -375,7 +377,7 @@ class DefaultStreamModalDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = resolveStreamModalDialogTheme(context);
     final effectiveContentPadding = props.contentPadding ?? theme.contentPadding!;
-    final label = props.semanticLabel ?? (props.header == null ? _fallbackLabel(context) : null);
+    final label = props.semanticLabel ?? (_headerNamesRoute(props.header) ? null : _fallbackLabel(context));
 
     Widget dialog = StreamModalSurface(
       constraints: props.constraints,
@@ -413,6 +415,14 @@ class DefaultStreamModalDialog extends StatelessWidget {
 
     return dialog;
   }
+
+  // Whether the header can name the route by itself. A header of another type
+  // is trusted to do so.
+  bool _headerNamesRoute(Widget? header) => switch (header) {
+    null => false,
+    StreamModalHeader(:final props) => !props.excludeHeaderSemantics && (props.title != null || props.subtitle != null),
+    _ => true,
+  };
 
   String? _fallbackLabel(BuildContext context) => switch (Theme.of(context).platform) {
     TargetPlatform.iOS || TargetPlatform.macOS => null,

@@ -33,6 +33,7 @@ import 'components/stream_message_composer_reply_attachment_theme.dart';
 import 'components/stream_message_composer_unsupported_attachment_theme.dart';
 import 'components/stream_message_item_theme.dart';
 import 'components/stream_modal_dialog_theme.dart';
+import 'components/stream_modal_header_theme.dart';
 import 'components/stream_online_indicator_theme.dart';
 import 'components/stream_playback_speed_toggle_theme.dart';
 import 'components/stream_progress_bar_theme.dart';
@@ -172,6 +173,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     StreamMessageComposerUnsupportedAttachmentThemeData? messageComposerUnsupportedAttachmentTheme,
     StreamMessageItemThemeData? messageItemTheme,
     StreamModalDialogThemeData? modalDialogTheme,
+    StreamModalHeaderThemeData? modalHeaderTheme,
     StreamTextInputThemeData? textInputTheme,
     StreamOnlineIndicatorThemeData? onlineIndicatorTheme,
     StreamPlaybackSpeedToggleThemeData? playbackSpeedToggleTheme,
@@ -248,6 +250,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     messageComposerUnsupportedAttachmentTheme ??= const StreamMessageComposerUnsupportedAttachmentThemeData();
     messageItemTheme ??= const StreamMessageItemThemeData();
     modalDialogTheme ??= const StreamModalDialogThemeData();
+    modalHeaderTheme ??= const StreamModalHeaderThemeData();
     textInputTheme ??= const StreamTextInputThemeData();
     onlineIndicatorTheme ??= const StreamOnlineIndicatorThemeData();
     playbackSpeedToggleTheme ??= const StreamPlaybackSpeedToggleThemeData();
@@ -308,6 +311,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       messageComposerUnsupportedAttachmentTheme: messageComposerUnsupportedAttachmentTheme,
       messageItemTheme: messageItemTheme,
       modalDialogTheme: modalDialogTheme,
+      modalHeaderTheme: modalHeaderTheme,
       textInputTheme: textInputTheme,
       onlineIndicatorTheme: onlineIndicatorTheme,
       playbackSpeedToggleTheme: playbackSpeedToggleTheme,
@@ -382,6 +386,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     required this.messageComposerUnsupportedAttachmentTheme,
     required this.messageItemTheme,
     required this.modalDialogTheme,
+    required this.modalHeaderTheme,
     required this.textInputTheme,
     required this.onlineIndicatorTheme,
     required this.playbackSpeedToggleTheme,
@@ -600,6 +605,9 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
   /// The modal dialog theme for this theme.
   final StreamModalDialogThemeData modalDialogTheme;
 
+  /// The modal header theme for this theme.
+  final StreamModalHeaderThemeData modalHeaderTheme;
+
   /// The text input theme for this theme.
   final StreamTextInputThemeData textInputTheme;
 
@@ -717,6 +725,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       messageComposerUnsupportedAttachmentTheme: messageComposerUnsupportedAttachmentTheme,
       messageItemTheme: messageItemTheme,
       modalDialogTheme: modalDialogTheme,
+      modalHeaderTheme: modalHeaderTheme,
       textInputTheme: textInputTheme,
       onlineIndicatorTheme: onlineIndicatorTheme,
       playbackSpeedToggleTheme: playbackSpeedToggleTheme,

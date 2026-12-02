@@ -4,11 +4,10 @@ import '../../../theme/components/stream_modal_dialog_theme.dart';
 import '../../../theme/primitives/stream_colors.dart';
 import '../../../theme/primitives/stream_spacing.dart';
 import '../../../theme/semantics/stream_color_scheme.dart';
-import '../../../theme/semantics/stream_text_theme.dart';
 import '../../../theme/stream_theme_extensions.dart';
 import '../../../utils/device_segmentation.dart';
 import '../../buttons/stream_button.dart';
-import '../stream_modal_dialog_header.dart';
+import '../stream_modal_header.dart';
 
 // The design's maximum size for a modal window; it shrinks with the window.
 const _kDefaultConstraints = BoxConstraints(maxWidth: 720, maxHeight: 640);
@@ -21,8 +20,7 @@ const _kWebBarrierBlurSigma = 12.5;
 ///
 /// The result layers, from lowest to highest precedence, the built-in
 /// defaults and the inherited [StreamModalDialogTheme]. Every field and every
-/// field of [StreamModalDialogThemeData.headerStyle] and
-/// [StreamModalDialogThemeData.footerStyle] is non-null.
+/// field of [StreamModalDialogThemeData.footerStyle] is non-null.
 StreamModalDialogThemeData resolveStreamModalDialogTheme(BuildContext context) {
   return _StreamModalDialogThemeDefaults(context).merge(context.streamModalDialogTheme);
 }
@@ -73,7 +71,7 @@ class StreamModalSurface extends StatelessWidget {
   }
 }
 
-/// Tells the [StreamModalDialogHeader] below whether its title names the
+/// Tells the [StreamModalHeader] below whether its title names the
 /// dialog's route.
 ///
 /// A dialog with its own semantic label names the route itself, so it turns
@@ -165,9 +163,6 @@ class _StreamModalDialogThemeDefaults extends StreamModalDialogThemeData {
   EdgeInsetsGeometry get contentPadding => EdgeInsets.all(_isDesktopOrWeb ? _spacing.xl : _spacing.md);
 
   @override
-  StreamModalDialogHeaderStyle get headerStyle => _StreamModalDialogHeaderStyleDefaults(_context);
-
-  @override
   StreamModalDialogFooterStyle get footerStyle => _StreamModalDialogFooterStyleDefaults(_context);
 
   @override
@@ -175,35 +170,6 @@ class _StreamModalDialogThemeDefaults extends StreamModalDialogThemeData {
 
   @override
   double get barrierBlurSigma => _isDesktopOrWeb ? _kWebBarrierBlurSigma : _kMobileBarrierBlurSigma;
-}
-
-class _StreamModalDialogHeaderStyleDefaults extends StreamModalDialogHeaderStyle {
-  _StreamModalDialogHeaderStyleDefaults(this._context);
-
-  final BuildContext _context;
-
-  late final StreamSpacing _spacing = _context.streamSpacing;
-  late final StreamTextTheme _textTheme = _context.streamTextTheme;
-  late final bool _isDesktopOrWeb = isDesktopOrWeb(_context);
-
-  @override
-  EdgeInsetsGeometry get padding {
-    final padding = _isDesktopOrWeb ? _spacing.xl : _spacing.md;
-    return EdgeInsets.fromLTRB(padding, padding, padding, 0);
-  }
-
-  @override
-  TextStyle get titleTextStyle => _textTheme.headingSm.copyWith(color: _context.streamColorScheme.textPrimary);
-
-  @override
-  TextStyle get subtitleTextStyle =>
-      _textTheme.captionDefault.copyWith(color: _context.streamColorScheme.textSecondary);
-
-  @override
-  double get spacing => _isDesktopOrWeb ? _spacing.md : _spacing.sm;
-
-  @override
-  double get actionsSpacing => _spacing.xs;
 }
 
 class _StreamModalDialogFooterStyleDefaults extends StreamModalDialogFooterStyle {

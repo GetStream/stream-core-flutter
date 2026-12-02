@@ -3,8 +3,8 @@ import 'package:meta/meta.dart';
 import 'package:theme_extensions_builder_annotation/theme_extensions_builder_annotation.dart';
 
 import '../../components/dialog/stream_modal_dialog.dart';
-import '../../components/dialog/stream_modal_dialog_header.dart';
 import '../stream_theme.dart';
+import 'stream_modal_header_theme.dart';
 
 part 'stream_modal_dialog_theme.g.theme.dart';
 
@@ -72,8 +72,9 @@ class StreamModalDialogTheme extends InheritedTheme {
 
 /// Theme data for customizing [StreamModalDialog] widgets.
 ///
-/// Describes the surface the dialog is drawn on, its header and footer, and
-/// the [StreamBlurScrim] behind it. A property left null falls back to the
+/// Describes the surface the dialog is drawn on, its footer, and the
+/// [StreamBlurScrim] behind it. Its header is themed by
+/// [StreamModalHeaderTheme]. A property left null falls back to the
 /// design system default.
 ///
 /// The design has a mobile and a web variant. Android and iOS get the mobile
@@ -82,8 +83,6 @@ class StreamModalDialogTheme extends InheritedTheme {
 ///
 ///  * [barrierBlurSigma]
 ///  * [contentPadding]
-///  * [StreamModalDialogHeaderStyle.padding]
-///  * [StreamModalDialogHeaderStyle.spacing]
 ///  * [StreamModalDialogFooterStyle.padding]
 ///  * [StreamModalDialogFooterStyle.expandActions]
 ///
@@ -97,8 +96,8 @@ class StreamModalDialogTheme extends InheritedTheme {
 /// StreamTheme(
 ///   modalDialogTheme: StreamModalDialogThemeData(
 ///     constraints: BoxConstraints(maxWidth: 480, maxHeight: 640),
-///     headerStyle: StreamModalDialogHeaderStyle(
-///       padding: EdgeInsets.all(16),
+///     footerStyle: StreamModalDialogFooterStyle(
+///       expandActions: false,
 ///     ),
 ///   ),
 /// )
@@ -122,7 +121,6 @@ class StreamModalDialogThemeData with _$StreamModalDialogThemeData {
     this.insetPadding,
     this.constraints,
     this.contentPadding,
-    this.headerStyle,
     this.footerStyle,
     this.barrierColor,
     this.barrierBlurSigma,
@@ -170,9 +168,6 @@ class StreamModalDialogThemeData with _$StreamModalDialogThemeData {
   /// Pass [EdgeInsets.zero] for a body that runs edge to edge.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// The style of the dialog's [StreamModalDialogHeader].
-  final StreamModalDialogHeaderStyle? headerStyle;
-
   /// The style of the dialog's footer: the row of actions at the bottom.
   final StreamModalDialogFooterStyle? footerStyle;
 
@@ -194,65 +189,6 @@ class StreamModalDialogThemeData with _$StreamModalDialogThemeData {
     StreamModalDialogThemeData? b,
     double t,
   ) => _$StreamModalDialogThemeData.lerp(a, b, t);
-}
-
-/// The style of a [StreamModalDialogHeader].
-///
-/// See also:
-///
-///  * [StreamModalDialogThemeData.headerStyle], which holds this style.
-///  * [StreamModalDialogHeader.new], whose `style` overrides it for one
-///    header.
-@themeGen
-@immutable
-@experimental
-class StreamModalDialogHeaderStyle with _$StreamModalDialogHeaderStyle {
-  /// Creates a modal dialog header style with optional overrides.
-  const StreamModalDialogHeaderStyle({
-    this.padding,
-    this.titleTextStyle,
-    this.subtitleTextStyle,
-    this.spacing,
-    this.actionsSpacing,
-  });
-
-  /// The padding around the header.
-  ///
-  /// Defaults to [StreamSpacing.md] at the top and sides on Android and iOS,
-  /// and to [StreamSpacing.xl] on desktop and the web, with none at the
-  /// bottom: the body's top padding is the gap below the header.
-  final EdgeInsetsGeometry? padding;
-
-  /// The text style of the title, including its color.
-  ///
-  /// Defaults to [StreamTextTheme.headingSm] in
-  /// [StreamColorScheme.textPrimary].
-  final TextStyle? titleTextStyle;
-
-  /// The text style of the subtitle, including its color.
-  ///
-  /// Defaults to [StreamTextTheme.captionDefault] in
-  /// [StreamColorScheme.textSecondary].
-  final TextStyle? subtitleTextStyle;
-
-  /// The gap between the header's leading widget, its title and its trailing
-  /// widgets.
-  ///
-  /// Defaults to [StreamSpacing.sm] on Android and iOS, and to
-  /// [StreamSpacing.md] on desktop and the web.
-  final double? spacing;
-
-  /// The gap between the header's trailing widget and its close button.
-  ///
-  /// Defaults to [StreamSpacing.xs].
-  final double? actionsSpacing;
-
-  /// Linearly interpolate between two [StreamModalDialogHeaderStyle] objects.
-  static StreamModalDialogHeaderStyle? lerp(
-    StreamModalDialogHeaderStyle? a,
-    StreamModalDialogHeaderStyle? b,
-    double t,
-  ) => _$StreamModalDialogHeaderStyle.lerp(a, b, t);
 }
 
 /// The style of the footer of a [StreamModalDialog].

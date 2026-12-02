@@ -80,7 +80,7 @@ Widget buildStreamModalDialogPlayground(BuildContext context) {
 
     return StreamModalDialog(
       header: showHeader
-          ? StreamModalDialogHeader(
+          ? StreamModalHeader(
               leading: showBackButton
                   ? StreamButton.icon(
                       icon: Icon(icons.arrowLeft),
@@ -181,7 +181,7 @@ Widget buildStreamModalDialogShowcase(BuildContext context) {
           label: 'TITLE AND BODY',
           caption: 'A title, a close button and a short body',
           child: StreamModalDialog(
-            header: StreamModalDialogHeader(title: const Text('Settings')),
+            header: StreamModalHeader(title: const Text('Settings')),
             content: const _ShortBody(),
           ),
         ),
@@ -189,7 +189,7 @@ Widget buildStreamModalDialogShowcase(BuildContext context) {
           label: 'BACK BUTTON AND SUBTITLE',
           caption: 'A leading back button, and a subtitle below the title',
           child: StreamModalDialog(
-            header: StreamModalDialogHeader(
+            header: StreamModalHeader(
               leading: StreamButton.icon(
                 icon: Icon(context.streamIcons.arrowLeft),
                 style: StreamButtonStyle.secondary,
@@ -219,7 +219,7 @@ Widget buildStreamModalDialogShowcase(BuildContext context) {
           label: 'NO CLOSE BUTTON',
           caption: 'A dialog that has to be answered through its actions',
           child: StreamModalDialog(
-            header: StreamModalDialogHeader(title: const Text('Choose a layout'), showCloseButton: false),
+            header: StreamModalHeader(title: const Text('Choose a layout'), showCloseButton: false),
             content: const _LayoutBody(),
             actions: [
               StreamButton(
@@ -271,16 +271,20 @@ class _MobileVariant extends StatelessWidget {
         data: StreamModalDialogThemeData(
           contentPadding: EdgeInsets.all(spacing.md),
           barrierBlurSigma: 25,
-          headerStyle: StreamModalDialogHeaderStyle(
-            padding: EdgeInsets.fromLTRB(spacing.md, spacing.md, spacing.md, 0),
-            spacing: spacing.sm,
-          ),
           footerStyle: StreamModalDialogFooterStyle(
             padding: EdgeInsets.fromLTRB(spacing.md, 0, spacing.md, spacing.md),
             expandActions: true,
           ),
         ),
-        child: child,
+        child: StreamModalHeaderTheme(
+          data: StreamModalHeaderThemeData(
+            style: StreamModalHeaderStyle(
+              padding: EdgeInsets.fromLTRB(spacing.md, spacing.md, spacing.md, 0),
+              spacing: spacing.sm,
+            ),
+          ),
+          child: child,
+        ),
       ),
     );
   }
@@ -304,7 +308,7 @@ class _ShareDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamModalDialog(
-      header: StreamModalDialogHeader(
+      header: StreamModalHeader(
         title: const Text('Choose what to share'),
         trailing: StreamButton.icon(
           icon: Icon(context.streamIcons.refresh),

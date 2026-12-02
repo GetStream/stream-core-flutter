@@ -7,9 +7,12 @@ import 'package:stream_core_flutter/video.dart';
 Widget _app({
   required Widget child,
   StreamModalDialogThemeData? modalDialogTheme,
+  StreamModalHeaderThemeData? modalHeaderTheme,
 }) {
   return MaterialApp(
-    theme: ThemeData(extensions: [StreamTheme(modalDialogTheme: modalDialogTheme)]),
+    theme: ThemeData(
+      extensions: [StreamTheme(modalDialogTheme: modalDialogTheme, modalHeaderTheme: modalHeaderTheme)],
+    ),
     home: Scaffold(body: child),
   );
 }
@@ -46,7 +49,7 @@ void main() {
   testWidgets('resolves the design defaults without a theme', (tester) async {
     await tester.pumpWidget(
       _app(
-        child: _opener((context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body'))),
+        child: _opener((context) => StreamModalDialog(header: StreamModalHeader(), content: const Text('body'))),
       ),
     );
     await _open(tester);
@@ -72,7 +75,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(brightness: Brightness.dark, extensions: [streamTheme]),
-        home: StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
+        home: StreamModalDialog(header: StreamModalHeader(), content: const Text('body')),
       ),
     );
 
@@ -84,7 +87,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         modalDialogTheme: const StreamModalDialogThemeData(contentPadding: EdgeInsets.all(9)),
-        child: _opener((context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body'))),
+        child: _opener((context) => StreamModalDialog(header: StreamModalHeader(), content: const Text('body'))),
       ),
     );
     await _open(tester);
@@ -99,7 +102,7 @@ void main() {
         modalDialogTheme: const StreamModalDialogThemeData(contentPadding: EdgeInsets.all(9)),
         child: _opener(
           (context) => StreamModalDialog(
-            header: StreamModalDialogHeader(),
+            header: StreamModalHeader(),
             content: const Text('body'),
             contentPadding: const EdgeInsets.all(3),
           ),
@@ -121,7 +124,7 @@ void main() {
         ),
         child: _opener(
           (context) => StreamModalDialog(
-            header: StreamModalDialogHeader(),
+            header: StreamModalHeader(),
             content: const Text('body'),
             actions: [
               StreamButton(onPressed: () {}, child: const Text('OK')),
@@ -142,7 +145,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(brightness: Brightness.dark, useMaterial3: useMaterial3, extensions: [streamTheme]),
-          home: StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
+          home: StreamModalDialog(header: StreamModalHeader(), content: const Text('body')),
         ),
       );
 
@@ -164,7 +167,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
-          home: StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
+          home: StreamModalDialog(header: StreamModalHeader(), content: const Text('body')),
         ),
       );
 
@@ -188,7 +191,7 @@ void main() {
           insetPadding: EdgeInsets.all(4),
           constraints: BoxConstraints(maxWidth: 300),
         ),
-        child: _opener((context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body'))),
+        child: _opener((context) => StreamModalDialog(header: StreamModalHeader(), content: const Text('body'))),
       ),
     );
     await _open(tester);
@@ -207,13 +210,15 @@ void main() {
 
     await tester.pumpWidget(
       _app(
+        modalHeaderTheme: const StreamModalHeaderThemeData(
+          style: StreamModalHeaderStyle(padding: EdgeInsets.all(3), titleTextStyle: titleStyle),
+        ),
         modalDialogTheme: const StreamModalDialogThemeData(
-          headerStyle: StreamModalDialogHeaderStyle(padding: EdgeInsets.all(3), titleTextStyle: titleStyle),
           footerStyle: StreamModalDialogFooterStyle(padding: EdgeInsets.all(5), actionsSpacing: 17),
         ),
         child: _opener(
           (context) => StreamModalDialog(
-            header: StreamModalDialogHeader(title: const Text('title')),
+            header: StreamModalHeader(title: const Text('title')),
             content: const Text('body'),
             actions: [
               StreamButton(onPressed: () {}, child: const Text('one')),
@@ -248,7 +253,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         modalDialogTheme: const StreamModalDialogThemeData(barrierColor: Colors.purple, barrierBlurSigma: 4),
-        child: _opener((context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body'))),
+        child: _opener((context) => StreamModalDialog(header: StreamModalHeader(), content: const Text('body'))),
       ),
     );
     await _open(tester);
@@ -267,7 +272,7 @@ void main() {
         child: StreamModalDialogTheme(
           data: const StreamModalDialogThemeData(backgroundColor: Colors.blue, barrierColor: Colors.blue),
           child: _opener(
-            (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
+            (context) => StreamModalDialog(header: StreamModalHeader(), content: const Text('body')),
           ),
         ),
       ),
@@ -278,6 +283,39 @@ void main() {
     expect(_scrimFill(tester).color, Colors.blue);
   });
 
+  testWidgets('a StreamModalHeaderTheme around the caller reaches the header, over StreamTheme', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        modalHeaderTheme: const StreamModalHeaderThemeData(
+          style: StreamModalHeaderStyle(
+            padding: EdgeInsets.all(3),
+            titleTextStyle: TextStyle(color: Colors.red),
+          ),
+        ),
+        child: StreamModalHeaderTheme(
+          data: const StreamModalHeaderThemeData(
+            style: StreamModalHeaderStyle(titleTextStyle: TextStyle(color: Colors.blue)),
+          ),
+          child: _opener(
+            (context) => StreamModalDialog(
+              header: StreamModalHeader(title: const Text('title')),
+              content: const Text('body'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _open(tester);
+
+    final title = tester.widget<RichText>(find.descendant(of: find.text('title'), matching: find.byType(RichText)));
+    expect(title.text.style?.color, Colors.blue);
+
+    final paddings = tester.widgetList<Padding>(
+      find.ancestor(of: find.text('title'), matching: find.byType(Padding)),
+    );
+    expect(paddings.map((padding) => padding.padding), contains(const EdgeInsets.all(3)));
+  });
+
   testWidgets('a local theme only overrides the fields it sets', (tester) async {
     await tester.pumpWidget(
       _app(
@@ -285,7 +323,7 @@ void main() {
         child: StreamModalDialogTheme(
           data: const StreamModalDialogThemeData(elevation: 7),
           child: _opener(
-            (context) => StreamModalDialog(header: StreamModalDialogHeader(), content: const Text('body')),
+            (context) => StreamModalDialog(header: StreamModalHeader(), content: const Text('body')),
           ),
         ),
       ),
@@ -302,7 +340,7 @@ void main() {
         modalDialogTheme: const StreamModalDialogThemeData(constraints: BoxConstraints(maxWidth: 300)),
         child: _opener(
           (context) => StreamModalDialog(
-            header: StreamModalDialogHeader(),
+            header: StreamModalHeader(),
             content: const Text('body'),
             constraints: const BoxConstraints.tightFor(width: 400, height: 200),
           ),

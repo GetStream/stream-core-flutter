@@ -31,7 +31,7 @@ void main() {
                 name: 'title and body',
                 child: _buildInTheme(
                   StreamModalDialog(
-                    header: StreamModalDialogHeader(title: const Text('Settings')),
+                    header: StreamModalHeader(title: const Text('Settings')),
                     content: _body(),
                   ),
                   variant: variant,
@@ -43,7 +43,7 @@ void main() {
                 child: _buildInTheme(
                   Builder(
                     builder: (context) => StreamModalDialog(
-                      header: StreamModalDialogHeader(
+                      header: StreamModalHeader(
                         title: const Text('Choose what to share'),
                         trailing: StreamButton.icon(
                           icon: Icon(context.streamIcons.refresh),
@@ -73,7 +73,7 @@ void main() {
                 child: _buildInTheme(
                   Builder(
                     builder: (context) => StreamModalDialog(
-                      header: StreamModalDialogHeader(
+                      header: StreamModalHeader(
                         leading: StreamButton.icon(
                           icon: Icon(context.streamIcons.arrowLeft),
                           style: StreamButtonStyle.secondary,

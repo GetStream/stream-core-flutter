@@ -9,7 +9,7 @@ import '../../theme/semantics/stream_text_theme.dart';
 import '../../theme/stream_theme_extensions.dart';
 import '../buttons/stream_button.dart';
 import '../dialog/stream_modal_dialog.dart';
-import '../dialog/stream_modal_dialog_header.dart';
+import '../dialog/stream_modal_header.dart';
 import '../sheet/stream_sheet.dart';
 import 'stream_toolbar.dart';
 
@@ -49,7 +49,7 @@ import 'stream_toolbar.dart';
 /// part of this widget — the sheet itself owns that affordance, which
 /// keeps this header usable for non-sheet surfaces such as full-page
 /// modals. A [StreamModalDialog] has its own header,
-/// [StreamModalDialogHeader].
+/// [StreamModalHeader].
 ///
 /// {@tool snippet}
 ///
@@ -89,7 +89,7 @@ import 'stream_toolbar.dart';
 ///  * [StreamSheetHeaderThemeData], for customizing appearance globally.
 ///  * [StreamSheetHeaderTheme], for overriding theme in a subtree.
 ///  * [StreamAppBar], the equivalent for top-level screen chrome.
-///  * [StreamModalDialogHeader], the equivalent for a [StreamModalDialog].
+///  * [StreamModalHeader], the equivalent for a [StreamModalDialog].
 ///  * [DefaultStreamSheetHeader], the default visual implementation.
 class StreamSheetHeader extends StatelessWidget implements PreferredSizeWidget {
   /// Creates a Stream sheet header.
