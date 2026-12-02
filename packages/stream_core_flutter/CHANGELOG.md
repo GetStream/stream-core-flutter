@@ -17,14 +17,15 @@
 - Added `semanticLabel` to `StreamTextInput`, a screen-reader label that
   replaces `labelText` without changing what is drawn.
 - Added the `fullscreen` icon to `StreamIcons`.
-- Added the `blurOffFill`, `effectsFill`, `fullscreenExit`, `languageFill`,
-  `qrCodeFill` and `unflag` icons to `StreamIcons`.
+- Added the `blurOffFill`, `fullscreenExit`, `languageFill`, `qrCodeFill`,
+  `sparkle`, `sparkleFill` and `unflag` icons to `StreamIcons`.
 - Added `showImage` to `StreamMessageText`, a `StreamMarkdownImagePredicate` that receives each markdown image as a
   `StreamMarkdownImage` and decides whether it is shown as an image.
 - Added `spacing` and `iconSize` to `StreamListTileThemeData`.
 
 ### 🐛 Bug Fixes
 
+- Fixed 44 `StreamIcons`, such as `copy`, `edit`, `link` and `thread`, not mirroring in right-to-left layouts.
 - Fixed component text ignoring the app's font family (`ThemeData.fontFamily`).
 - Fixed `StreamSheet` painting lighter than `backgroundElevation1` in dark mode under Material 3.
 - Fixed `StreamNetworkImage`, and so `StreamAvatar`, decoding images at full size instead of at the size shown,

@@ -98,7 +98,6 @@ class StreamIcons with _$StreamIcons {
     this.delete = StreamIconData.delete,
     this.download = StreamIconData.download,
     this.edit = StreamIconData.edit,
-    this.effectsFill = StreamIconData.effectsFill,
     this.emoji = StreamIconData.emoji,
     this.emojiAdd = StreamIconData.emojiAdd,
     this.emojiAddFill = StreamIconData.emojiAddFill,
@@ -184,6 +183,8 @@ class StreamIcons with _$StreamIcons {
     this.shield = StreamIconData.shield,
     this.sidebar = StreamIconData.sidebar,
     this.slidersFill = StreamIconData.slidersFill,
+    this.sparkle = StreamIconData.sparkle,
+    this.sparkleFill = StreamIconData.sparkleFill,
     this.speakerBottomFill = StreamIconData.speakerBottomFill,
     this.speakerLeftFill = StreamIconData.speakerLeftFill,
     this.speakerRightFill = StreamIconData.speakerRightFill,
@@ -337,9 +338,6 @@ class StreamIcons with _$StreamIcons {
 
   /// The edit icon.
   final IconData edit;
-
-  /// The effects fill icon.
-  final IconData effectsFill;
 
   /// The emoji icon.
   final IconData emoji;
@@ -597,6 +595,12 @@ class StreamIcons with _$StreamIcons {
   /// The sliders fill icon.
   final IconData slidersFill;
 
+  /// The sparkle icon.
+  final IconData sparkle;
+
+  /// The sparkle fill icon.
+  final IconData sparkleFill;
+
   /// The speaker bottom fill icon.
   final IconData speakerBottomFill;
 
@@ -761,7 +765,6 @@ class StreamIcons with _$StreamIcons {
     'delete': delete,
     'download': download,
     'edit': edit,
-    'effectsFill': effectsFill,
     'emoji': emoji,
     'emojiAdd': emojiAdd,
     'emojiAddFill': emojiAddFill,
@@ -847,6 +850,8 @@ class StreamIcons with _$StreamIcons {
     'shield': shield,
     'sidebar': sidebar,
     'slidersFill': slidersFill,
+    'sparkle': sparkle,
+    'sparkleFill': sparkleFill,
     'speakerBottomFill': speakerBottomFill,
     'speakerLeftFill': speakerLeftFill,
     'speakerRightFill': speakerRightFill,

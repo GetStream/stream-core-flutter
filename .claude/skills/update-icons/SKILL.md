@@ -85,15 +85,28 @@ is already used.
 
 ## RTL mirroring
 
-If the icon should mirror in RTL layouts, add its base name to `_rtlIcons` in
-`scripts/generate_icons.dart` so the generator emits
-`matchTextDirection: true`.
+Whether an icon mirrors is a **design decision, not ours**. The source of truth is
+the **RTL Mirror** column of the icon table in the SDK Design System
+([Foundations → Icons](https://www.figma.com/design/BJppI3JYlPy3XeEu5MZY1E/SDK-Design-System?node-id=13696-41008)).
+Never judge it from the glyph: design marks icons like `clock`, `copy`, `link`
+and `sparkle` as mirrored even though nothing about them looks directional.
 
-This covers the obvious directional glyphs (arrows, chevrons, `reply`, `send`,
-`sidebar`) but also icons whose *metaphor* is directional and reads wrong
-unmirrored (`audio`, `megaphone`, `search`, `video`). Skip anything symmetric or
-brand-owned (a bell, a heart, a logo). When unsure, look at what comparable icons
-in the list already do.
+For every icon you add, read its row and, when it says `True`, add its name to
+`_rtlIcons` in `scripts/generate_icons.dart` so the generator emits
+`matchTextDirection: true`. The list matches the exact Dart name, so an
+off-default size needs its own entry: mirroring `image` does not mirror
+`image-large`.
+
+Whenever you touch icons, re-check **every** shipped icon against the table,
+not just the new one. Read the table with the Figma MCP (`use_figma`, read-only:
+each row of the `Table` frame holds the icon name in its first cell and
+`True`/`False` in its fourth), then compare:
+
+- every name in `assets_source/icons/**` (without `-large`) whose row says
+  `True` must be in `_rtlIcons`, under each of its sizes;
+- every name in `_rtlIcons` must have a `True` row.
+
+Report icons we ship that have no row in the table instead of guessing.
 
 ## Regenerating
 
