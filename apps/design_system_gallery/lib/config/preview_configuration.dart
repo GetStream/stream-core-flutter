@@ -18,7 +18,7 @@ class PreviewConfiguration extends ChangeNotifier {
   var _showSemanticsDebugger = false;
   var _textDirection = TextDirection.ltr;
   TargetPlatform? _targetPlatform;
-  String? _pathWithoutContainer;
+  final _pathsWithoutContainer = <String>{};
 
   // =========================================================================
   // Getters
@@ -35,8 +35,9 @@ class PreviewConfiguration extends ChangeNotifier {
 
   /// Whether the use case at [path] is drawn in the bordered preview box.
   ///
-  /// True unless that use case opted out with a `GalleryPreview`.
-  bool withContainerFor(String? path) => path == null || path != _pathWithoutContainer;
+  /// True unless that use case opted out with a `GalleryPreview`. The opt-out
+  /// is remembered, so returning to the use case draws it right away.
+  bool withContainerFor(String? path) => path == null || !_pathsWithoutContainer.contains(path);
 
   // =========================================================================
   // Static Options
@@ -102,7 +103,11 @@ class PreviewConfiguration extends ChangeNotifier {
   /// Sets whether the use case at [path] is drawn in the bordered preview box.
   void setWithContainer(String path, {required bool withContainer}) {
     if (withContainerFor(path) == withContainer) return;
-    _pathWithoutContainer = withContainer ? null : path;
+    if (withContainer) {
+      _pathsWithoutContainer.remove(path);
+    } else {
+      _pathsWithoutContainer.add(path);
+    }
     notifyListeners();
   }
 

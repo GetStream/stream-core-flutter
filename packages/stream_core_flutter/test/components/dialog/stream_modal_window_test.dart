@@ -100,6 +100,12 @@ void main() {
       expect(() => StreamModalWindow(tabs: const []), throwsAssertionError);
     });
 
+    testWidgets('a DefaultStreamModalWindow with no tabs asserts', (tester) async {
+      await _pumpWindow(tester, const DefaultStreamModalWindow(props: StreamModalWindowProps(tabs: [])));
+
+      expect(tester.takeException(), isAssertionError);
+    });
+
     testWidgets('losing the selected tab selects the last one left', (tester) async {
       await _pumpWindow(tester, StreamModalWindow(tabs: _tabs(), initialIndex: 2));
       expect(find.text('Captions content'), findsOneWidget);
@@ -189,6 +195,25 @@ void main() {
         return true;
       });
       expect(roles, [SemanticsRole.tab, SemanticsRole.tab, SemanticsRole.tab]);
+      semantics.dispose();
+    });
+
+    testWidgets("the selected tab's content is a tab panel", (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpWindow(tester, StreamModalWindow(tabs: _tabs()));
+
+      final panel = find.semantics.byPredicate((node) => node.role == SemanticsRole.tabPanel).evaluate().single;
+      final labels = <String>[];
+      void collect(SemanticsNode node) {
+        labels.add(node.label);
+        node.visitChildren((child) {
+          collect(child);
+          return true;
+        });
+      }
+
+      collect(panel);
+      expect(labels, contains('Device content'));
       semantics.dispose();
     });
 

@@ -11,7 +11,9 @@ import '../config/preview_configuration.dart';
 /// below a breakpoint, in a [GalleryPreview] with [withContainer] set to false
 /// to draw it straight on the preview area instead.
 ///
-/// The setting holds only while the use case that set it is shown.
+/// The gallery learns the setting only once the use case builds, so the first
+/// time it opens, the use case is held back for a frame rather than drawn in
+/// the wrong place. The gallery then remembers it.
 class GalleryPreview extends StatefulWidget {
   const GalleryPreview({super.key, this.withContainer = true, required this.child});
 
@@ -52,5 +54,13 @@ class _GalleryPreviewState extends State<GalleryPreview> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    final config = context.watch<PreviewConfiguration>();
+    // Until the gallery has applied the setting, drawing the use case would
+    // show it in the wrong place for a frame.
+    final path = _path;
+    if (path != null && config.withContainerFor(path) != widget.withContainer) return const SizedBox.shrink();
+
+    return widget.child;
+  }
 }

@@ -237,7 +237,12 @@ const double _kCollapseBelowWidth = 560;
 class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
   late int _selectedIndex = _clamp(widget.props.initialIndex);
 
-  int _clamp(int index) => index.clamp(0, widget.props.tabs.length - 1);
+  // Every read of the props goes through here, so this also covers windows
+  // built straight from a DefaultStreamModalWindow.
+  int _clamp(int index) {
+    assert(widget.props.tabs.isNotEmpty, 'A modal window needs at least one tab.');
+    return index.clamp(0, widget.props.tabs.length - 1);
+  }
 
   @override
   void didUpdateWidget(DefaultStreamModalWindow oldWidget) {
@@ -308,14 +313,20 @@ class _DefaultStreamModalWindowState extends State<DefaultStreamModalWindow> {
                         ),
                       ),
                       Expanded(
-                        child: SingleChildScrollView(
-                          key: ValueKey(_selectedIndex),
-                          padding: effectiveContentPadding,
-                          child: StreamAdaptiveMenuAnchorTheme(
-                            data: StreamAdaptiveMenuAnchorTheme.of(context).merge(
-                              const StreamAdaptiveMenuAnchorThemeData(useSheet: false),
+                        // Pairs with the sidebar's tabBar and tab roles.
+                        child: Semantics(
+                          container: true,
+                          explicitChildNodes: true,
+                          role: SemanticsRole.tabPanel,
+                          child: SingleChildScrollView(
+                            key: ValueKey(_selectedIndex),
+                            padding: effectiveContentPadding,
+                            child: StreamAdaptiveMenuAnchorTheme(
+                              data: StreamAdaptiveMenuAnchorTheme.of(context).merge(
+                                const StreamAdaptiveMenuAnchorThemeData(useSheet: false),
+                              ),
+                              child: Builder(builder: tab.builder),
                             ),
-                            child: Builder(builder: tab.builder),
                           ),
                         ),
                       ),
