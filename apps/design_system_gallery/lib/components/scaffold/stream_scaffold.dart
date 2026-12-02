@@ -26,6 +26,11 @@ Widget buildStreamScaffoldPlayground(BuildContext context) {
     description: 'Renders a StreamBottomNavBar in the bottom slot.',
   );
 
+  final showBottomAccessory = context.knobs.boolean(
+    label: 'Show bottom accessory',
+    description: 'Floats a widget over the body, right above the bottom slot.',
+  );
+
   final showDrawer = context.knobs.boolean(
     label: 'Enable drawer',
     description: 'Adds a navigation drawer, opened from the app-bar leading button.',
@@ -69,6 +74,7 @@ Widget buildStreamScaffoldPlayground(BuildContext context) {
     appBar: showAppBar ? _demoAppBar(context, floating: appBarFloating, withDrawerButton: showDrawer) : null,
     drawer: showDrawer ? const _ExampleDrawer() : null,
     bottom: showBottom ? _DemoBottomNav(floating: bottomFloating) : null,
+    bottomAccessory: showBottomAccessory ? const _DemoAccessory() : null,
     // A plain ListView with NO `padding` — it auto-insets behind the floating
     // bars from the MediaQuery.padding that StreamScaffold injects. Zero wiring.
     body: const _ChatList(),
@@ -336,6 +342,21 @@ PreferredSizeWidget _demoAppBar(
       onPressed: () {},
     ),
   );
+}
+
+// A banner floating above the bottom slot, inset from the edges.
+class _DemoAccessory extends StatelessWidget {
+  const _DemoAccessory();
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.streamSpacing;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(spacing.md, 0, spacing.md, spacing.md),
+      child: StreamBanner(title: const Text('3 scheduled messages')),
+    );
+  }
 }
 
 /// A stateful [StreamBottomNavBar] demo for the scaffold's bottom slot. When

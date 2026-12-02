@@ -37,6 +37,23 @@ void main() {
     expect(_snackbarRect(tester).bottom, _rectOf(tester, bottomKey).top - _kMargin);
   });
 
+  testWidgets('StreamScaffold shows a scope snackbar above the bottom accessory', (tester) async {
+    final accessoryKey = GlobalKey();
+    final bodyKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottomAccessory: SizedBox(key: accessoryKey, height: _kBarHeight),
+        bottom: const SizedBox(height: _kBarHeight),
+      ),
+    );
+    await _showSnackbar(tester, bodyKey);
+
+    expect(_snackbarRect(tester).bottom, _rectOf(tester, accessoryKey).top - _kMargin);
+  });
+
   testWidgets('StreamScaffold without a bottom shows a scope snackbar above the bottom inset', (tester) async {
     final bodyKey = GlobalKey();
     _setViewPadding(tester, bottom: _kHomeIndicator);

@@ -26,6 +26,347 @@ void main() {
     expect(_snackbarRect(tester).bottom, _rectOf(tester, outerBottomKey).top - _kMargin);
   });
 
+  testWidgets('StreamScaffold shows the snackbars of a popup in its bottom above its bottom accessory', (tester) async {
+    final popupKey = GlobalKey();
+    final accessoryKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: const SizedBox.expand(),
+        bottomAccessory: SizedBox(key: accessoryKey, height: _kBarHeight),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_paintedCopies(tester), 1);
+    expect(_snackbarRect(tester).bottom, _rectOf(tester, accessoryKey).top - _kMargin);
+  });
+
+  testWidgets('StreamScaffold shows the snackbars of a popup in its body above its bottom', (tester) async {
+    final popupKey = GlobalKey();
+    final bottomKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: Center(
+          child: StreamSnackbarPopup(
+            child: SizedBox(key: popupKey, height: _kBarHeight),
+          ),
+        ),
+        bottom: SizedBox(key: bottomKey, height: _kBarHeight),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_snackbarRect(tester).bottom, _rectOf(tester, bottomKey).top - _kMargin);
+  });
+
+  testWidgets('StreamScaffold leaves the snackbars of a popup under another messenger to the popup', (tester) async {
+    final outerMessenger = StreamSnackbarMessenger();
+    addTearDown(outerMessenger.dispose);
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: StreamSnackbarPopup.withState(
+          messenger: outerMessenger,
+          child: Center(
+            child: StreamSnackbarPopup(
+              child: SizedBox(key: popupKey, height: _kBarHeight),
+            ),
+          ),
+        ),
+        bottom: const SizedBox(height: _kBarHeight),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_snackbarRect(tester).bottom, _rectOf(tester, popupKey).top - _kMargin);
+  });
+
+  testWidgets('StreamScaffold shows the snackbars of an under popup below its app bar', (tester) async {
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        appBar: const PreferredSize(preferredSize: Size.fromHeight(_kBarHeight), child: SizedBox.expand()),
+        body: Center(
+          child: StreamSnackbarPopup(
+            placement: StreamSnackbarPopupPlacement.under,
+            child: SizedBox(key: popupKey, height: _kBarHeight),
+          ),
+        ),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_snackbarRect(tester).top, _kBarHeight + _kMargin);
+  });
+
+  testWidgets('StreamScaffold shows the snackbars of an under popup below its floating app bar', (tester) async {
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        appBarSurfaceStyle: StreamSurfaceStyle.floating,
+        appBar: const PreferredSize(preferredSize: Size.fromHeight(_kBarHeight), child: SizedBox.expand()),
+        body: Center(
+          child: StreamSnackbarPopup(
+            placement: StreamSnackbarPopupPlacement.under,
+            child: SizedBox(key: popupKey, height: _kBarHeight),
+          ),
+        ),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_snackbarRect(tester).top, _kBarHeight + _kMargin);
+  });
+
+  testWidgets('StreamScaffold moves a popup to the edge its new placement names', (tester) async {
+    final popupKey = GlobalKey();
+
+    Widget buildScaffold(StreamSnackbarPopupPlacement placement) {
+      return StreamScaffold(
+        appBar: const PreferredSize(preferredSize: Size.fromHeight(_kBarHeight), child: SizedBox.expand()),
+        body: Center(
+          child: StreamSnackbarPopup(
+            placement: placement,
+            child: SizedBox(key: popupKey, height: _kBarHeight),
+          ),
+        ),
+      );
+    }
+
+    await _pumpApp(tester, home: buildScaffold(StreamSnackbarPopupPlacement.over));
+    await _pumpApp(tester, home: buildScaffold(StreamSnackbarPopupPlacement.under));
+    await _showSnackbar(tester, popupKey);
+
+    expect(_snackbarRect(tester).top, _kBarHeight + _kMargin);
+  });
+
+  testWidgets('StreamScaffold leaves the snackbars of a popup in its app bar to the popup', (tester) async {
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(_kBarHeight),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: StreamSnackbarPopup(
+              placement: StreamSnackbarPopupPlacement.under,
+              child: SizedBox(key: popupKey, width: 100, height: _kBarHeight / 2),
+            ),
+          ),
+        ),
+        body: const SizedBox.expand(),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_snackbarRect(tester).top, _rectOf(tester, popupKey).bottom + _kMargin);
+  });
+
+  testWidgets('StreamScaffold shows the snackbars of a popup only in the scaffold it sits in', (tester) async {
+    final popupKey = GlobalKey();
+    final leftKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: Row(
+        children: [
+          Expanded(
+            child: StreamScaffold(
+              key: leftKey,
+              body: const SizedBox.expand(),
+              bottom: StreamSnackbarPopup(
+                child: SizedBox(key: popupKey, height: _kBarHeight),
+              ),
+            ),
+          ),
+          const Expanded(child: StreamScaffold(body: SizedBox.expand())),
+        ],
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+
+    expect(_paintedCopies(tester), 1);
+    expect(_rectOf(tester, leftKey).contains(_snackbarRect(tester).center), isTrue);
+  });
+
+  testWidgets("StreamScaffold gives a popup inside it a messenger apart from the scope's", (tester) async {
+    final scopeMessenger = StreamSnackbarMessenger();
+    addTearDown(scopeMessenger.dispose);
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      messenger: scopeMessenger,
+      home: StreamScaffold(
+        body: const SizedBox.expand(),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+
+    expect(StreamSnackbarMessenger.of(popupKey.currentContext!), isNot(scopeMessenger));
+  });
+
+  testWidgets("StreamScaffold shows a popup's snackbar over an older scope snackbar", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
+    await tester.pumpAndSettle();
+    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
+    await tester.pumpAndSettle();
+
+    expect(_paintedCopies(tester, 'Composer'), 1);
+    expect(_paintedCopies(tester, 'Page'), 0);
+  });
+
+  testWidgets("StreamScaffold shows a scope snackbar over an older popup's snackbar", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
+    await tester.pumpAndSettle();
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
+    await tester.pumpAndSettle();
+
+    expect(_paintedCopies(tester, 'Page'), 1);
+    expect(_paintedCopies(tester, 'Composer'), 0);
+  });
+
+  testWidgets("StreamScaffold shows a scope snackbar again once a popup's newer one closes", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
+    await tester.pumpAndSettle();
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
+    await tester.pumpAndSettle();
+
+    popupMessenger.removeCurrent();
+    await tester.pumpAndSettle();
+
+    expect(_paintedCopies(tester, 'Page'), 1);
+  });
+
+  testWidgets("StreamScaffold fades a scope snackbar back in once a popup's newer one closes", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+    final visible = <String>[];
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    final page = StreamSnackbar(message: const Text('Page'), onVisible: () => visible.add('Page'));
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(page);
+    await tester.pumpAndSettle();
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
+    await tester.pumpAndSettle();
+
+    popupMessenger.removeCurrent();
+    while (find.text('Composer').evaluate().isNotEmpty) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_paintedOpacity(tester, 'Page'), lessThan(1));
+
+    await tester.pumpAndSettle();
+    expect(_paintedOpacity(tester, 'Page'), 1);
+    expect(visible, ['Page']);
+  });
+
+  testWidgets("a popup's snackbar does not show on a page pushed over its StreamScaffold", (tester) async {
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      navigatorKey: navigatorKey,
+      home: StreamScaffold(
+        body: const SizedBox.expand(),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    await _showSnackbar(tester, popupKey);
+    await _push(tester, navigatorKey, const StreamScaffold(body: SizedBox.expand()));
+
+    expect(_paintedCopies(tester), 0);
+  });
+
+  testWidgets('StreamScaffold leaves the snackbars of a popup with its own messenger to the popup', (tester) async {
+    final popupMessenger = StreamSnackbarMessenger();
+    addTearDown(popupMessenger.dispose);
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: const SizedBox.expand(),
+        bottomAccessory: const SizedBox(height: _kBarHeight),
+        bottom: StreamSnackbarPopup.withState(
+          messenger: popupMessenger,
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    popupMessenger.show(StreamSnackbar(message: const Text(_kMessage)));
+    await tester.pumpAndSettle();
+
+    expect(_snackbarRect(tester).bottom, _rectOf(tester, popupKey).top - _kMargin);
+  });
+
   testWidgets('a snackbar shown just after its page pops shows on the page below', (tester) async {
     final firstBottomKey = GlobalKey();
     final secondBodyKey = GlobalKey();
@@ -453,6 +794,13 @@ Rect _snackbarRect(WidgetTester tester, [String text = _kMessage]) {
   final snackbars = find.ancestor(of: find.text(text), matching: find.byType(StreamSnackbar));
   final painted = snackbars.evaluate().where((element) => _isPainted(element.renderObject!));
   return tester.getRect(find.byElementPredicate(painted.contains));
+}
+
+// The opacity of the painted copy of the snackbar with [text].
+double _paintedOpacity(WidgetTester tester, String text) {
+  final fades = find.ancestor(of: find.text(text), matching: find.byType(FadeTransition));
+  final painted = fades.evaluate().where((element) => _isPainted(element.renderObject!));
+  return (painted.first.widget as FadeTransition).opacity.value;
 }
 
 Rect _rectOf(WidgetTester tester, GlobalKey key) => tester.getRect(find.byKey(key));

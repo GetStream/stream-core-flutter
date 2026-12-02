@@ -8,6 +8,7 @@
   an optional icon over a title, a description and an optional action.
 - Added `StreamSelectInput`, a select field with a borderless `StreamSelectInputStyle.ghost`
   variant, and `StreamSelectInputTheme`, both exported from `video.dart`.
+- Added `bottomAccessory` to `StreamScaffold`, a widget that floats over the body right above `bottom`.
 - Added `StreamRadioButton<T>`, used under a `RadioGroup<T>`, `StreamRadioIndicator` for rows that own
   the tap, and `StreamRadioButtonTheme` to `video.dart`.
 - Added `StreamContextMenuHeading`, a section heading for `StreamContextMenu`, and
@@ -31,9 +32,13 @@
 - Fixed `StreamNetworkImage` ignoring its `opacity`, `semanticLabel` and `excludeFromSemantics`.
 - Fixed `StreamMessageText` showing nothing when a mention's id is not valid percent-encoding. The mention now
   shows, and `onTapMention` receives the id as written.
+- Fixed a regular `StreamScaffold.bottom` overflowing when the on-screen keyboard leaves it less room than its height.
 
 ### 🔄 Changed
 
+- `StreamSnackbarPopup` inside a `StreamScaffold` now shows its snackbars at the scaffold's edge its `placement`
+  names: above `bottom` and `bottomAccessory` for `over`, below the app bar for `under`. Use
+  `StreamSnackbarPopup.withState` to keep them next to the popup.
 - `StreamMessageMetadata` reverses an end-aligned row to edited, status and
   timestamp, then username (previously username first). Start-aligned rows
   are unchanged.

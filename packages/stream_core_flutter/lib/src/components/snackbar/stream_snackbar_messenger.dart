@@ -408,6 +408,16 @@ enum StreamSnackbarPopupPlacement {
 /// `StreamSnackbarMessenger.of(context).show(...)`. For fire-from-outside
 /// usage, construct with [withState] and hold a reference yourself.
 ///
+/// A popup created without [withState] in the body, bottom or bottom accessory
+/// of a `StreamScaffold`, under a [StreamSnackbarScope] with no other messenger
+/// in between, hands its snackbars to that scaffold. The scaffold shows them
+/// above its bottom and bottom accessory for
+/// [StreamSnackbarPopupPlacement.over], and below its app bar for
+/// [StreamSnackbarPopupPlacement.under]. At each edge the newest snackbar
+/// shows, whether it came from the scope or a popup, and one hidden behind it
+/// keeps counting down its duration. Create the popup with
+/// [withState] to keep its snackbars next to [child].
+///
 /// {@tool snippet}
 ///
 /// Auto-managed state — descendants fire via context:
@@ -459,7 +469,8 @@ class StreamSnackbarPopup extends StatefulWidget {
 
   /// Where the snackbar is positioned relative to [child].
   ///
-  /// Defaults to [StreamSnackbarPopupPlacement.over].
+  /// When a `StreamScaffold` shows this popup's snackbars, selects the
+  /// scaffold's edge instead. Defaults to [StreamSnackbarPopupPlacement.over].
   final StreamSnackbarPopupPlacement placement;
 
   /// External messenger used when constructed via [withState].
@@ -469,73 +480,133 @@ class StreamSnackbarPopup extends StatefulWidget {
   State<StreamSnackbarPopup> createState() => _StreamSnackbarPopupState();
 }
 
-class _StreamSnackbarPopupState extends State<StreamSnackbarPopup> {
+class _StreamSnackbarPopupState extends State<StreamSnackbarPopup> with SingleTickerProviderStateMixin {
   final _link = LayerLink();
   final _portalController = OverlayPortalController();
 
   StreamSnackbarMessenger? _ownedMessenger;
+  late final _SnackbarPresenter _presenter;
+
+  // The surface that shows this popup's snackbars, or null when the popup
+  // shows them itself.
+  _StreamSnackbarSurfaceState? _surface;
 
   StreamSnackbarMessenger get _effectiveMessenger {
     return widget.externalMessenger ?? (_ownedMessenger ??= StreamSnackbarMessenger());
   }
 
+  _SnackbarEdge get _edge => switch (widget.placement) {
+    StreamSnackbarPopupPlacement.over => _SnackbarEdge.bottom,
+    StreamSnackbarPopupPlacement.under => _SnackbarEdge.top,
+  };
+
   @override
   void initState() {
     super.initState();
     _portalController.show();
+    _presenter = _SnackbarPresenter(
+      vsync: this,
+      messenger: _effectiveMessenger,
+      accessibleNavigation: () => _accessibleNavigationOf(context),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateSurface();
+  }
+
+  @override
+  void didUpdateWidget(StreamSnackbarPopup oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _presenter.updateMessenger(_effectiveMessenger);
+    _updateSurface();
+  }
+
+  // Leaves in deactivate, while the popup is still in the tree. The surface
+  // follows a frame late, as it does when the popup joins.
+  @override
+  void deactivate() {
+    _surface?._detachPopup(_presenter);
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _surface?._attachPopup(_presenter, _edge);
   }
 
   @override
   void dispose() {
+    _presenter.dispose();
     _ownedMessenger?.dispose();
     super.dispose();
   }
 
+  // Hands the snackbars to the scaffold this popup sits in, or takes them
+  // back. A popup with its own messenger, or under another messenger than the
+  // scaffold's scope, shows them itself.
+  void _updateSurface() {
+    final surface = _handOffSurfaceOf(context);
+    if (surface != _surface) _surface?._detachPopup(_presenter);
+    _surface = surface;
+    surface?._attachPopup(_presenter, _edge);
+  }
+
+  _StreamSnackbarSurfaceState? _handOffSurfaceOf(BuildContext context) {
+    if (widget.externalMessenger != null) return null;
+    final surface = _SnackbarSurfaceMarker.maybeSurfaceOf(context);
+    if (surface == null) return null;
+
+    final scopeMessenger = surface._scope?._effectiveMessenger;
+    if (StreamSnackbarMessenger.maybeOf(context) != scopeMessenger) return null;
+    return surface;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final messenger = _effectiveMessenger;
     return _StreamSnackbarHostProvider(
-      messenger: messenger,
+      messenger: _effectiveMessenger,
       child: CompositedTransformTarget(
         link: _link,
         child: OverlayPortal(
           controller: _portalController,
           overlayChildBuilder: (overlayContext) {
-            return _StreamSnackbarHostProvider(
-              messenger: messenger,
-              child: _SnackbarStage(
-                messenger: messenger,
-                builder: (context, animation, child) {
-                  final style = context.streamSnackbarTheme.style;
-                  final defaults = _StreamSnackbarDefaults(context);
-                  final effectiveMargin = (style?.margin ?? defaults.margin).resolve(Directionality.of(context));
-                  final (targetAnchor, followerAnchor, offset) = switch (widget.placement) {
-                    StreamSnackbarPopupPlacement.over => (
-                      Alignment.topCenter,
-                      Alignment.bottomCenter,
-                      Offset(0, -effectiveMargin.bottom),
-                    ),
-                    StreamSnackbarPopupPlacement.under => (
-                      Alignment.bottomCenter,
-                      Alignment.topCenter,
-                      Offset(0, effectiveMargin.top),
-                    ),
-                  };
+            if (_surface != null) return const SizedBox.shrink();
+            return _SnackbarView(
+              presenter: _presenter,
+              builder: (context, animation, child) {
+                final style = context.streamSnackbarTheme.style;
+                final defaults = _StreamSnackbarDefaults(context);
+                final effectiveMargin = (style?.margin ?? defaults.margin).resolve(Directionality.of(context));
+                final (targetAnchor, followerAnchor, offset) = switch (widget.placement) {
+                  StreamSnackbarPopupPlacement.over => (
+                    Alignment.topCenter,
+                    Alignment.bottomCenter,
+                    Offset(0, -effectiveMargin.bottom),
+                  ),
+                  StreamSnackbarPopupPlacement.under => (
+                    Alignment.bottomCenter,
+                    Alignment.topCenter,
+                    Offset(0, effectiveMargin.top),
+                  ),
+                };
 
-                  return Positioned(
-                    left: 0,
-                    top: 0,
-                    child: CompositedTransformFollower(
-                      link: _link,
-                      targetAnchor: targetAnchor,
-                      followerAnchor: followerAnchor,
-                      offset: offset,
-                      showWhenUnlinked: false,
-                      child: _SnackbarTransition(animation: animation, child: child),
-                    ),
-                  );
-                },
-              ),
+                return Positioned(
+                  left: 0,
+                  top: 0,
+                  child: CompositedTransformFollower(
+                    link: _link,
+                    targetAnchor: targetAnchor,
+                    followerAnchor: followerAnchor,
+                    offset: offset,
+                    showWhenUnlinked: false,
+                    child: _SnackbarTransition(animation: animation, child: child),
+                  ),
+                );
+              },
             );
           },
           child: widget.child,
@@ -880,18 +951,19 @@ class _SnackbarScopeMarker extends InheritedWidget {
 /// A page region that shows the snackbars of the enclosing
 /// [StreamSnackbarScope] in place of the scope.
 ///
-/// [builder] receives the snackbar to place, or null when this surface does
-/// not show the scope's snackbars. Every surface not nested in another surface
-/// of the same scope shows the scope's current snackbar. The scope shows it at
-/// its own bottom edge only while it has no surface under it.
+/// [builder] receives the snackbar for the region's bottom and for its top,
+/// each null when there is nothing to show there. Every surface not nested in
+/// another surface of the same scope shows the scope's current snackbar, and
+/// each surface shows those of the popups handed to it. The scope shows its
+/// snackbar at its own bottom edge only while it has no surface under it.
 @internal
 class StreamSnackbarSurface extends StatefulWidget {
   /// Creates a surface that places the scope's snackbar through [builder].
   const StreamSnackbarSurface({super.key, required this.builder});
 
-  /// The builder for the region, given the snackbar to place or null when this
-  /// surface does not show the scope's snackbars.
-  final Widget Function(BuildContext context, Widget? snackbar) builder;
+  /// The builder for the region, given the snackbar to place at its bottom and
+  /// at its top, or null for an edge with nothing to show.
+  final Widget Function(BuildContext context, Widget? snackbar, Widget? topSnackbar) builder;
 
   @override
   State<StreamSnackbarSurface> createState() => _StreamSnackbarSurfaceState();
@@ -905,6 +977,33 @@ class _StreamSnackbarSurfaceState extends State<StreamSnackbarSurface> {
   var _isRoot = false;
   var _flies = false;
   var _updateScheduled = false;
+  var _popupsUpdateScheduled = false;
+
+  // The presenters of the popups that show their snackbars here, by edge.
+  final _popups = <_SnackbarPresenter, _SnackbarEdge>{};
+
+  // Popups join and leave while the tree builds, when this surface can't
+  // rebuild, so it follows them a frame late.
+  void _attachPopup(_SnackbarPresenter presenter, _SnackbarEdge edge) {
+    if (_popups[presenter] == edge) return;
+    _popups[presenter] = edge;
+    _schedulePopupsUpdate();
+  }
+
+  void _detachPopup(_SnackbarPresenter presenter) {
+    if (_popups.remove(presenter) == null) return;
+    _schedulePopupsUpdate();
+  }
+
+  void _schedulePopupsUpdate() {
+    if (_popupsUpdateScheduled) return;
+    _popupsUpdateScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _popupsUpdateScheduled = false;
+      if (mounted) setState(() {});
+    });
+    SchedulerBinding.instance.ensureVisualUpdate();
+  }
 
   @override
   void didChangeDependencies() {
@@ -991,16 +1090,23 @@ class _StreamSnackbarSurfaceState extends State<StreamSnackbarSurface> {
   @override
   Widget build(BuildContext context) {
     final scope = _scope;
-    if (scope == null) return widget.builder(context, null);
+    if (scope == null) return widget.builder(context, null, null);
 
     _flies = _carriesHero();
-    final snackbar = _isRoot
-        ? _SnackbarView(presenter: scope._presenter, builder: _buildInlineSnackbar, flies: _flies)
-        : null;
+    List<_SnackbarPresenter> popupsAt(_SnackbarEdge edge) => [
+      for (final MapEntry(key: presenter, value: popupEdge) in _popups.entries)
+        if (popupEdge == edge) presenter,
+    ];
+    final snackbar = _EdgeSnackbar.orNull(
+      presenters: [if (_isRoot) scope._presenter, ...popupsAt(_SnackbarEdge.bottom)],
+      flying: _flies ? scope._presenter : null,
+    );
+    final topSnackbar = _EdgeSnackbar.orNull(presenters: popupsAt(_SnackbarEdge.top));
 
     return _SnackbarSurfaceMarker(
       scope: scope,
-      child: Builder(builder: (context) => widget.builder(context, snackbar)),
+      surface: this,
+      child: Builder(builder: (context) => widget.builder(context, snackbar, topSnackbar)),
     );
   }
 }
@@ -1035,9 +1141,15 @@ List<Element> _routeEntriesOf(BuildContext context) {
 
 // Marks a subtree covered by a StreamSnackbarSurface of [scope].
 class _SnackbarSurfaceMarker extends InheritedWidget {
-  const _SnackbarSurfaceMarker({required this.scope, required super.child});
+  const _SnackbarSurfaceMarker({required this.scope, required this.surface, required super.child});
 
   final _StreamSnackbarScopeState scope;
+  final _StreamSnackbarSurfaceState surface;
+
+  // The nearest surface above [context], or null outside any surface.
+  static _StreamSnackbarSurfaceState? maybeSurfaceOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<_SnackbarSurfaceMarker>()?.surface;
+  }
 
   // The scope of the nearest surface above [context], or null outside any
   // surface.
@@ -1046,7 +1158,7 @@ class _SnackbarSurfaceMarker extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(_SnackbarSurfaceMarker oldWidget) => scope != oldWidget.scope;
+  bool updateShouldNotify(_SnackbarSurfaceMarker oldWidget) => scope != oldWidget.scope || surface != oldWidget.surface;
 }
 
 // Exposes the messenger to the rendered snackbar so the action button
@@ -1098,6 +1210,17 @@ class _SnackbarPresenter extends ChangeNotifier {
   var _exiting = false;
   var _disposed = false;
 
+  // When the showing snackbar started, so the newest of several presenters at
+  // one edge is the one shown.
+  var _showOrder = 0;
+
+  // Counts snackbars started across all presenters.
+  static var _showCount = 0;
+
+  // Whether the entrance playing is a replay, which neither restarts the
+  // timer nor calls onVisible again.
+  var _replayingEntrance = false;
+
   StreamSnackbarMessenger get messenger => _messenger;
 
   _HostedSnackbar? get showing => _showing;
@@ -1138,6 +1261,10 @@ class _SnackbarPresenter extends ChangeNotifier {
   void _handleAnimationStatus(AnimationStatus status) {
     if (_disposed) return;
     if (status == AnimationStatus.completed) {
+      if (_replayingEntrance) {
+        _replayingEntrance = false;
+        return;
+      }
       _startTimer();
       _showing?.snackbar.props.onVisible?.call();
     }
@@ -1163,6 +1290,8 @@ class _SnackbarPresenter extends ChangeNotifier {
 
     _timer?.cancel();
     _showing = next;
+    _replayingEntrance = false;
+    if (next != null) _showOrder = ++_showCount;
     animation.value = 0;
     notifyListeners();
     if (next == null) return;
@@ -1171,6 +1300,15 @@ class _SnackbarPresenter extends ChangeNotifier {
     } else {
       animation.forward(from: 0);
     }
+  }
+
+  // Plays the entrance of the snackbar showing again, for when it comes back
+  // into view from behind a newer one. Its timer keeps running.
+  void replayEntrance() {
+    if (_showing == null || _exiting || !animation.isCompleted) return;
+    if (_accessibleNavigation()) return;
+    _replayingEntrance = true;
+    animation.forward(from: 0);
   }
 
   void _startTimer() {
@@ -1232,6 +1370,92 @@ class _SnackbarPresenter extends ChangeNotifier {
   }
 }
 
+// The edge of a surface a snackbar shows at.
+enum _SnackbarEdge { bottom, top }
+
+// Shows the newest snackbar any of [presenters] is playing at one edge of a
+// surface. Only [flying] carries a hero across page transitions.
+//
+// A snackbar that comes back from behind a newer one plays its entrance again.
+// Its timer keeps running while it is hidden.
+class _EdgeSnackbar extends StatefulWidget {
+  const _EdgeSnackbar({required this.presenters, this.flying});
+
+  // Null when no presenter can show anything at this edge.
+  static Widget? orNull({required List<_SnackbarPresenter> presenters, _SnackbarPresenter? flying}) {
+    if (presenters.isEmpty) return null;
+    return _EdgeSnackbar(presenters: presenters, flying: flying);
+  }
+
+  final List<_SnackbarPresenter> presenters;
+  final _SnackbarPresenter? flying;
+
+  @override
+  State<_EdgeSnackbar> createState() => _EdgeSnackbarState();
+}
+
+class _EdgeSnackbarState extends State<_EdgeSnackbar> {
+  _SnackbarPresenter? _newest;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final presenter in widget.presenters) {
+      presenter.addListener(_handlePresenterChanged);
+    }
+    _newest = _findNewest();
+  }
+
+  @override
+  void didUpdateWidget(_EdgeSnackbar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    for (final presenter in oldWidget.presenters) {
+      presenter.removeListener(_handlePresenterChanged);
+    }
+    for (final presenter in widget.presenters) {
+      presenter.addListener(_handlePresenterChanged);
+    }
+    _newest = _findNewest();
+  }
+
+  @override
+  void dispose() {
+    for (final presenter in widget.presenters) {
+      presenter.removeListener(_handlePresenterChanged);
+    }
+    super.dispose();
+  }
+
+  _SnackbarPresenter? _findNewest() {
+    _SnackbarPresenter? newest;
+    for (final presenter in widget.presenters) {
+      if (presenter.showing == null) continue;
+      if (newest == null || presenter._showOrder > newest._showOrder) newest = presenter;
+    }
+    return newest;
+  }
+
+  void _handlePresenterChanged() {
+    final newest = _findNewest();
+    if (newest == _newest) return;
+    if (_newest != null) newest?.replayEntrance();
+    setState(() => _newest = newest);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final newest = _newest;
+    if (newest == null) return const SizedBox.shrink();
+    return _SnackbarView(
+      // Keyed so each presenter's snackbar keeps its own element.
+      key: ObjectKey(newest),
+      presenter: newest,
+      builder: _buildInlineSnackbar,
+      flies: identical(newest, widget.flying),
+    );
+  }
+}
+
 // Renders the snackbar a presenter is playing, wrapped by [builder] for
 // positioning.
 //
@@ -1239,7 +1463,7 @@ class _SnackbarPresenter extends ChangeNotifier {
 // during a page transition, rather than one copy fading out as another fades
 // in.
 class _SnackbarView extends StatelessWidget {
-  const _SnackbarView({required this.presenter, required this.builder, this.flies = false});
+  const _SnackbarView({super.key, required this.presenter, required this.builder, this.flies = false});
 
   final _SnackbarPresenter presenter;
   final _SnackbarLayoutBuilder builder;
