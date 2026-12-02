@@ -1043,6 +1043,7 @@ const _rtlIcons = [
   'sidebar',
   'sliders-fill',
   'sparkle',
+  'sparkle-fill',
   'thread',
   'thread-fill',
   'unflag',
