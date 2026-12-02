@@ -16,9 +16,8 @@
 - Added `semanticLabel` to `StreamTextInput`, a screen-reader label that
   replaces `labelText` without changing what is drawn.
 - Added the `fullscreen` icon to `StreamIcons`.
-- Added the `blurOffFill`, `effectsFill`, `fullscreenExit`, `languageFill`,
-  `qrCodeFill` and `unflag` icons to `StreamIcons`.
-- Added the `sparkle` icon to `StreamIcons`.
+- Added the `blurOffFill`, `fullscreenExit`, `languageFill`, `qrCodeFill`,
+  `sparkle`, `sparkleFill` and `unflag` icons to `StreamIcons`.
 - Added `showImage` to `StreamMessageText`, a `StreamMarkdownImagePredicate` that receives each markdown image as a
   `StreamMarkdownImage` and decides whether it is shown as an image.
 - Added `spacing` and `iconSize` to `StreamListTileThemeData`.

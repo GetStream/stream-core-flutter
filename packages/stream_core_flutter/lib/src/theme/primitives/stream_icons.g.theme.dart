@@ -64,7 +64,6 @@ mixin _$StreamIcons {
       delete: t < 0.5 ? a.delete : b.delete,
       download: t < 0.5 ? a.download : b.download,
       edit: t < 0.5 ? a.edit : b.edit,
-      effectsFill: t < 0.5 ? a.effectsFill : b.effectsFill,
       emoji: t < 0.5 ? a.emoji : b.emoji,
       emojiAdd: t < 0.5 ? a.emojiAdd : b.emojiAdd,
       emojiAddFill: t < 0.5 ? a.emojiAddFill : b.emojiAddFill,
@@ -159,6 +158,7 @@ mixin _$StreamIcons {
       sidebar: t < 0.5 ? a.sidebar : b.sidebar,
       slidersFill: t < 0.5 ? a.slidersFill : b.slidersFill,
       sparkle: t < 0.5 ? a.sparkle : b.sparkle,
+      sparkleFill: t < 0.5 ? a.sparkleFill : b.sparkleFill,
       speakerBottomFill: t < 0.5 ? a.speakerBottomFill : b.speakerBottomFill,
       speakerLeftFill: t < 0.5 ? a.speakerLeftFill : b.speakerLeftFill,
       speakerRightFill: t < 0.5 ? a.speakerRightFill : b.speakerRightFill,
@@ -241,7 +241,6 @@ mixin _$StreamIcons {
     IconData? delete,
     IconData? download,
     IconData? edit,
-    IconData? effectsFill,
     IconData? emoji,
     IconData? emojiAdd,
     IconData? emojiAddFill,
@@ -328,6 +327,7 @@ mixin _$StreamIcons {
     IconData? sidebar,
     IconData? slidersFill,
     IconData? sparkle,
+    IconData? sparkleFill,
     IconData? speakerBottomFill,
     IconData? speakerLeftFill,
     IconData? speakerRightFill,
@@ -408,7 +408,6 @@ mixin _$StreamIcons {
       delete: delete ?? _this.delete,
       download: download ?? _this.download,
       edit: edit ?? _this.edit,
-      effectsFill: effectsFill ?? _this.effectsFill,
       emoji: emoji ?? _this.emoji,
       emojiAdd: emojiAdd ?? _this.emojiAdd,
       emojiAddFill: emojiAddFill ?? _this.emojiAddFill,
@@ -497,6 +496,7 @@ mixin _$StreamIcons {
       sidebar: sidebar ?? _this.sidebar,
       slidersFill: slidersFill ?? _this.slidersFill,
       sparkle: sparkle ?? _this.sparkle,
+      sparkleFill: sparkleFill ?? _this.sparkleFill,
       speakerBottomFill: speakerBottomFill ?? _this.speakerBottomFill,
       speakerLeftFill: speakerLeftFill ?? _this.speakerLeftFill,
       speakerRightFill: speakerRightFill ?? _this.speakerRightFill,
@@ -589,7 +589,6 @@ mixin _$StreamIcons {
       delete: other.delete,
       download: other.download,
       edit: other.edit,
-      effectsFill: other.effectsFill,
       emoji: other.emoji,
       emojiAdd: other.emojiAdd,
       emojiAddFill: other.emojiAddFill,
@@ -676,6 +675,7 @@ mixin _$StreamIcons {
       sidebar: other.sidebar,
       slidersFill: other.slidersFill,
       sparkle: other.sparkle,
+      sparkleFill: other.sparkleFill,
       speakerBottomFill: other.speakerBottomFill,
       speakerLeftFill: other.speakerLeftFill,
       speakerRightFill: other.speakerRightFill,
@@ -768,7 +768,6 @@ mixin _$StreamIcons {
         _other.delete == _this.delete &&
         _other.download == _this.download &&
         _other.edit == _this.edit &&
-        _other.effectsFill == _this.effectsFill &&
         _other.emoji == _this.emoji &&
         _other.emojiAdd == _this.emojiAdd &&
         _other.emojiAddFill == _this.emojiAddFill &&
@@ -855,6 +854,7 @@ mixin _$StreamIcons {
         _other.sidebar == _this.sidebar &&
         _other.slidersFill == _this.slidersFill &&
         _other.sparkle == _this.sparkle &&
+        _other.sparkleFill == _this.sparkleFill &&
         _other.speakerBottomFill == _this.speakerBottomFill &&
         _other.speakerLeftFill == _this.speakerLeftFill &&
         _other.speakerRightFill == _this.speakerRightFill &&
@@ -939,7 +939,6 @@ mixin _$StreamIcons {
       _this.delete,
       _this.download,
       _this.edit,
-      _this.effectsFill,
       _this.emoji,
       _this.emojiAdd,
       _this.emojiAddFill,
@@ -1026,6 +1025,7 @@ mixin _$StreamIcons {
       _this.sidebar,
       _this.slidersFill,
       _this.sparkle,
+      _this.sparkleFill,
       _this.speakerBottomFill,
       _this.speakerLeftFill,
       _this.speakerRightFill,
