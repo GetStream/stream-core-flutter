@@ -225,6 +225,7 @@ extension StreamThemeExtension on BuildContext {
 
   /// Returns the [StreamModalHeaderThemeData] from the nearest ancestor.
   StreamModalHeaderThemeData get streamModalHeaderTheme => StreamModalHeaderTheme.of(this);
+
   /// Returns the [StreamModalWindowThemeData] from the nearest ancestor.
   StreamModalWindowThemeData get streamModalWindowTheme => StreamModalWindowTheme.of(this);
 

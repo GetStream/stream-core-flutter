@@ -19,6 +19,7 @@ Future<void> _pump(
   Widget child, {
   StreamModalWindowThemeData? modalWindowTheme,
   StreamModalDialogThemeData? modalDialogTheme,
+  StreamModalHeaderThemeData? modalHeaderTheme,
 }) async {
   tester.view.physicalSize = const Size(1024, 768);
   tester.view.devicePixelRatio = 1;
@@ -27,7 +28,13 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       theme: ThemeData(
-        extensions: [StreamTheme(modalWindowTheme: modalWindowTheme, modalDialogTheme: modalDialogTheme)],
+        extensions: [
+          StreamTheme(
+            modalWindowTheme: modalWindowTheme,
+            modalDialogTheme: modalDialogTheme,
+            modalHeaderTheme: modalHeaderTheme,
+          ),
+        ],
       ),
       home: Material(child: child),
     ),
@@ -230,12 +237,12 @@ void main() {
       expect(tester.getSize(_surfaceMaterial()), const Size(600, 400));
     });
 
-    testWidgets('the header title style comes from the dialog theme', (tester) async {
+    testWidgets('the header title style comes from the modal header theme', (tester) async {
       await _pump(
         tester,
         StreamModalWindow(tabs: _tabs()),
-        modalDialogTheme: const StreamModalDialogThemeData(
-          headerStyle: StreamModalDialogHeaderStyle(titleTextStyle: TextStyle(fontSize: 30)),
+        modalHeaderTheme: const StreamModalHeaderThemeData(
+          style: StreamModalHeaderStyle(titleTextStyle: TextStyle(fontSize: 30)),
         ),
       );
 

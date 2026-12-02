@@ -370,7 +370,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _this.modalHeaderTheme,
         other.modalHeaderTheme,
         t,
-      ),
+      )!,
       modalWindowTheme: StreamModalWindowThemeData.lerp(
         _this.modalWindowTheme,
         other.modalWindowTheme,

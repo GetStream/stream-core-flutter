@@ -628,6 +628,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
 
   /// The modal header theme for this theme.
   final StreamModalHeaderThemeData modalHeaderTheme;
+
   /// The modal window theme for this theme.
   final StreamModalWindowThemeData modalWindowTheme;
 

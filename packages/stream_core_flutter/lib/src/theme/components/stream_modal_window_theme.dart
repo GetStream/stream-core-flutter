@@ -6,6 +6,7 @@ import '../../components/dialog/stream_modal_window.dart';
 import '../stream_theme.dart';
 import 'stream_list_tile_theme.dart';
 import 'stream_modal_dialog_theme.dart';
+import 'stream_modal_header_theme.dart';
 
 part 'stream_modal_window_theme.g.theme.dart';
 
@@ -36,8 +37,8 @@ part 'stream_modal_window_theme.g.theme.dart';
 ///
 ///  * [StreamModalWindowThemeData], which describes the modal window theme.
 ///  * [StreamModalWindow], the widget affected by this theme.
-///  * [StreamModalDialogTheme], which themes the surface and the header the
-///    window shares with [StreamModalDialog].
+///  * [StreamModalDialogTheme] and [StreamModalHeaderTheme], which theme the
+///    surface and the header the window shares with [StreamModalDialog].
 @experimental
 class StreamModalWindowTheme extends InheritedTheme {
   /// Creates a modal window theme that controls descendant modal windows.
@@ -72,8 +73,9 @@ class StreamModalWindowTheme extends InheritedTheme {
 /// Theme data for customizing [StreamModalWindow] widgets.
 ///
 /// The window is drawn on the same surface and under the same header as a
-/// [StreamModalDialog], so its surface color, shape, elevation, inset padding,
-/// constraints and header style come from [StreamModalDialogThemeData]. This
+/// [StreamModalDialog], so its surface color, shape, elevation, inset padding
+/// and constraints come from [StreamModalDialogThemeData], and its header
+/// style from [StreamModalHeaderThemeData]. This
 /// theme covers only what the window adds: its sidebar of tabs and the area
 /// the selected tab is drawn in.
 ///
