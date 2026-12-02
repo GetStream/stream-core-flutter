@@ -25,6 +25,7 @@
 
 ### 🐛 Bug Fixes
 
+- Fixed 44 `StreamIcons`, such as `copy`, `edit`, `link` and `thread`, not mirroring in right-to-left layouts.
 - Fixed component text ignoring the app's font family (`ThemeData.fontFamily`).
 - Fixed `StreamSheet` painting lighter than `backgroundElevation1` in dark mode under Material 3.
 - Fixed `StreamNetworkImage`, and so `StreamAvatar`, decoding images at full size instead of at the size shown,
