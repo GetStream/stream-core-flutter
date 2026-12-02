@@ -171,13 +171,10 @@ class StreamSnackbarMessenger extends ChangeNotifier {
     return hosted.controller;
   }
 
-  // A current snackbar with an action that stays until dismissed, such as an
-  // error with a retry, gives way only to another that stays.
   bool _canReplaceCurrentWith(StreamSnackbar snackbar) {
-    final current = currentSnackbar?.props;
+    final current = currentSnackbar;
     if (current == null) return true;
-    if (current.action == null || !_isPersistent(current)) return true;
-    return _isPersistent(snackbar.props);
+    return _canReplace(current.props, snackbar.props);
   }
 
   /// Dismisses the currently-displayed snackbar with the exit animation.
@@ -278,6 +275,13 @@ class StreamSnackbarMessenger extends ChangeNotifier {
     if (_queue.remove(hosted)) {
       if (!hosted.completer.isCompleted) hosted.completer.complete(reason);
     }
+  }
+
+  // Removes [hosted] without an exit animation, wherever it is in the queue.
+  void _remove(_HostedSnackbar hosted, StreamSnackbarClosedReason reason) {
+    if (!_queue.remove(hosted)) return;
+    if (!hosted.completer.isCompleted) hosted.completer.complete(reason);
+    notifyListeners();
   }
 
   // Pops the head of the queue and completes its future. Called by the
@@ -427,10 +431,10 @@ enum StreamSnackbarPopupPlacement {
 /// in between, hands its snackbars to that scaffold. The scaffold shows them
 /// above its bottom and bottom accessory for
 /// [StreamSnackbarPopupPlacement.over], and below its app bar for
-/// [StreamSnackbarPopupPlacement.under]. At each edge the newest snackbar
-/// shows, whether it came from the scope or a popup, and one hidden behind it
-/// keeps counting down its duration. Create the popup with
-/// [withState] to keep its snackbars next to [child].
+/// [StreamSnackbarPopupPlacement.under]. At each edge a newer snackbar, from
+/// the scope or a popup, removes the one showing, unless that one has an action
+/// and stays until dismissed; then the newer one is removed. Create the popup
+/// with [withState] to keep its snackbars next to [child].
 ///
 /// {@tool snippet}
 ///
@@ -1231,10 +1235,6 @@ class _SnackbarPresenter extends ChangeNotifier {
   // Counts snackbars started across all presenters.
   static var _showCount = 0;
 
-  // Whether the entrance playing is a replay, which neither restarts the
-  // timer nor calls onVisible again.
-  var _replayingEntrance = false;
-
   StreamSnackbarMessenger get messenger => _messenger;
 
   _HostedSnackbar? get showing => _showing;
@@ -1275,10 +1275,6 @@ class _SnackbarPresenter extends ChangeNotifier {
   void _handleAnimationStatus(AnimationStatus status) {
     if (_disposed) return;
     if (status == AnimationStatus.completed) {
-      if (_replayingEntrance) {
-        _replayingEntrance = false;
-        return;
-      }
       _startTimer();
       _showing?.snackbar.props.onVisible?.call();
     }
@@ -1304,7 +1300,6 @@ class _SnackbarPresenter extends ChangeNotifier {
 
     _timer?.cancel();
     _showing = next;
-    _replayingEntrance = false;
     if (next != null) _showOrder = ++_showCount;
     animation.value = 0;
     notifyListeners();
@@ -1314,15 +1309,6 @@ class _SnackbarPresenter extends ChangeNotifier {
     } else {
       animation.forward(from: 0);
     }
-  }
-
-  // Plays the entrance of the snackbar showing again, for when it comes back
-  // into view from behind a newer one. Its timer keeps running.
-  void replayEntrance() {
-    if (_showing == null || _exiting || !animation.isCompleted) return;
-    if (_accessibleNavigation()) return;
-    _replayingEntrance = true;
-    animation.forward(from: 0);
   }
 
   void _startTimer() {
@@ -1387,11 +1373,9 @@ class _SnackbarPresenter extends ChangeNotifier {
 // The edge of a surface a snackbar shows at.
 enum _SnackbarEdge { bottom, top }
 
-// Shows the newest snackbar any of [presenters] is playing at one edge of a
-// surface. Only [flying] carries a hero across page transitions.
-//
-// A snackbar that comes back from behind a newer one plays its entrance again.
-// Its timer keeps running while it is hidden.
+// Shows one snackbar at an edge of a surface for all [presenters]. A newer
+// snackbar removes the one showing, unless [_canReplace] keeps it; then the
+// newer one is removed. Only [flying] carries a hero across page transitions.
 class _EdgeSnackbar extends StatefulWidget {
   const _EdgeSnackbar({required this.presenters, this.flying});
 
@@ -1410,6 +1394,7 @@ class _EdgeSnackbar extends StatefulWidget {
 
 class _EdgeSnackbarState extends State<_EdgeSnackbar> {
   _SnackbarPresenter? _newest;
+  _HostedSnackbar? _newestShowing;
 
   @override
   void initState() {
@@ -1418,6 +1403,7 @@ class _EdgeSnackbarState extends State<_EdgeSnackbar> {
       presenter.addListener(_handlePresenterChanged);
     }
     _newest = _findNewest();
+    _newestShowing = _newest?.showing;
   }
 
   @override
@@ -1430,6 +1416,7 @@ class _EdgeSnackbarState extends State<_EdgeSnackbar> {
       presenter.addListener(_handlePresenterChanged);
     }
     _newest = _findNewest();
+    _newestShowing = _newest?.showing;
   }
 
   @override
@@ -1451,9 +1438,27 @@ class _EdgeSnackbarState extends State<_EdgeSnackbar> {
 
   void _handlePresenterChanged() {
     final newest = _findNewest();
-    if (newest == _newest) return;
-    if (_newest != null) newest?.replayEntrance();
-    setState(() => _newest = newest);
+    final showing = newest?.showing;
+    if (newest == _newest && identical(showing, _newestShowing)) return;
+    _newestShowing = showing;
+    if (newest != _newest) setState(() => _newest = newest);
+    // Deferred: removing notifies the messengers, which are notifying now.
+    if (newest != null) scheduleMicrotask(() => _settleEdge(newest));
+  }
+
+  void _settleEdge(_SnackbarPresenter newest) {
+    final next = newest.showing;
+    if (next == null) return;
+    for (final presenter in widget.presenters) {
+      final current = presenter.showing;
+      if (identical(presenter, newest) || current == null || presenter._exiting) continue;
+      if (_canReplace(current.snackbar.props, next.snackbar.props)) {
+        presenter.messenger._remove(current, .remove);
+      } else {
+        newest.messenger._remove(next, .remove);
+        return;
+      }
+    }
   }
 
   @override
@@ -1576,6 +1581,13 @@ const _exitDuration = Duration(milliseconds: 250);
 const _fadeCurve = Interval(0.4, 0.6, curve: Curves.easeInCirc);
 
 bool _isPersistent(StreamSnackbarProps props) => _resolveDuration(props) == _persistentDuration;
+
+// A snackbar with an action that stays until dismissed, such as an error with
+// a retry, gives way only to another that stays.
+bool _canReplace(StreamSnackbarProps current, StreamSnackbarProps next) {
+  if (current.action == null || !_isPersistent(current)) return true;
+  return _isPersistent(next);
+}
 
 Duration _resolveDuration(StreamSnackbarProps props) {
   final explicit = props.duration;

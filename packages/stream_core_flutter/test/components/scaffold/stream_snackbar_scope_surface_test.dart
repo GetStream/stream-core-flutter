@@ -267,7 +267,32 @@ void main() {
     expect(_paintedCopies(tester, 'Composer'), 0);
   });
 
-  testWidgets("StreamScaffold shows a scope snackbar again once a popup's newer one closes", (tester) async {
+  testWidgets("StreamScaffold removes a scope snackbar once a popup's newer one shows", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    StreamSnackbarClosedReason? pageClosedReason;
+    final page = StreamSnackbarMessenger.of(bodyKey.currentContext!).show(
+      StreamSnackbar(message: const Text('Page')),
+    );
+    unawaited(page.closed.then((reason) => pageClosedReason = reason));
+    await tester.pumpAndSettle();
+    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
+    await tester.pumpAndSettle();
+
+    expect(pageClosedReason, StreamSnackbarClosedReason.remove);
+  });
+
+  testWidgets("StreamScaffold does not show a replaced scope snackbar again once the popup's closes", (tester) async {
     final bodyKey = GlobalKey();
     final popupKey = GlobalKey();
 
@@ -289,13 +314,12 @@ void main() {
     popupMessenger.removeCurrent();
     await tester.pumpAndSettle();
 
-    expect(_paintedCopies(tester, 'Page'), 1);
+    expect(_paintedCopies(tester, 'Page'), 0);
   });
 
-  testWidgets("StreamScaffold fades a scope snackbar back in once a popup's newer one closes", (tester) async {
+  testWidgets('a scope snackbar replaced during its entrance never reports it was visible', (tester) async {
     final bodyKey = GlobalKey();
     final popupKey = GlobalKey();
-    final visible = <String>[];
 
     await _pumpApp(
       tester,
@@ -306,23 +330,78 @@ void main() {
         ),
       ),
     );
-    final page = StreamSnackbar(message: const Text('Page'), onVisible: () => visible.add('Page'));
-    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(page);
+    final visible = <String>[];
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(
+      StreamSnackbar(message: const Text('Page'), onVisible: () => visible.add('Page')),
+    );
+    await tester.pump();
+    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
+    await tester.pumpAndSettle();
+
+    expect(visible, isEmpty);
+  });
+
+  testWidgets("StreamScaffold keeps a scope snackbar with a retry over a popup's queued ones", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(
+      StreamSnackbar(
+        message: const Text('Failed'),
+        variant: StreamSnackbarVariant.error,
+        action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
+      ),
+    );
     await tester.pumpAndSettle();
     final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
-    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
+    popupMessenger.show(StreamSnackbar(message: const Text('First')), replace: false);
+    popupMessenger.show(StreamSnackbar(message: const Text('Second')), replace: false);
     await tester.pumpAndSettle();
 
-    popupMessenger.removeCurrent();
-    while (find.text('Composer').evaluate().isNotEmpty) {
-      await tester.pump(const Duration(milliseconds: 16));
-    }
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(_paintedOpacity(tester, 'Page'), lessThan(1));
+    expect(_paintedCopies(tester, 'Failed'), 1);
+    expect(_paintedCopies(tester, 'Second'), 0);
+  });
 
+  testWidgets("StreamScaffold keeps a scope snackbar with a retry over a popup's newer one", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(
+      StreamSnackbar(
+        message: const Text('Failed'),
+        variant: StreamSnackbarVariant.error,
+        action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(_paintedOpacity(tester, 'Page'), 1);
-    expect(visible, ['Page']);
+    StreamSnackbarClosedReason? composerClosedReason;
+    final composer = StreamSnackbarMessenger.of(popupKey.currentContext!).show(
+      StreamSnackbar(message: const Text('Composer')),
+    );
+    unawaited(composer.closed.then((reason) => composerClosedReason = reason));
+    await tester.pumpAndSettle();
+
+    expect(_paintedCopies(tester, 'Failed'), 1);
+    expect(_paintedCopies(tester, 'Composer'), 0);
+    expect(composerClosedReason, StreamSnackbarClosedReason.remove);
   });
 
   testWidgets("a popup's snackbar does not show on a page pushed over its StreamScaffold", (tester) async {
@@ -794,13 +873,6 @@ Rect _snackbarRect(WidgetTester tester, [String text = _kMessage]) {
   final snackbars = find.ancestor(of: find.text(text), matching: find.byType(StreamSnackbar));
   final painted = snackbars.evaluate().where((element) => _isPainted(element.renderObject!));
   return tester.getRect(find.byElementPredicate(painted.contains));
-}
-
-// The opacity of the painted copy of the snackbar with [text].
-double _paintedOpacity(WidgetTester tester, String text) {
-  final fades = find.ancestor(of: find.text(text), matching: find.byType(FadeTransition));
-  final painted = fades.evaluate().where((element) => _isPainted(element.renderObject!));
-  return (painted.first.widget as FadeTransition).opacity.value;
 }
 
 Rect _rectOf(WidgetTester tester, GlobalKey key) => tester.getRect(find.byKey(key));
