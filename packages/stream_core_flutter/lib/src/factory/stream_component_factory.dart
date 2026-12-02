@@ -27,6 +27,7 @@ import '../components/common/stream_skeleton_loading.dart';
 import '../components/common/stream_text_input.dart';
 import '../components/common/stream_typing_indicator_dots.dart';
 import '../components/context_menu/stream_context_menu_action.dart';
+import '../components/context_menu/stream_context_menu_anchor.dart';
 import '../components/context_menu/stream_context_menu_heading.dart';
 import '../components/controls/stream_command_chip.dart';
 import '../components/controls/stream_emoji_chip.dart';
@@ -203,6 +204,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     StreamComponentBuilder<StreamCheckboxProps>? checkbox,
     StreamComponentBuilder<StreamCommandChipProps>? commandChip,
     StreamComponentBuilder<StreamContextMenuActionProps>? contextMenuAction,
+    StreamComponentBuilder<StreamContextMenuAnchorProps>? contextMenuAnchor,
     StreamComponentBuilder<StreamContextMenuHeadingProps>? contextMenuHeading,
     StreamComponentBuilder<StreamEmojiProps>? emoji,
     StreamComponentBuilder<StreamEmojiButtonProps>? emojiButton,
@@ -268,6 +270,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
       checkbox: checkbox,
       commandChip: commandChip,
       contextMenuAction: contextMenuAction,
+      contextMenuAnchor: contextMenuAnchor,
       contextMenuHeading: contextMenuHeading,
       emoji: emoji,
       emojiButton: emojiButton,
@@ -334,6 +337,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     required this.checkbox,
     required this.commandChip,
     required this.contextMenuAction,
+    required this.contextMenuAnchor,
     required this.contextMenuHeading,
     required this.emoji,
     required this.emojiButton,
@@ -468,6 +472,11 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
   ///
   /// When null, [StreamContextMenuAction] uses [DefaultStreamContextMenuAction].
   final StreamComponentBuilder<StreamContextMenuActionProps>? contextMenuAction;
+
+  /// Custom builder for context menu anchor widgets.
+  ///
+  /// When null, [StreamContextMenuAnchor] uses [DefaultStreamContextMenuAnchor].
+  final StreamComponentBuilder<StreamContextMenuAnchorProps>? contextMenuAnchor;
 
   /// Custom builder for context menu heading widgets.
   ///
