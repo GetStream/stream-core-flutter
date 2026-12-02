@@ -65,6 +65,11 @@ runs:
           exit 0
         fi
         stale=$(sed -n "s|^$dest/||p" "$deployed" | { grep -vE '^(beta|pr)/' || true; } | LC_ALL=C sort | LC_ALL=C comm -13 "$built" -)
+        wildcards=$(grep -E '[][*?]' <<< "$stale" || true)
+        if [[ -n $wildcards ]]; then
+          echo "::warning::Not removing stale files whose names gcloud would read as wildcards: $(tr '\n' ' ' <<< "$wildcards")"
+          stale=$(grep -vE '[][*?]' <<< "$stale" || true)
+        fi
         if [[ -n $stale ]]; then
           echo "Removing $(wc -l <<< "$stale" | tr -d ' ') file(s) the build no longer has"
           sed "s|^|$dest/|" <<< "$stale" | gcloud storage rm --read-paths-from-stdin \
