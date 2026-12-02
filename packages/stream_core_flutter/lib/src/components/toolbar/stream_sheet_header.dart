@@ -8,10 +8,12 @@ import '../../theme/semantics/stream_color_scheme.dart';
 import '../../theme/semantics/stream_text_theme.dart';
 import '../../theme/stream_theme_extensions.dart';
 import '../buttons/stream_button.dart';
+import '../dialog/stream_modal_dialog.dart';
+import '../dialog/stream_modal_header.dart';
 import '../sheet/stream_sheet.dart';
 import 'stream_toolbar.dart';
 
-/// A header for bottom sheets, modals, and dialogs in the Stream design
+/// A header for bottom sheets and full-screen modals in the Stream design
 /// system.
 ///
 /// [StreamSheetHeader] arranges an optional centered [title] (and optional
@@ -45,8 +47,9 @@ import 'stream_toolbar.dart';
 ///
 /// The drag handle shown on iOS-style bottom sheets is intentionally *not*
 /// part of this widget — the sheet itself owns that affordance, which
-/// keeps this header usable for non-sheet surfaces (full-page modals,
-/// dialog headers).
+/// keeps this header usable for non-sheet surfaces such as full-page
+/// modals. A [StreamModalDialog] has its own header,
+/// [StreamModalHeader].
 ///
 /// {@tool snippet}
 ///
@@ -86,6 +89,7 @@ import 'stream_toolbar.dart';
 ///  * [StreamSheetHeaderThemeData], for customizing appearance globally.
 ///  * [StreamSheetHeaderTheme], for overriding theme in a subtree.
 ///  * [StreamAppBar], the equivalent for top-level screen chrome.
+///  * [StreamModalHeader], the equivalent for a [StreamModalDialog].
 ///  * [DefaultStreamSheetHeader], the default visual implementation.
 class StreamSheetHeader extends StatelessWidget implements PreferredSizeWidget {
   /// Creates a Stream sheet header.
