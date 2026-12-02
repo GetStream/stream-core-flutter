@@ -57,7 +57,8 @@ import '../toolbar/stream_app_bar.dart';
 /// above [bottom] and [bottomAccessory], and above the on-screen keyboard while
 /// [resizeToAvoidBottomInset] is true. A scaffold nested in another scaffold
 /// under the same scope leaves them to the outer one, while scaffolds side by
-/// side each show them.
+/// side each show them. For where a `StreamSnackbarPopup` inside the scaffold
+/// shows its snackbars, see [StreamSnackbarPopup].
 ///
 /// ## Drawer support
 ///
@@ -265,11 +266,12 @@ class StreamScaffold extends StatelessWidget {
       extendBody: true,
       extendBodyBehindAppBar: appBarFloating,
       body: StreamSnackbarSurface(
-        builder: (context, snackbar) => _StreamScaffoldBody(
+        builder: (context, snackbar, topSnackbar) => _StreamScaffoldBody(
           bottomFloating: bottomFloating,
           bottom: bottom,
           bottomAccessory: bottomAccessory,
           snackbar: snackbar,
+          topSnackbar: topSnackbar,
           child: body,
         ),
       ),
@@ -278,7 +280,7 @@ class StreamScaffold extends StatelessWidget {
 }
 
 // Layout slot identifiers, named after the scaffold's properties.
-enum _Slot { body, bottom, bottomAccessory, snackbar }
+enum _Slot { body, bottom, bottomAccessory, snackbar, topSnackbar }
 
 // Custom BoxConstraints that carries the body's bottom inset so a
 // LayoutBuilder inside the body can read it synchronously within the same
@@ -309,7 +311,7 @@ class _BodyBoxConstraints extends BoxConstraints {
   int get hashCode => Object.hash(super.hashCode, bottomInset);
 }
 
-// Lays the body out with its bottom, bottom accessory and snackbar.
+// Lays the body out with its bottom, bottom accessory and snackbars.
 //
 // The bottom never goes in the Scaffold's bottomNavigationBar slot: that slot
 // is not lifted above the on-screen keyboard on Android and would hide a
@@ -320,6 +322,7 @@ class _StreamScaffoldBody extends StatelessWidget {
     required this.bottom,
     required this.bottomAccessory,
     required this.snackbar,
+    required this.topSnackbar,
     required this.child,
   });
 
@@ -327,6 +330,7 @@ class _StreamScaffoldBody extends StatelessWidget {
   final Widget? bottom;
   final Widget? bottomAccessory;
   final Widget? snackbar;
+  final Widget? topSnackbar;
   final Widget child;
 
   @override
@@ -334,12 +338,15 @@ class _StreamScaffoldBody extends StatelessWidget {
     final bottom = this.bottom;
     final bottomAccessory = this.bottomAccessory;
     final snackbar = this.snackbar;
+    final topSnackbar = this.topSnackbar;
     final isDocked = bottom != null && !bottomFloating;
+    final padding = MediaQuery.paddingOf(context);
 
     return CustomMultiChildLayout(
       delegate: _StreamScaffoldLayout(
         bottomFloating: bottomFloating,
-        systemBottomInset: MediaQuery.paddingOf(context).bottom,
+        systemBottomInset: padding.bottom,
+        topInset: padding.top,
         accessoryGap: context.streamSpacing.md,
       ),
       children: [
@@ -370,6 +377,16 @@ class _StreamScaffoldBody extends StatelessWidget {
               removeTop: true,
               removeBottom: true,
               child: snackbar,
+            ),
+          ),
+        if (topSnackbar != null)
+          LayoutId(
+            id: _Slot.topSnackbar,
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              removeBottom: true,
+              child: topSnackbar,
             ),
           ),
       ],
@@ -413,16 +430,21 @@ class _BodyInsets extends StatelessWidget {
 }
 
 // Lays out the bottom, then the bottom accessory resting on it, then the body
-// inset by both, then the snackbar resting on the accessory, in a single pass.
+// inset by both, then the snackbars: one at the top inset and one resting on
+// the accessory, in a single pass.
 class _StreamScaffoldLayout extends MultiChildLayoutDelegate {
   _StreamScaffoldLayout({
     required this.bottomFloating,
     required this.systemBottomInset,
+    required this.topInset,
     required this.accessoryGap,
   });
 
   final bool bottomFloating;
   final double systemBottomInset;
+  // Where the body's content starts: below a floating app bar, or the top
+  // safe area.
+  final double topInset;
   final double accessoryGap;
 
   // The constraints the region was given, recorded for a body without a
@@ -490,6 +512,11 @@ class _StreamScaffoldLayout extends MultiChildLayoutDelegate {
     layoutChild(_Slot.body, bodyConstraints);
     positionChild(_Slot.body, Offset.zero);
 
+    if (hasChild(_Slot.topSnackbar)) {
+      layoutChild(_Slot.topSnackbar, BoxConstraints.tightFor(width: size.width));
+      positionChild(_Slot.topSnackbar, Offset(0, topInset));
+    }
+
     if (!hasChild(_Slot.snackbar)) return;
     final snackbarSize = layoutChild(_Slot.snackbar, BoxConstraints.tightFor(width: size.width));
     final snackbarTop = restLine - accessoryHeight - snackbarSize.height;
@@ -518,6 +545,7 @@ class _StreamScaffoldLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_StreamScaffoldLayout oldDelegate) {
     return bottomFloating != oldDelegate.bottomFloating ||
         systemBottomInset != oldDelegate.systemBottomInset ||
+        topInset != oldDelegate.topInset ||
         accessoryGap != oldDelegate.accessoryGap;
   }
 }
