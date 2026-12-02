@@ -45,16 +45,18 @@ Widget buildStreamModalWindowPlayground(BuildContext context) {
     description: 'Limit the window to 480 wide, below the 560 at which the sidebar collapses to icons with tooltips.',
   );
 
-  final collapsed = context.knobs.object.dropdown<bool?>(
+  // Widgetbook's dropdown can't hold null, so the three states of `collapsed`
+  // go through an enum.
+  final collapsed = switch (context.knobs.object.dropdown<_Collapsed>(
     label: 'Collapsed',
-    options: const [null, true, false],
-    labelBuilder: (option) => switch (option) {
-      null => 'By width',
-      true => 'Icons only',
-      false => 'Icons and labels',
-    },
+    options: _Collapsed.values,
+    labelBuilder: (option) => option.label,
     description: 'Whether the sidebar shows only icons. By width, it collapses below 560.',
-  );
+  )) {
+    _Collapsed.byWidth => null,
+    _Collapsed.iconsOnly => true,
+    _Collapsed.iconsAndLabels => false,
+  };
 
   Widget buildWindow(BuildContext context) {
     final icons = context.streamIcons;
@@ -138,6 +140,16 @@ Widget buildStreamModalWindowShowcase(BuildContext context) {
 // =============================================================================
 // Shared Widgets
 // =============================================================================
+
+enum _Collapsed {
+  byWidth('By width'),
+  iconsOnly('Icons only'),
+  iconsAndLabels('Icons and labels');
+
+  const _Collapsed(this.label);
+
+  final String label;
+}
 
 typedef _TabSpec = ({IconData Function(StreamIcons icons) icon, String label, String longLabel});
 
