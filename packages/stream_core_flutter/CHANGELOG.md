@@ -11,11 +11,15 @@
 - Added `bottomAccessory` to `StreamScaffold`, a widget that floats over the body right above `bottom`.
 - Added `StreamRadioButton<T>`, used under a `RadioGroup<T>`, `StreamRadioIndicator` for rows that own
   the tap, and `StreamRadioButtonTheme` to `video.dart`.
+- Added `StreamAdaptiveMenuAnchor` and `StreamAdaptiveMenuAnchorTheme`, which present menu sections as an
+  anchored menu on desktop and web and as a bottom sheet on Android and iOS, to `video.dart`.
 - Added `StreamContextMenuHeading`, a section heading for `StreamContextMenu`, and
   `StreamContextMenuHeadingTheme` to `video.dart`.
 - Added `StreamContextMenuAnchor` and `StreamContextMenuAnchorTheme`, which open a
   `StreamContextMenu` from an anchor widget the way `MenuAnchor` does, to `video.dart`.
 - Added `side` to `StreamContextMenuActionStyle`. A focused `StreamContextMenuAction` now shows a focus ring.
+- Added `selected` to `StreamContextMenuAction`. A `StreamContextMenuAction` with no `onTap` and
+  `closeOnActivate: false` is now plain content: not focusable and not a button.
 - Added `StreamModalDialog`, `StreamModalHeader`, `showStreamModalDialog`, `StreamBlurScrim`,
   `StreamModalDialogTheme` and `StreamModalHeaderTheme`, a centered modal with a header and footer over a blurred
   scrim, to `video.dart`.
