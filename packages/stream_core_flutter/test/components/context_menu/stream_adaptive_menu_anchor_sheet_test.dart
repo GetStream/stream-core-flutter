@@ -44,7 +44,7 @@ void main() {
         menuTheme: StreamAdaptiveMenuAnchorThemeData(
           style: StreamAdaptiveMenuAnchorStyle(
             sheetTileStyle: StreamListTileThemeData(
-              contentPadding: EdgeInsets.symmetric(vertical: 8),
+              contentPadding: EdgeInsets.symmetric(vertical: 12),
             ),
           ),
         ),
@@ -70,7 +70,7 @@ void main() {
           data: StreamAdaptiveMenuAnchorThemeData(
             style: StreamAdaptiveMenuAnchorStyle(
               sheetTileStyle: StreamListTileThemeData(
-                contentPadding: EdgeInsets.symmetric(vertical: 8),
+                contentPadding: EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),

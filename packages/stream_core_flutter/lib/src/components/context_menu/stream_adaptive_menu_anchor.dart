@@ -722,10 +722,11 @@ class _StreamAdaptiveMenuAnchorStyleDefaults extends StreamAdaptiveMenuAnchorSty
   @override
   double get menuGap => _spacing.xs;
 
-  // A 40 tall tile plus spacing.xxs above and below makes a 48 tall row.
+  // The list tile's default padding around its 32 minimum makes a 48 tall
+  // row; setting it here keeps the rows 48 under an app list tile theme.
   @override
   StreamListTileThemeData get sheetTileStyle => StreamListTileThemeData(
-    contentPadding: EdgeInsets.symmetric(horizontal: _spacing.sm, vertical: _spacing.xxs),
+    contentPadding: EdgeInsets.symmetric(horizontal: _spacing.sm, vertical: _spacing.xs),
   );
 
   @override

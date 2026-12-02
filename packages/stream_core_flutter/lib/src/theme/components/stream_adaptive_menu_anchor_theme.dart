@@ -146,7 +146,7 @@ class StreamAdaptiveMenuAnchorStyle with _$StreamAdaptiveMenuAnchorStyle {
   /// The style of the bottom sheet's rows.
   ///
   /// Merged over the app's list tile theme. Its padding defaults to
-  /// [StreamSpacing.sm] horizontally and [StreamSpacing.xxs] vertically.
+  /// [StreamSpacing.sm] horizontally and [StreamSpacing.xs] vertically.
   final StreamListTileThemeData? sheetTileStyle;
 
   /// The style of the bottom sheet's section headings.
