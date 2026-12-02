@@ -355,7 +355,9 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
   @override
   void didUpdateWidget(DefaultStreamAdaptiveMenuAnchor oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (identical(oldWidget.props.sections, _props.sections)) return;
+    // An open sheet reads the props as it builds, so any change to them, such
+    // as a new title or rows whose callbacks read new state, rebuilds it.
+    if (_sheetRoute == null || identical(oldWidget.props, _props)) return;
 
     // The sheet is built elsewhere in the tree, so it is told after this frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -439,26 +441,33 @@ class _DefaultStreamAdaptiveMenuAnchorState extends State<DefaultStreamAdaptiveM
     setState(() => _isOpen = true);
     // On a folded window, the sheet goes to the half the anchor is in.
     final box = context.findRenderObject() as RenderBox?;
-    await showStreamSheet<void>(
+    final navigator = Navigator.of(context);
+    final closed = showStreamSheet<void>(
       context: context,
       isDismissible: true,
       anchorPoint: box?.localToGlobal(box.size.center(Offset.zero)),
-      builder: (context, scrollController) {
-        _sheetRoute ??= ModalRoute.of(context);
-        return ListenableBuilder(
-          listenable: _revision,
-          builder: (context, _) => _MenuSheet(
-            title: _props.title,
-            sections: _props.sections,
-            scrollController: scrollController,
-            controller: this,
-            isCollapsed: _isCollapsed,
-            onToggleCollapsed: _toggleCollapsed,
-            onSelected: _select,
-          ),
-        );
-      },
+      builder: (context, scrollController) => ListenableBuilder(
+        listenable: _revision,
+        builder: (context, _) => _MenuSheet(
+          title: _props.title,
+          sections: _props.sections,
+          scrollController: scrollController,
+          controller: this,
+          isCollapsed: _isCollapsed,
+          onToggleCollapsed: _toggleCollapsed,
+          onSelected: _select,
+        ),
+      ),
     );
+    // showStreamSheet pushes the sheet synchronously, so it is the navigator's
+    // top route now, before it first builds. Capturing it here lets close()
+    // and dispose() reach a sheet that hasn't built yet. A predicate that
+    // accepts the first route it sees pops nothing.
+    navigator.popUntil((route) {
+      _sheetRoute = route;
+      return true;
+    });
+    await closed;
     _sheetRoute = null;
     if (mounted) setState(() => _isOpen = false);
   }

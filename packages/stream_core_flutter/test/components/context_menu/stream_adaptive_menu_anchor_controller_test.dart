@@ -87,6 +87,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('close right after open, before the sheet builds, leaves no sheet', (tester) async {
+    late StreamAdaptiveMenuController controller;
+    await tester.pumpWidget(MenuTestApp(child: TestMenu(onController: (c) => controller = c)));
+
+    controller
+      ..open()
+      ..close();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StreamListTile), findsNothing);
+    expect(controller.isOpen, isFalse);
+  });
+
+  testWidgets('removing the anchor before its sheet builds removes the sheet', (tester) async {
+    late StreamAdaptiveMenuController controller;
+    await tester.pumpWidget(MenuTestApp(child: TestMenu(onController: (c) => controller = c)));
+
+    controller.open();
+    await tester.pumpWidget(const MenuTestApp(child: SizedBox()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(StreamListTile), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an open sheet follows a new title', (tester) async {
+    late StateSetter setTitle;
+    var title = 'Microphone';
+    await tester.pumpWidget(
+      MenuTestApp(
+        child: StatefulBuilder(
+          builder: (context, setState) {
+            setTitle = setState;
+            return StreamAdaptiveMenuAnchor(
+              title: title,
+              sections: const [
+                StreamMenuSection(entries: [StreamMenuEntry(label: 'MacBook Pro Microphone')]),
+              ],
+              builder: (context, controller, child) =>
+                  TextButton(onPressed: controller.toggle, child: const Text('open')),
+            );
+          },
+        ),
+      ),
+    );
+    await openMenu(tester);
+    expect(find.text('Microphone'), findsOneWidget);
+
+    setTitle(() => title = 'Camera');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Microphone'), findsNothing);
+  });
+
   testWidgets('arrow down from the anchor focuses the first anchored row', (tester) async {
     await tester.pumpWidget(const MenuTestApp(platform: .macOS, child: TestMenu()));
     await _openWithKeyboard(tester);
