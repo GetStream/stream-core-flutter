@@ -393,7 +393,7 @@ class _StreamSnackbarDefaults extends StreamSnackbarStyle {
   EdgeInsetsGeometry get padding => EdgeInsets.symmetric(horizontal: _spacing.xs);
 
   @override
-  EdgeInsetsGeometry get margin => EdgeInsets.symmetric(horizontal: _spacing.md, vertical: _spacing.sm);
+  EdgeInsetsGeometry get margin => EdgeInsets.all(_spacing.md);
 
   @override
   StreamButtonThemeStyle get actionStyle => StreamButtonThemeStyle.from(

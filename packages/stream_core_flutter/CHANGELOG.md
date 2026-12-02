@@ -50,6 +50,8 @@
 
 ### 🔄 Changed
 
+- `StreamSnackbar`'s default margin is now 16 above and below instead of 12. Set `StreamSnackbarStyle.margin` to keep
+  the old spacing.
 - `StreamSnackbarPopup` inside a `StreamScaffold` now shows its snackbars at the scaffold's edge its `placement`
   names: above `bottom` and `bottomAccessory` for `over`, below the app bar for `under`. Use
   `StreamSnackbarPopup.withState` to keep them next to the popup.
