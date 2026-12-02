@@ -669,7 +669,7 @@ void main() {
     StreamSnackbarClosedReason? closedReason;
     final first = messenger.show(StreamSnackbar(message: const Text(_kMessage)));
     unawaited(first.closed.then((reason) => closedReason = reason));
-    messenger.show(StreamSnackbar(message: const Text('Next')));
+    messenger.show(StreamSnackbar(message: const Text('Next')), replace: false);
     await tester.pumpAndSettle();
 
     await tester.drag(find.text(_kMessage).hitTestable(), const Offset(0, 300));

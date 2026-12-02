@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_core_flutter/core.dart';
@@ -166,6 +168,101 @@ void main() {
       expect(await controller.closed, StreamSnackbarClosedReason.swipe);
     });
 
+    testWidgets('a new snackbar replaces the one showing', (tester) async {
+      final messenger = StreamSnackbarMessenger();
+      addTearDown(messenger.dispose);
+      await _pumpHost(tester, messenger);
+
+      StreamSnackbarClosedReason? firstClosedReason;
+      final first = messenger.show(StreamSnackbar(message: const Text('First')));
+      unawaited(first.closed.then((reason) => firstClosedReason = reason));
+      await tester.pumpAndSettle();
+      messenger.show(StreamSnackbar(message: const Text('Second')));
+      await tester.pumpAndSettle();
+
+      expect(firstClosedReason, StreamSnackbarClosedReason.remove);
+      expect(find.text('First'), findsNothing);
+      expect(find.text('Second'), findsOneWidget);
+    });
+
+    testWidgets('a new snackbar replaces one with an action that times out', (tester) async {
+      final messenger = StreamSnackbarMessenger();
+      addTearDown(messenger.dispose);
+      await _pumpHost(tester, messenger);
+
+      messenger.show(
+        StreamSnackbar(
+          message: const Text('Message deleted'),
+          action: StreamSnackbarAction(label: const Text('Undo'), onPressed: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      messenger.show(StreamSnackbar(message: const Text('Copied')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Message deleted'), findsNothing);
+      expect(find.text('Copied'), findsOneWidget);
+    });
+
+    testWidgets('a result replaces a loading snackbar', (tester) async {
+      final messenger = StreamSnackbarMessenger();
+      addTearDown(messenger.dispose);
+      await _pumpHost(tester, messenger);
+
+      messenger.show(StreamSnackbar(message: const Text('Sending'), variant: StreamSnackbarVariant.loading));
+      await tester.pump(const Duration(milliseconds: 300));
+      messenger.show(StreamSnackbar(message: const Text('Sent'), variant: StreamSnackbarVariant.success));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sending'), findsNothing);
+      expect(find.text('Sent'), findsOneWidget);
+    });
+
+    testWidgets('a new snackbar waits behind a persistent one with an action', (tester) async {
+      final messenger = StreamSnackbarMessenger();
+      addTearDown(messenger.dispose);
+      await _pumpHost(tester, messenger);
+
+      final failed = messenger.show(
+        StreamSnackbar(
+          message: const Text('Failed'),
+          variant: StreamSnackbarVariant.error,
+          action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      messenger.show(StreamSnackbar(message: const Text('Copied')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Failed'), findsOneWidget);
+      expect(find.text('Copied'), findsNothing);
+
+      failed.close();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Copied'), findsOneWidget);
+    });
+
+    testWidgets('a loading snackbar replaces a persistent one with an action', (tester) async {
+      final messenger = StreamSnackbarMessenger();
+      addTearDown(messenger.dispose);
+      await _pumpHost(tester, messenger);
+
+      messenger.show(
+        StreamSnackbar(
+          message: const Text('Failed'),
+          variant: StreamSnackbarVariant.error,
+          action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      messenger.show(StreamSnackbar(message: const Text('Retrying'), variant: StreamSnackbarVariant.loading));
+      await tester.pump();
+
+      expect(find.text('Failed'), findsNothing);
+      expect(find.text('Retrying'), findsOneWidget);
+    });
+
     testWidgets('queued snackbars show one after another', (tester) async {
       final messenger = StreamSnackbarMessenger();
       addTearDown(messenger.dispose);
@@ -187,7 +284,7 @@ void main() {
       );
 
       final first = messenger.show(StreamSnackbar(message: const Text('First')));
-      final second = messenger.show(StreamSnackbar(message: const Text('Second')));
+      final second = messenger.show(StreamSnackbar(message: const Text('Second')), replace: false);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -227,7 +324,7 @@ void main() {
       );
 
       final first = messenger.show(StreamSnackbar(message: const Text('First')));
-      messenger.show(StreamSnackbar(message: const Text('Second')));
+      messenger.show(StreamSnackbar(message: const Text('Second')), replace: false);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -261,7 +358,7 @@ void main() {
       );
 
       final first = messenger.show(StreamSnackbar(message: const Text('First')));
-      final queued = messenger.show(StreamSnackbar(message: const Text('Queued')));
+      final queued = messenger.show(StreamSnackbar(message: const Text('Queued')), replace: false);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -987,6 +1084,19 @@ Future<void> _replaceWhileExiting(WidgetTester tester, StreamSnackbarMessenger m
   await tester.pumpAndSettle();
   messenger.hideCurrent();
   await tester.pump(const Duration(milliseconds: 100));
-  messenger.show(StreamSnackbar(message: const Text('Next')), replace: true);
+  messenger.show(StreamSnackbar(message: const Text('Next')));
   await tester.pumpAndSettle();
+}
+
+Future<void> _pumpHost(WidgetTester tester, StreamSnackbarMessenger messenger) {
+  return tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(extensions: [StreamTheme.light()]),
+      home: Stack(
+        children: [
+          Positioned(bottom: 0, left: 0, right: 0, child: StreamSnackbarHost(messenger: messenger)),
+        ],
+      ),
+    ),
+  );
 }

@@ -19,9 +19,12 @@ enum StreamSnackbarClosedReason {
   /// [StreamSnackbarMessenger.hideCurrent]. The exit animation played.
   dismiss,
 
-  /// Removed without an exit animation. Fires when the messenger is
-  /// disposed, [StreamSnackbarMessenger.removeCurrent] is called, or
-  /// [StreamSnackbarMessenger.clearSnackbars] is called.
+  /// Removed without an exit animation.
+  ///
+  /// Happens when [StreamSnackbarMessenger.show] replaces the snackbar, when
+  /// [StreamSnackbarMessenger.removeCurrent] or
+  /// [StreamSnackbarMessenger.clearSnackbars] is called, or when the messenger
+  /// is disposed.
   remove,
 }
 
@@ -75,9 +78,9 @@ class StreamSnackbarController {
 /// Imperative owner of a snackbar queue.
 ///
 /// One [StreamSnackbarMessenger] backs one rendering surface: hand it to a
-/// [StreamSnackbarHost] or [StreamSnackbarPopup] and call [show]
-/// to enqueue. If another snackbar is already visible, the new call waits
-/// its turn behind it.
+/// [StreamSnackbarHost] or [StreamSnackbarPopup] and call [show]. A new
+/// snackbar replaces the current one, except one with an action that stays
+/// until dismissed, such as an error with a retry.
 ///
 /// Dispose when no longer needed.
 ///
@@ -97,9 +100,9 @@ class StreamSnackbarController {
 ///
 /// See also:
 ///
-///  * [StreamSnackbarHost], renders snackbars from this state inline.
-///  * [StreamSnackbarPopup], anchored variant for small surfaces.
-///  * [StreamSnackbarScope], a convenience that owns a state and host.
+///  * [StreamSnackbarHost], which renders this messenger's snackbars inline.
+///  * [StreamSnackbarPopup], which anchors them to a small surface.
+///  * [StreamSnackbarScope], which owns a messenger and its host.
 class StreamSnackbarMessenger extends ChangeNotifier {
   /// Creates an empty messenger.
   StreamSnackbarMessenger();
@@ -113,22 +116,25 @@ class StreamSnackbarMessenger extends ChangeNotifier {
   /// The controller for the currently-displayed snackbar, or null if none.
   StreamSnackbarController? get currentController => _queue.isEmpty ? null : _queue.first.controller;
 
-  /// Enqueues [snackbar] for display.
+  /// Shows [snackbar] in place of the current snackbar.
   ///
-  /// Returns a [StreamSnackbarController]. If another snackbar is currently
-  /// shown, [controller.closed] does not resolve until the queue advances to
-  /// this snackbar and it is then dismissed.
+  /// The current snackbar is removed without an exit animation, unless it has
+  /// an action and stays until dismissed, such as an error with a retry. Such
+  /// a snackbar gives way only to one that also stays, such as a loading
+  /// snackbar; otherwise [snackbar] waits behind it. See
+  /// [StreamSnackbar.duration] for which snackbars stay.
   ///
-  /// When [replace] is true, the currently-displayed snackbar (if any) is
-  /// removed without an exit animation before enqueueing — equivalent to
-  /// calling [removeCurrent] first. Useful for "snap to the freshest" UX
-  /// (e.g. a hint that should reset on each retrigger).
+  /// If [replace] is false, [snackbar] waits behind the current snackbar.
+  /// Either way, snackbars already waiting show before [snackbar].
+  ///
+  /// The returned [StreamSnackbarController.closed] resolves once [snackbar]
+  /// is dismissed or removed.
   StreamSnackbarController show(
     StreamSnackbar snackbar, {
-    bool replace = false,
+    bool replace = true,
   }) {
     assert(!_disposed, 'show called after dispose');
-    if (replace) removeCurrent();
+    if (replace && _canReplaceCurrentWith(snackbar)) removeCurrent();
     final hosted = _HostedSnackbar(snackbar: snackbar, host: this);
     _queue.add(hosted);
     if (_queue.length != 1) return hosted.controller;
@@ -165,6 +171,15 @@ class StreamSnackbarMessenger extends ChangeNotifier {
     return hosted.controller;
   }
 
+  // A current snackbar with an action that stays until dismissed, such as an
+  // error with a retry, gives way only to another that stays.
+  bool _canReplaceCurrentWith(StreamSnackbar snackbar) {
+    final current = currentSnackbar?.props;
+    if (current == null) return true;
+    if (current.action == null || !_isPersistent(current)) return true;
+    return _isPersistent(snackbar.props);
+  }
+
   /// Dismisses the currently-displayed snackbar with the exit animation.
   /// No-op when the queue is empty.
   void hideCurrent([StreamSnackbarClosedReason reason = .dismiss]) {
@@ -172,12 +187,11 @@ class StreamSnackbarMessenger extends ChangeNotifier {
     _requestExit(_queue.first, reason);
   }
 
-  /// Dismisses the currently-displayed snackbar **without** an exit
-  /// animation and immediately advances to the next queued one.
-  /// No-op when the queue is empty.
+  /// Removes the current snackbar without an exit animation.
   ///
-  /// Use for snap-replacement when a fresh snackbar should win immediately
-  /// (e.g. a rapidly retriggered hint).
+  /// The next waiting snackbar shows at once. Does nothing when no snackbar is
+  /// showing. To replace a snackbar that [show] keeps, such as an error with a
+  /// retry, consider calling this first.
   void removeCurrent([StreamSnackbarClosedReason reason = .remove]) {
     if (_queue.isEmpty) return;
     final hosted = _queue.removeFirst();
@@ -1560,6 +1574,8 @@ const _enterDuration = Duration(milliseconds: 250);
 const _exitDuration = Duration(milliseconds: 250);
 
 const _fadeCurve = Interval(0.4, 0.6, curve: Curves.easeInCirc);
+
+bool _isPersistent(StreamSnackbarProps props) => _resolveDuration(props) == _persistentDuration;
 
 Duration _resolveDuration(StreamSnackbarProps props) {
   final explicit = props.duration;

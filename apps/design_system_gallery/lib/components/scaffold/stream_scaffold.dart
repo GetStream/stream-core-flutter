@@ -145,7 +145,6 @@ class _SnackbarDemoBody extends StatelessWidget {
                   message: const Text('Message copied to clipboard'),
                   variant: StreamSnackbarVariant.success,
                 ),
-                replace: true,
               ),
               child: const Text('Show snackbar'),
             ),
