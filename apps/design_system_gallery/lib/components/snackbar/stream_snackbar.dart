@@ -38,8 +38,9 @@ Widget buildStreamSnackbarPlayground(BuildContext context) {
   final replace = context.knobs.boolean(
     label: 'Replace current',
     description:
-        'Dismiss current then show next — useful for status transitions. '
-        'Pattern: show(snackbar, replace: true).',
+        'Replace the current snackbar (the default). Turn off to queue '
+        'behind it: show(snackbar, replace: false).',
+    initialValue: true,
   );
   final durationSeconds = context.knobs.double.slider(
     label: 'Duration (sec)',
@@ -578,10 +579,9 @@ class _ReplaceVsQueueDemo extends StatelessWidget {
     return _ExampleCard(
       title: 'Queue vs. replace',
       description:
-          'show() always queues. To preempt the current snackbar, '
-          'pass replace: true (or call hideCurrent() / removeCurrent() '
-          'first). "Queue 3" fires three back-to-back; "Replace 3" '
-          'snap-replaces between each so only the latest is visible.',
+          'show() replaces the current snackbar. Pass replace: false to queue '
+          'instead. "Queue 3" queues three in a row; "Replace 3" shows only '
+          'the latest.',
       child: Row(
         children: [
           Wrap(
@@ -609,10 +609,13 @@ class _ReplaceVsQueueDemo extends StatelessWidget {
     const messages = ['Connecting…', 'Authenticating…', 'Connected'];
     for (final message in messages) {
       if (!context.mounted) return;
+      final connected = message == 'Connected';
       StreamSnackbarMessenger.of(context).show(
         StreamSnackbar(
           message: Text(message),
-          variant: message == 'Connected' ? StreamSnackbarVariant.success : StreamSnackbarVariant.loading,
+          variant: connected ? .success : .loading,
+          // Loading never times out on its own, so the queue would stall.
+          duration: connected ? null : const Duration(seconds: 2),
         ),
         replace: replace,
       );
@@ -678,21 +681,28 @@ class _PersistentLoadingDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ExampleCard(
-      title: 'Persistent loading + manual dismiss',
+      title: 'Persistent loading, replaced by its result',
       description:
-          'The loading variant is persistent. Dismiss when work completes '
-          'via StreamSnackbarMessenger.of(context).hideCurrent(). Tap '
-          'below for a 3 s simulated upload.',
+          'The loading variant is persistent. Show the result when work '
+          'completes and it replaces the loading snackbar. Tap below for a '
+          '3 s simulated upload.',
       child: StreamButton(
         onPressed: () {
-          StreamSnackbarMessenger.of(context).show(
+          final messenger = StreamSnackbarMessenger.of(context);
+          messenger.show(
             StreamSnackbar(
               message: const Text('Uploading…'),
               variant: StreamSnackbarVariant.loading,
             ),
           );
           Future<void>.delayed(const Duration(seconds: 3), () {
-            if (context.mounted) StreamSnackbarMessenger.of(context).hideCurrent();
+            if (!context.mounted) return;
+            messenger.show(
+              StreamSnackbar(
+                message: const Text('Upload complete'),
+                variant: StreamSnackbarVariant.success,
+              ),
+            );
           });
         },
         child: const Text('Start fake upload'),

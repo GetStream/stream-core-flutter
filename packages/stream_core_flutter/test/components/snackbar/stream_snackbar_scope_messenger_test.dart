@@ -179,7 +179,7 @@ Future<void> _replaceWhileExiting(WidgetTester tester, StreamSnackbarMessenger m
   await tester.pumpAndSettle();
   messenger.hideCurrent();
   await tester.pump(const Duration(milliseconds: 100));
-  messenger.show(StreamSnackbar(message: const Text('Next')), replace: true);
+  messenger.show(StreamSnackbar(message: const Text('Next')));
   await tester.pumpAndSettle();
 }
 

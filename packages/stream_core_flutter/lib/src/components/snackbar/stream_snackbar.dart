@@ -80,8 +80,8 @@ class StreamSnackbarAction {
 
   /// Called when the user presses the action button.
   ///
-  /// After this callback runs the snackbar is auto-dismissed with
-  /// [StreamSnackbarClosedReason.action].
+  /// The snackbar starts closing with [StreamSnackbarClosedReason.action]
+  /// before this runs, so a snackbar shown from here stays.
   final VoidCallback onPressed;
 }
 
@@ -342,11 +342,9 @@ class _SnackbarActionButtonState extends State<_SnackbarActionButton> {
     if (_handled) return;
     setState(() => _handled = true);
     final messenger = StreamSnackbarMessenger.maybeOf(context);
-    try {
-      widget.action.onPressed();
-    } finally {
-      messenger?.hideCurrent(StreamSnackbarClosedReason.action);
-    }
+    // Closes first, so a snackbar onPressed shows is not the one closed.
+    messenger?.hideCurrent(.action);
+    widget.action.onPressed();
   }
 
   @override

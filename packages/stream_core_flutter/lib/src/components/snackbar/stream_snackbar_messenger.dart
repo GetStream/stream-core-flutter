@@ -19,9 +19,12 @@ enum StreamSnackbarClosedReason {
   /// [StreamSnackbarMessenger.hideCurrent]. The exit animation played.
   dismiss,
 
-  /// Removed without an exit animation. Fires when the messenger is
-  /// disposed, [StreamSnackbarMessenger.removeCurrent] is called, or
-  /// [StreamSnackbarMessenger.clearSnackbars] is called.
+  /// Removed without an exit animation.
+  ///
+  /// Happens when another snackbar replaces it, when
+  /// [StreamSnackbarMessenger.removeCurrent] or
+  /// [StreamSnackbarMessenger.clearSnackbars] is called, or when the messenger
+  /// is disposed.
   remove,
 }
 
@@ -75,9 +78,8 @@ class StreamSnackbarController {
 /// Imperative owner of a snackbar queue.
 ///
 /// One [StreamSnackbarMessenger] backs one rendering surface: hand it to a
-/// [StreamSnackbarHost] or [StreamSnackbarPopup] and call [show]
-/// to enqueue. If another snackbar is already visible, the new call waits
-/// its turn behind it.
+/// [StreamSnackbarHost] or [StreamSnackbarPopup] and call [show]. A new
+/// snackbar replaces the current one unless shown with `replace: false`.
 ///
 /// Dispose when no longer needed.
 ///
@@ -97,9 +99,9 @@ class StreamSnackbarController {
 ///
 /// See also:
 ///
-///  * [StreamSnackbarHost], renders snackbars from this state inline.
-///  * [StreamSnackbarPopup], anchored variant for small surfaces.
-///  * [StreamSnackbarScope], a convenience that owns a state and host.
+///  * [StreamSnackbarHost], which renders this messenger's snackbars inline.
+///  * [StreamSnackbarPopup], which anchors them to a small surface.
+///  * [StreamSnackbarScope], which owns a messenger and its host.
 class StreamSnackbarMessenger extends ChangeNotifier {
   /// Creates an empty messenger.
   StreamSnackbarMessenger();
@@ -113,19 +115,17 @@ class StreamSnackbarMessenger extends ChangeNotifier {
   /// The controller for the currently-displayed snackbar, or null if none.
   StreamSnackbarController? get currentController => _queue.isEmpty ? null : _queue.first.controller;
 
-  /// Enqueues [snackbar] for display.
+  /// Shows [snackbar], replacing the current one unless [replace] is false.
   ///
-  /// Returns a [StreamSnackbarController]. If another snackbar is currently
-  /// shown, [controller.closed] does not resolve until the queue advances to
-  /// this snackbar and it is then dismissed.
+  /// Replacing works like calling [removeCurrent] first, so snackbars already
+  /// waiting still show before [snackbar]. If [replace] is false, [snackbar]
+  /// waits its turn instead.
   ///
-  /// When [replace] is true, the currently-displayed snackbar (if any) is
-  /// removed without an exit animation before enqueueing — equivalent to
-  /// calling [removeCurrent] first. Useful for "snap to the freshest" UX
-  /// (e.g. a hint that should reset on each retrigger).
+  /// The returned [StreamSnackbarController.closed] resolves once [snackbar]
+  /// is dismissed or removed.
   StreamSnackbarController show(
     StreamSnackbar snackbar, {
-    bool replace = false,
+    bool replace = true,
   }) {
     assert(!_disposed, 'show called after dispose');
     if (replace) removeCurrent();
@@ -172,27 +172,28 @@ class StreamSnackbarMessenger extends ChangeNotifier {
     _requestExit(_queue.first, reason);
   }
 
-  /// Dismisses the currently-displayed snackbar **without** an exit
-  /// animation and immediately advances to the next queued one.
-  /// No-op when the queue is empty.
+  /// Removes the current snackbar without an exit animation.
   ///
-  /// Use for snap-replacement when a fresh snackbar should win immediately
-  /// (e.g. a rapidly retriggered hint).
+  /// The next waiting snackbar shows at once. A snackbar already closing
+  /// finishes its exit first and keeps the reason it was closed with. Does
+  /// nothing when no snackbar is showing.
   void removeCurrent([StreamSnackbarClosedReason reason = .remove]) {
     if (_queue.isEmpty) return;
     final hosted = _queue.removeFirst();
-    if (!hosted.completer.isCompleted) hosted.completer.complete(reason);
+    final closedReason = hosted._requestedExit ?? reason;
+    if (!hosted.completer.isCompleted) hosted.completer.complete(closedReason);
     notifyListeners();
   }
 
-  /// Removes every snackbar — current and queued — without animation.
+  /// Removes every snackbar, current and waiting, without animation.
+  ///
+  /// A snackbar already closing keeps the reason it was closed with.
   void clearSnackbars() {
     if (_queue.isEmpty) return;
     while (_queue.isNotEmpty) {
       final hosted = _queue.removeFirst();
-      if (!hosted.completer.isCompleted) {
-        hosted.completer.complete(StreamSnackbarClosedReason.remove);
-      }
+      final closedReason = hosted._requestedExit ?? .remove;
+      if (!hosted.completer.isCompleted) hosted.completer.complete(closedReason);
     }
     notifyListeners();
   }
@@ -413,10 +414,10 @@ enum StreamSnackbarPopupPlacement {
 /// in between, hands its snackbars to that scaffold. The scaffold shows them
 /// above its bottom and bottom accessory for
 /// [StreamSnackbarPopupPlacement.over], and below its app bar for
-/// [StreamSnackbarPopupPlacement.under]. At each edge the newest snackbar
-/// shows, whether it came from the scope or a popup, and one hidden behind it
-/// keeps counting down its duration. Create the popup with
-/// [withState] to keep its snackbars next to [child].
+/// [StreamSnackbarPopupPlacement.under]. At each edge, a snackbar that starts
+/// showing clears those of the scope and other popups there, waiting ones
+/// included. Create the popup with [withState] to keep its snackbars next to
+/// [child].
 ///
 /// {@tool snippet}
 ///
@@ -508,6 +509,7 @@ class _StreamSnackbarPopupState extends State<StreamSnackbarPopup> with SingleTi
       vsync: this,
       messenger: _effectiveMessenger,
       accessibleNavigation: () => _accessibleNavigationOf(context),
+      onStart: () => _surface?._replaceAt(_edge, _presenter),
     );
   }
 
@@ -722,6 +724,11 @@ class _StreamSnackbarScopeState extends State<StreamSnackbarScope> with SingleTi
       vsync: this,
       messenger: _effectiveMessenger,
       accessibleNavigation: () => _accessibleNavigationOf(context),
+      onStart: () {
+        for (final surface in _surfaces._surfaces) {
+          if (surface._isRoot) surface._replaceAt(.bottom, _presenter);
+        }
+      },
     );
   }
 
@@ -1087,21 +1094,35 @@ class _StreamSnackbarSurfaceState extends State<StreamSnackbarSurface> {
     SchedulerBinding.instance.ensureVisualUpdate();
   }
 
+  // The presenters whose snackbars show at [edge] of this surface.
+  List<_SnackbarPresenter> _presentersAt(_SnackbarEdge edge) {
+    return [
+      if (edge == .bottom && _isRoot) ?_scope?._presenter,
+      for (final MapEntry(key: presenter, value: popupEdge) in _popups.entries)
+        if (popupEdge == edge) presenter,
+    ];
+  }
+
+  // Clears the queues of the presenters at [edge] other than [started], whose
+  // snackbar just started, so none of theirs shows after it.
+  void _replaceAt(_SnackbarEdge edge, _SnackbarPresenter started) {
+    for (final presenter in _presentersAt(edge)) {
+      if (identical(presenter, started) || presenter.showing == null) continue;
+      presenter.messenger.clearSnackbars();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scope = _scope;
     if (scope == null) return widget.builder(context, null, null);
 
     _flies = _carriesHero();
-    List<_SnackbarPresenter> popupsAt(_SnackbarEdge edge) => [
-      for (final MapEntry(key: presenter, value: popupEdge) in _popups.entries)
-        if (popupEdge == edge) presenter,
-    ];
     final snackbar = _EdgeSnackbar.orNull(
-      presenters: [if (_isRoot) scope._presenter, ...popupsAt(_SnackbarEdge.bottom)],
+      presenters: _presentersAt(.bottom),
       flying: _flies ? scope._presenter : null,
     );
-    final topSnackbar = _EdgeSnackbar.orNull(presenters: popupsAt(_SnackbarEdge.top));
+    final topSnackbar = _EdgeSnackbar.orNull(presenters: _presentersAt(.top));
 
     return _SnackbarSurfaceMarker(
       scope: scope,
@@ -1191,17 +1212,22 @@ class _SnackbarPresenter extends ChangeNotifier {
     required TickerProvider vsync,
     required this._messenger,
     required this._accessibleNavigation,
+    this.onStart,
   }) : animation = AnimationController(
          vsync: vsync,
          duration: _enterDuration,
          reverseDuration: _exitDuration,
        ) {
     animation.addStatusListener(_handleAnimationStatus);
-    _messenger.addListener(_sync);
+    _messenger.addListener(_handleMessengerChanged);
     _sync();
   }
 
   final AnimationController animation;
+
+  // Called when the messenger's queue advances to a new snackbar.
+  final VoidCallback? onStart;
+
   final bool Function() _accessibleNavigation;
   StreamSnackbarMessenger _messenger;
   Timer? _timer;
@@ -1209,17 +1235,6 @@ class _SnackbarPresenter extends ChangeNotifier {
   StreamSnackbarClosedReason? _exitReason;
   var _exiting = false;
   var _disposed = false;
-
-  // When the showing snackbar started, so the newest of several presenters at
-  // one edge is the one shown.
-  var _showOrder = 0;
-
-  // Counts snackbars started across all presenters.
-  static var _showCount = 0;
-
-  // Whether the entrance playing is a replay, which neither restarts the
-  // timer nor calls onVisible again.
-  var _replayingEntrance = false;
 
   StreamSnackbarMessenger get messenger => _messenger;
 
@@ -1230,9 +1245,9 @@ class _SnackbarPresenter extends ChangeNotifier {
   // its own messenger; any other stays queued there.
   void updateMessenger(StreamSnackbarMessenger messenger) {
     if (identical(messenger, _messenger)) return;
-    _messenger.removeListener(_sync);
+    _messenger.removeListener(_handleMessengerChanged);
     _finishPendingExit();
-    _messenger = messenger..addListener(_sync);
+    _messenger = messenger..addListener(_handleMessengerChanged);
     _timer?.cancel();
     _timer = null;
     _exiting = false;
@@ -1261,13 +1276,15 @@ class _SnackbarPresenter extends ChangeNotifier {
   void _handleAnimationStatus(AnimationStatus status) {
     if (_disposed) return;
     if (status == AnimationStatus.completed) {
-      if (_replayingEntrance) {
-        _replayingEntrance = false;
-        return;
-      }
       _startTimer();
       _showing?.snackbar.props.onVisible?.call();
     }
+  }
+
+  void _handleMessengerChanged() {
+    final previous = _showing;
+    _sync();
+    if (_showing != null && !identical(_showing, previous)) onStart?.call();
   }
 
   void _sync() {
@@ -1290,8 +1307,6 @@ class _SnackbarPresenter extends ChangeNotifier {
 
     _timer?.cancel();
     _showing = next;
-    _replayingEntrance = false;
-    if (next != null) _showOrder = ++_showCount;
     animation.value = 0;
     notifyListeners();
     if (next == null) return;
@@ -1300,15 +1315,6 @@ class _SnackbarPresenter extends ChangeNotifier {
     } else {
       animation.forward(from: 0);
     }
-  }
-
-  // Plays the entrance of the snackbar showing again, for when it comes back
-  // into view from behind a newer one. Its timer keeps running.
-  void replayEntrance() {
-    if (_showing == null || _exiting || !animation.isCompleted) return;
-    if (_accessibleNavigation()) return;
-    _replayingEntrance = true;
-    animation.forward(from: 0);
   }
 
   void _startTimer() {
@@ -1362,7 +1368,7 @@ class _SnackbarPresenter extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _messenger.removeListener(_sync);
+    _messenger.removeListener(_handleMessengerChanged);
     _finishPendingExit();
     _timer?.cancel();
     animation.dispose();
@@ -1373,12 +1379,9 @@ class _SnackbarPresenter extends ChangeNotifier {
 // The edge of a surface a snackbar shows at.
 enum _SnackbarEdge { bottom, top }
 
-// Shows the newest snackbar any of [presenters] is playing at one edge of a
-// surface. Only [flying] carries a hero across page transitions.
-//
-// A snackbar that comes back from behind a newer one plays its entrance again.
-// Its timer keeps running while it is hidden.
-class _EdgeSnackbar extends StatefulWidget {
+// Shows the snackbar playing at one edge of a surface, preferring one that is
+// not exiting. Only [flying] carries a hero across page transitions.
+class _EdgeSnackbar extends StatelessWidget {
   const _EdgeSnackbar({required this.presenters, this.flying});
 
   // Null when no presenter can show anything at this edge.
@@ -1391,67 +1394,22 @@ class _EdgeSnackbar extends StatefulWidget {
   final _SnackbarPresenter? flying;
 
   @override
-  State<_EdgeSnackbar> createState() => _EdgeSnackbarState();
-}
-
-class _EdgeSnackbarState extends State<_EdgeSnackbar> {
-  _SnackbarPresenter? _newest;
-
-  @override
-  void initState() {
-    super.initState();
-    for (final presenter in widget.presenters) {
-      presenter.addListener(_handlePresenterChanged);
-    }
-    _newest = _findNewest();
-  }
-
-  @override
-  void didUpdateWidget(_EdgeSnackbar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    for (final presenter in oldWidget.presenters) {
-      presenter.removeListener(_handlePresenterChanged);
-    }
-    for (final presenter in widget.presenters) {
-      presenter.addListener(_handlePresenterChanged);
-    }
-    _newest = _findNewest();
-  }
-
-  @override
-  void dispose() {
-    for (final presenter in widget.presenters) {
-      presenter.removeListener(_handlePresenterChanged);
-    }
-    super.dispose();
-  }
-
-  _SnackbarPresenter? _findNewest() {
-    _SnackbarPresenter? newest;
-    for (final presenter in widget.presenters) {
-      if (presenter.showing == null) continue;
-      if (newest == null || presenter._showOrder > newest._showOrder) newest = presenter;
-    }
-    return newest;
-  }
-
-  void _handlePresenterChanged() {
-    final newest = _findNewest();
-    if (newest == _newest) return;
-    if (_newest != null) newest?.replayEntrance();
-    setState(() => _newest = newest);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final newest = _newest;
-    if (newest == null) return const SizedBox.shrink();
-    return _SnackbarView(
-      // Keyed so each presenter's snackbar keeps its own element.
-      key: ObjectKey(newest),
-      presenter: newest,
-      builder: _buildInlineSnackbar,
-      flies: identical(newest, widget.flying),
+    return ListenableBuilder(
+      listenable: Listenable.merge(presenters),
+      builder: (context, _) {
+        final showing = presenters.where((presenter) => presenter.showing != null);
+        final staying = showing.where((presenter) => !presenter._exiting);
+        final playing = staying.lastOrNull ?? showing.lastOrNull;
+        if (playing == null) return const SizedBox.shrink();
+        return _SnackbarView(
+          // Keyed so each presenter's snackbar keeps its own element.
+          key: ObjectKey(playing),
+          presenter: playing,
+          builder: _buildInlineSnackbar,
+          flies: identical(playing, flying),
+        );
+      },
     );
   }
 }
