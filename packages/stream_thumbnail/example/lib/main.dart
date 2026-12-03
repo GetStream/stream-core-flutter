@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_thumbnail/stream_thumbnail.dart';
 
 /// A generated thumbnail: its bytes, plus where it was written when it came

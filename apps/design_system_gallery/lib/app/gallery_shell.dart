@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+// Widgetbook is still built on Flutter's own Material library.
+// ignore: migrate_design_widgets
+import 'package:flutter/material.dart' as legacy;
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/core.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -49,8 +52,13 @@ class _GalleryShellState extends State<GalleryShell> {
 
   @override
   Widget build(BuildContext context) {
-    final materialTheme = Theme.of(context);
-    final isDark = materialTheme.brightness == .dark;
+    // Widgetbook builds its own MaterialApp, so it takes the theme the bridge
+    // in StreamDesignSystemGallery maps by value.
+    //
+    // TODO(material-ui): drop once widgetbook supports material_ui.
+    // https://linear.app/stream/issue/flu-703
+    final materialTheme = legacy.Theme.of(context);
+    final isDark = Theme.of(context).brightness == .dark;
 
     final widgetbook = Widgetbook.material(
       key: _retainedWidgetbookKey,
