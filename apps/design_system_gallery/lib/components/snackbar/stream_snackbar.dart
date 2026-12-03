@@ -38,8 +38,8 @@ Widget buildStreamSnackbarPlayground(BuildContext context) {
   final replace = context.knobs.boolean(
     label: 'Replace current',
     description:
-        'Replace the snackbar showing, the default. Turn off to queue behind it: '
-        'show(snackbar, replace: false).',
+        'Replace the current snackbar (the default). Turn off to queue '
+        'behind it: show(snackbar, replace: false).',
     initialValue: true,
   );
   final durationSeconds = context.knobs.double.slider(
@@ -609,12 +609,13 @@ class _ReplaceVsQueueDemo extends StatelessWidget {
     const messages = ['Connecting…', 'Authenticating…', 'Connected'];
     for (final message in messages) {
       if (!context.mounted) return;
+      final connected = message == 'Connected';
       StreamSnackbarMessenger.of(context).show(
         StreamSnackbar(
           message: Text(message),
-          variant: message == 'Connected' ? StreamSnackbarVariant.success : StreamSnackbarVariant.loading,
-          // Ends the loading steps, so the queued ones get their turn.
-          duration: message == 'Connected' ? null : const Duration(seconds: 2),
+          variant: connected ? .success : .loading,
+          // Loading never times out on its own, so the queue would stall.
+          duration: connected ? null : const Duration(seconds: 2),
         ),
         replace: replace,
       );

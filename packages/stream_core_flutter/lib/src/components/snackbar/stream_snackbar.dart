@@ -341,8 +341,9 @@ class _SnackbarActionButtonState extends State<_SnackbarActionButton> {
   void _onPressed() {
     if (_handled) return;
     setState(() => _handled = true);
-    // Closed before onPressed runs, so a snackbar it shows isn't closed instead.
-    StreamSnackbarMessenger.maybeOf(context)?.hideCurrent(StreamSnackbarClosedReason.action);
+    final messenger = StreamSnackbarMessenger.maybeOf(context);
+    // Closes first, so a snackbar onPressed shows is not the one closed.
+    messenger?.hideCurrent(.action);
     widget.action.onPressed();
   }
 

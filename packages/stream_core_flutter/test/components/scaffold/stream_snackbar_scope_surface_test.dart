@@ -258,17 +258,39 @@ void main() {
         ),
       ),
     );
-    StreamSnackbarClosedReason? composerClosedReason;
-    final composer = StreamSnackbarMessenger.of(popupKey.currentContext!).show(
-      StreamSnackbar(message: const Text('Composer')),
-    );
-    unawaited(composer.closed.then((reason) => composerClosedReason = reason));
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
     await tester.pumpAndSettle();
-    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    pageMessenger.show(StreamSnackbar(message: const Text('Page')));
     await tester.pumpAndSettle();
 
     expect(_paintedCopies(tester, 'Page'), 1);
     expect(_paintedCopies(tester, 'Composer'), 0);
+  });
+
+  testWidgets("StreamScaffold removes a popup's snackbar once a scope's newer one shows", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    StreamSnackbarClosedReason? composerClosedReason;
+    final composer = popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
+    unawaited(composer.closed.then((reason) => composerClosedReason = reason));
+    await tester.pumpAndSettle();
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    pageMessenger.show(StreamSnackbar(message: const Text('Page')));
+    await tester.pumpAndSettle();
+
     expect(composerClosedReason, StreamSnackbarClosedReason.remove);
   });
 
@@ -285,13 +307,13 @@ void main() {
         ),
       ),
     );
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
     StreamSnackbarClosedReason? pageClosedReason;
-    final page = StreamSnackbarMessenger.of(bodyKey.currentContext!).show(
-      StreamSnackbar(message: const Text('Page')),
-    );
+    final page = pageMessenger.show(StreamSnackbar(message: const Text('Page')));
     unawaited(page.closed.then((reason) => pageClosedReason = reason));
     await tester.pumpAndSettle();
-    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
     await tester.pumpAndSettle();
 
     expect(pageClosedReason, StreamSnackbarClosedReason.remove);
@@ -310,7 +332,8 @@ void main() {
         ),
       ),
     );
-    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    pageMessenger.show(StreamSnackbar(message: const Text('Page')));
     await tester.pumpAndSettle();
     final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
     popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
@@ -336,11 +359,15 @@ void main() {
       ),
     );
     final visible = <String>[];
-    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(
-      StreamSnackbar(message: const Text('Page'), onVisible: () => visible.add('Page')),
+    final page = StreamSnackbar(
+      message: const Text('Page'),
+      onVisible: () => visible.add('Page'),
     );
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    pageMessenger.show(page);
     await tester.pump();
-    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
     await tester.pumpAndSettle();
 
     expect(visible, isEmpty);
@@ -359,11 +386,12 @@ void main() {
         ),
       ),
     );
-    final scope = StreamSnackbarMessenger.of(bodyKey.currentContext!);
-    scope.show(StreamSnackbar(message: const Text('Page')));
-    scope.show(StreamSnackbar(message: const Text('Page next')), replace: false);
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    pageMessenger.show(StreamSnackbar(message: const Text('Page')));
+    pageMessenger.show(StreamSnackbar(message: const Text('Page next')), replace: false);
     await tester.pumpAndSettle();
-    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
     await tester.pumpAndSettle();
 
     expect(_paintedCopies(tester, 'Composer'), 1);
@@ -389,7 +417,8 @@ void main() {
     await tester.pumpAndSettle();
     popupMessenger.hideCurrent();
     await tester.pump(const Duration(milliseconds: 50));
-    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    pageMessenger.show(StreamSnackbar(message: const Text('Page')));
     // Before the composer's exit would have finished.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
@@ -412,17 +441,44 @@ void main() {
       ),
     );
     final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
-    StreamSnackbarClosedReason? composerClosedReason;
-    final composer = popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
-    unawaited(composer.closed.then((reason) => composerClosedReason = reason));
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
     popupMessenger.show(StreamSnackbar(message: const Text('Composer next')), replace: false);
     await tester.pumpAndSettle();
     popupMessenger.hideCurrent();
     await tester.pump(const Duration(milliseconds: 50));
-    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    pageMessenger.show(StreamSnackbar(message: const Text('Page')));
     await tester.pumpAndSettle();
 
     expect(find.text('Composer next'), findsNothing);
+  });
+
+  testWidgets("StreamScaffold keeps the reason of a popup's leaving snackbar when a scope snackbar starts", (
+    tester,
+  ) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
+      ),
+    );
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    StreamSnackbarClosedReason? composerClosedReason;
+    final composer = popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
+    unawaited(composer.closed.then((reason) => composerClosedReason = reason));
+    await tester.pumpAndSettle();
+    popupMessenger.hideCurrent();
+    await tester.pump(const Duration(milliseconds: 50));
+    final pageMessenger = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    pageMessenger.show(StreamSnackbar(message: const Text('Page')));
+    await tester.pumpAndSettle();
+
     expect(composerClosedReason, StreamSnackbarClosedReason.dismiss);
   });
 

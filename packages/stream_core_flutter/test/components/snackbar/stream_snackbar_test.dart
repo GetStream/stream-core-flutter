@@ -190,6 +190,10 @@ void main() {
       addTearDown(messenger.dispose);
       await _pumpHost(tester, messenger);
 
+      final retrying = StreamSnackbar(
+        message: const Text('Retrying'),
+        variant: StreamSnackbarVariant.loading,
+      );
       StreamSnackbarClosedReason? retryingClosedReason;
       messenger.show(
         StreamSnackbar(
@@ -198,10 +202,8 @@ void main() {
           action: StreamSnackbarAction(
             label: const Text('Retry'),
             onPressed: () {
-              final retrying = messenger.show(
-                StreamSnackbar(message: const Text('Retrying'), variant: StreamSnackbarVariant.loading),
-              );
-              unawaited(retrying.closed.then((reason) => retryingClosedReason = reason));
+              final controller = messenger.show(retrying);
+              unawaited(controller.closed.then((reason) => retryingClosedReason = reason));
             },
           ),
         ),
@@ -221,6 +223,10 @@ void main() {
       addTearDown(messenger.dispose);
       await _pumpHost(tester, messenger);
 
+      final retrying = StreamSnackbar(
+        message: const Text('Retrying'),
+        variant: StreamSnackbarVariant.loading,
+      );
       StreamSnackbarClosedReason? failedClosedReason;
       final failed = messenger.show(
         StreamSnackbar(
@@ -228,9 +234,7 @@ void main() {
           variant: StreamSnackbarVariant.error,
           action: StreamSnackbarAction(
             label: const Text('Retry'),
-            onPressed: () => messenger.show(
-              StreamSnackbar(message: const Text('Retrying'), variant: StreamSnackbarVariant.loading),
-            ),
+            onPressed: () => messenger.show(retrying),
           ),
         ),
       );
@@ -1097,7 +1101,12 @@ Future<void> _pumpHost(WidgetTester tester, StreamSnackbarMessenger messenger) {
       theme: ThemeData(extensions: [StreamTheme.light()]),
       home: Stack(
         children: [
-          Positioned(bottom: 0, left: 0, right: 0, child: StreamSnackbarHost(messenger: messenger)),
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: StreamSnackbarHost(messenger: messenger),
+          ),
         ],
       ),
     ),
