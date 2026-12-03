@@ -254,7 +254,7 @@ class DefaultStreamSnackbar extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      onDismiss: () => StreamSnackbarMessenger.maybeOf(context)?.hideCurrent(),
+      onDismiss: () => _StreamSnackbarHostProvider.maybeHostedOf(context)?.controller.close(),
       child: ConstrainedBox(
         constraints: effectiveConstraints,
         child: Material(
@@ -341,11 +341,11 @@ class _SnackbarActionButtonState extends State<_SnackbarActionButton> {
   void _onPressed() {
     if (_handled) return;
     setState(() => _handled = true);
-    final messenger = StreamSnackbarMessenger.maybeOf(context);
+    final hosted = _StreamSnackbarHostProvider.maybeHostedOf(context);
     try {
       widget.action.onPressed();
     } finally {
-      messenger?.hideCurrent(StreamSnackbarClosedReason.action);
+      hosted?.controller.close(StreamSnackbarClosedReason.action);
     }
   }
 

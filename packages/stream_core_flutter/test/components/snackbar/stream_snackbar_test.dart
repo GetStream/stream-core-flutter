@@ -263,6 +263,58 @@ void main() {
       expect(find.text('Retrying'), findsOneWidget);
     });
 
+    testWidgets("a snackbar shown from Retry's onPressed stays", (tester) async {
+      final messenger = StreamSnackbarMessenger();
+      addTearDown(messenger.dispose);
+      await _pumpHost(tester, messenger);
+
+      StreamSnackbarClosedReason? retryingClosedReason;
+      messenger.show(
+        StreamSnackbar(
+          message: const Text('Failed'),
+          variant: StreamSnackbarVariant.error,
+          action: StreamSnackbarAction(
+            label: const Text('Retry'),
+            onPressed: () {
+              final retrying = messenger.show(
+                StreamSnackbar(message: const Text('Retrying'), variant: StreamSnackbarVariant.loading),
+              );
+              unawaited(retrying.closed.then((reason) => retryingClosedReason = reason));
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Retrying'), findsOneWidget);
+      expect(retryingClosedReason, isNull);
+    });
+
+    testWidgets("a snackbar shown from Undo's onPressed stays", (tester) async {
+      final messenger = StreamSnackbarMessenger();
+      addTearDown(messenger.dispose);
+      await _pumpHost(tester, messenger);
+
+      messenger.show(
+        StreamSnackbar(
+          message: const Text('Message deleted'),
+          action: StreamSnackbarAction(
+            label: const Text('Undo'),
+            onPressed: () => messenger.show(StreamSnackbar(message: const Text('Restored'))),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Restored'), findsOneWidget);
+    });
+
     testWidgets('queued snackbars show one after another', (tester) async {
       final messenger = StreamSnackbarMessenger();
       addTearDown(messenger.dispose);

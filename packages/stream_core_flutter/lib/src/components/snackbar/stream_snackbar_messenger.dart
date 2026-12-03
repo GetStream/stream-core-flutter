@@ -1184,13 +1184,24 @@ class _SnackbarSurfaceMarker extends InheritedWidget {
 class _StreamSnackbarHostProvider extends InheritedWidget {
   const _StreamSnackbarHostProvider({
     required this.messenger,
+    this.hosted,
     required super.child,
   });
 
   final StreamSnackbarMessenger messenger;
 
+  // The snackbar rendered below, so it closes itself rather than whichever
+  // snackbar is current by then.
+  final _HostedSnackbar? hosted;
+
+  static _HostedSnackbar? maybeHostedOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<_StreamSnackbarHostProvider>()?.hosted;
+  }
+
   @override
-  bool updateShouldNotify(_StreamSnackbarHostProvider oldWidget) => messenger != oldWidget.messenger;
+  bool updateShouldNotify(_StreamSnackbarHostProvider oldWidget) {
+    return messenger != oldWidget.messenger || hosted != oldWidget.hosted;
+  }
 }
 
 typedef _SnackbarLayoutBuilder = Widget Function(BuildContext context, Animation<double> animation, Widget child);
@@ -1518,6 +1529,7 @@ class _SnackbarView extends StatelessWidget {
             : dismissible;
         return _StreamSnackbarHostProvider(
           messenger: presenter.messenger,
+          hosted: hosted,
           child: builder(context, presenter.animation, child),
         );
       },
