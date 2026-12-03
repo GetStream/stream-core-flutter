@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'internal/stream_color_swatch_helper.dart';
 import 'internal/tokens/light/stream_tokens.dart' as tokens;
