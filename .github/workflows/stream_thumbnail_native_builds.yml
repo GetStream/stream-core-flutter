@@ -33,7 +33,7 @@ jobs:
   android:
     name: Build Android
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: packages/stream_thumbnail/example
@@ -117,7 +117,7 @@ jobs:
   linux:
     name: Build Linux
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: packages/stream_thumbnail/example
@@ -143,7 +143,7 @@ jobs:
   web:
     name: Build Web
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: packages/stream_thumbnail/example
