@@ -40,9 +40,9 @@ command:
       pool: ^1.5.1
       rxdart: ^0.28.0
       shimmer: ^3.0.0
-      stream_core: ^0.5.2
-      stream_core_flutter: ^0.5.4
-      stream_thumbnail: ^0.2.0
+      stream_core: ^0.5.3
+      stream_core_flutter: ^0.5.5
+      stream_thumbnail: ^0.3.0
       svg_icon_widget: ^0.0.1+1
       theme_extensions_builder_annotation: ^7.1.0
       unicode_emojis: ^0.5.1
