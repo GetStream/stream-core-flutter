@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/core.dart';
 
 const _items = [
@@ -100,7 +100,8 @@ void main() {
         ),
       );
 
-      expect(find.byTooltip('Go home'), findsOneWidget);
+      // `find.byTooltip` only matches the Tooltip from Flutter's own Material library.
+      expect(find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Go home'), findsOneWidget);
     });
 
     testWidgets('shows no tooltip for an empty tooltip string', (tester) async {
