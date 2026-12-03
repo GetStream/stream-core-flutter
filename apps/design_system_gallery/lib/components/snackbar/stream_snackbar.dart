@@ -579,10 +579,9 @@ class _ReplaceVsQueueDemo extends StatelessWidget {
     return _ExampleCard(
       title: 'Queue vs. replace',
       description:
-          'show() replaces the current snackbar, except one with an action '
-          'that stays until dismissed, such as an error with a retry. Pass '
-          'replace: false to queue instead. "Queue 3" queues three in a row; '
-          '"Replace 3" shows only the latest.',
+          'show() replaces the current snackbar. Pass replace: false to queue '
+          'instead. "Queue 3" queues three in a row; "Replace 3" shows only '
+          'the latest.',
       child: Row(
         children: [
           Wrap(
@@ -696,6 +695,7 @@ class _PersistentLoadingDemo extends StatelessWidget {
             ),
           );
           Future<void>.delayed(const Duration(seconds: 3), () {
+            if (!context.mounted) return;
             messenger.show(
               StreamSnackbar(
                 message: const Text('Upload complete'),

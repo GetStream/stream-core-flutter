@@ -80,8 +80,8 @@ class StreamSnackbarAction {
 
   /// Called when the user presses the action button.
   ///
-  /// After this callback runs the snackbar is auto-dismissed with
-  /// [StreamSnackbarClosedReason.action].
+  /// The snackbar starts closing with [StreamSnackbarClosedReason.action]
+  /// before this runs, so a snackbar shown from here stays.
   final VoidCallback onPressed;
 }
 
@@ -254,7 +254,7 @@ class DefaultStreamSnackbar extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
-      onDismiss: () => _StreamSnackbarHostProvider.maybeHostedOf(context)?.controller.close(),
+      onDismiss: () => StreamSnackbarMessenger.maybeOf(context)?.hideCurrent(),
       child: ConstrainedBox(
         constraints: effectiveConstraints,
         child: Material(
@@ -341,12 +341,9 @@ class _SnackbarActionButtonState extends State<_SnackbarActionButton> {
   void _onPressed() {
     if (_handled) return;
     setState(() => _handled = true);
-    final hosted = _StreamSnackbarHostProvider.maybeHostedOf(context);
-    try {
-      widget.action.onPressed();
-    } finally {
-      hosted?.controller.close(StreamSnackbarClosedReason.action);
-    }
+    // Closed before onPressed runs, so a snackbar it shows isn't closed instead.
+    StreamSnackbarMessenger.maybeOf(context)?.hideCurrent(StreamSnackbarClosedReason.action);
+    widget.action.onPressed();
   }
 
   @override

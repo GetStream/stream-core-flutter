@@ -185,84 +185,6 @@ void main() {
       expect(find.text('Second'), findsOneWidget);
     });
 
-    testWidgets('a new snackbar replaces one with an action that times out', (tester) async {
-      final messenger = StreamSnackbarMessenger();
-      addTearDown(messenger.dispose);
-      await _pumpHost(tester, messenger);
-
-      messenger.show(
-        StreamSnackbar(
-          message: const Text('Message deleted'),
-          action: StreamSnackbarAction(label: const Text('Undo'), onPressed: () {}),
-        ),
-      );
-      await tester.pumpAndSettle();
-      messenger.show(StreamSnackbar(message: const Text('Copied')));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Message deleted'), findsNothing);
-      expect(find.text('Copied'), findsOneWidget);
-    });
-
-    testWidgets('a result replaces a loading snackbar', (tester) async {
-      final messenger = StreamSnackbarMessenger();
-      addTearDown(messenger.dispose);
-      await _pumpHost(tester, messenger);
-
-      messenger.show(StreamSnackbar(message: const Text('Sending'), variant: StreamSnackbarVariant.loading));
-      await tester.pump(const Duration(milliseconds: 300));
-      messenger.show(StreamSnackbar(message: const Text('Sent'), variant: StreamSnackbarVariant.success));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Sending'), findsNothing);
-      expect(find.text('Sent'), findsOneWidget);
-    });
-
-    testWidgets('a new snackbar waits behind a persistent one with an action', (tester) async {
-      final messenger = StreamSnackbarMessenger();
-      addTearDown(messenger.dispose);
-      await _pumpHost(tester, messenger);
-
-      final failed = messenger.show(
-        StreamSnackbar(
-          message: const Text('Failed'),
-          variant: StreamSnackbarVariant.error,
-          action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
-        ),
-      );
-      await tester.pumpAndSettle();
-      messenger.show(StreamSnackbar(message: const Text('Copied')));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Failed'), findsOneWidget);
-      expect(find.text('Copied'), findsNothing);
-
-      failed.close();
-      await tester.pumpAndSettle();
-
-      expect(find.text('Copied'), findsOneWidget);
-    });
-
-    testWidgets('a loading snackbar replaces a persistent one with an action', (tester) async {
-      final messenger = StreamSnackbarMessenger();
-      addTearDown(messenger.dispose);
-      await _pumpHost(tester, messenger);
-
-      messenger.show(
-        StreamSnackbar(
-          message: const Text('Failed'),
-          variant: StreamSnackbarVariant.error,
-          action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
-        ),
-      );
-      await tester.pumpAndSettle();
-      messenger.show(StreamSnackbar(message: const Text('Retrying'), variant: StreamSnackbarVariant.loading));
-      await tester.pump();
-
-      expect(find.text('Failed'), findsNothing);
-      expect(find.text('Retrying'), findsOneWidget);
-    });
-
     testWidgets("a snackbar shown from Retry's onPressed stays", (tester) async {
       final messenger = StreamSnackbarMessenger();
       addTearDown(messenger.dispose);
@@ -288,9 +210,38 @@ void main() {
 
       await tester.tap(find.text('Retry'));
       await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Retrying'), findsOneWidget);
       expect(retryingClosedReason, isNull);
+    });
+
+    testWidgets('a pressed action closes its snackbar with .action when onPressed shows another', (tester) async {
+      final messenger = StreamSnackbarMessenger();
+      addTearDown(messenger.dispose);
+      await _pumpHost(tester, messenger);
+
+      StreamSnackbarClosedReason? failedClosedReason;
+      final failed = messenger.show(
+        StreamSnackbar(
+          message: const Text('Failed'),
+          variant: StreamSnackbarVariant.error,
+          action: StreamSnackbarAction(
+            label: const Text('Retry'),
+            onPressed: () => messenger.show(
+              StreamSnackbar(message: const Text('Retrying'), variant: StreamSnackbarVariant.loading),
+            ),
+          ),
+        ),
+      );
+      unawaited(failed.closed.then((reason) => failedClosedReason = reason));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(failedClosedReason, StreamSnackbarClosedReason.action);
     });
 
     testWidgets("a snackbar shown from Undo's onPressed stays", (tester) async {

@@ -258,13 +258,18 @@ void main() {
         ),
       ),
     );
-    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
+    StreamSnackbarClosedReason? composerClosedReason;
+    final composer = StreamSnackbarMessenger.of(popupKey.currentContext!).show(
+      StreamSnackbar(message: const Text('Composer')),
+    );
+    unawaited(composer.closed.then((reason) => composerClosedReason = reason));
     await tester.pumpAndSettle();
     StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
     await tester.pumpAndSettle();
 
     expect(_paintedCopies(tester, 'Page'), 1);
     expect(_paintedCopies(tester, 'Composer'), 0);
+    expect(composerClosedReason, StreamSnackbarClosedReason.remove);
   });
 
   testWidgets("StreamScaffold removes a scope snackbar once a popup's newer one shows", (tester) async {
@@ -341,7 +346,7 @@ void main() {
     expect(visible, isEmpty);
   });
 
-  testWidgets("StreamScaffold keeps a scope snackbar with a retry over a popup's queued ones", (tester) async {
+  testWidgets("StreamScaffold drops the scope's waiting snackbars when a popup's snackbar starts", (tester) async {
     final bodyKey = GlobalKey();
     final popupKey = GlobalKey();
 
@@ -354,24 +359,18 @@ void main() {
         ),
       ),
     );
-    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(
-      StreamSnackbar(
-        message: const Text('Failed'),
-        variant: StreamSnackbarVariant.error,
-        action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
-      ),
-    );
+    final scope = StreamSnackbarMessenger.of(bodyKey.currentContext!);
+    scope.show(StreamSnackbar(message: const Text('Page')));
+    scope.show(StreamSnackbar(message: const Text('Page next')), replace: false);
     await tester.pumpAndSettle();
-    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
-    popupMessenger.show(StreamSnackbar(message: const Text('First')), replace: false);
-    popupMessenger.show(StreamSnackbar(message: const Text('Second')), replace: false);
+    StreamSnackbarMessenger.of(popupKey.currentContext!).show(StreamSnackbar(message: const Text('Composer')));
     await tester.pumpAndSettle();
 
-    expect(_paintedCopies(tester, 'Failed'), 1);
-    expect(_paintedCopies(tester, 'Second'), 0);
+    expect(_paintedCopies(tester, 'Composer'), 1);
+    expect(find.text('Page next'), findsNothing);
   });
 
-  testWidgets("StreamScaffold keeps a scope snackbar with a retry over a popup's newer one", (tester) async {
+  testWidgets("StreamScaffold shows a scope snackbar at once over a popup's leaving one", (tester) async {
     final bodyKey = GlobalKey();
     final popupKey = GlobalKey();
 
@@ -384,24 +383,47 @@ void main() {
         ),
       ),
     );
-    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(
-      StreamSnackbar(
-        message: const Text('Failed'),
-        variant: StreamSnackbarVariant.error,
-        action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer next')), replace: false);
+    await tester.pumpAndSettle();
+    popupMessenger.hideCurrent();
+    await tester.pump(const Duration(milliseconds: 50));
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
+    // Before the composer's exit would have finished.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+
+    expect(_paintedCopies(tester, 'Page'), 1);
+    expect(_paintedCopies(tester, 'Composer'), 0);
+  });
+
+  testWidgets("StreamScaffold drops a popup's waiting snackbars when a scope snackbar starts", (tester) async {
+    final bodyKey = GlobalKey();
+    final popupKey = GlobalKey();
+
+    await _pumpApp(
+      tester,
+      home: StreamScaffold(
+        body: SizedBox.expand(key: bodyKey),
+        bottom: StreamSnackbarPopup(
+          child: SizedBox(key: popupKey, height: _kBarHeight),
+        ),
       ),
     );
-    await tester.pumpAndSettle();
+    final popupMessenger = StreamSnackbarMessenger.of(popupKey.currentContext!);
     StreamSnackbarClosedReason? composerClosedReason;
-    final composer = StreamSnackbarMessenger.of(popupKey.currentContext!).show(
-      StreamSnackbar(message: const Text('Composer')),
-    );
+    final composer = popupMessenger.show(StreamSnackbar(message: const Text('Composer')));
     unawaited(composer.closed.then((reason) => composerClosedReason = reason));
+    popupMessenger.show(StreamSnackbar(message: const Text('Composer next')), replace: false);
+    await tester.pumpAndSettle();
+    popupMessenger.hideCurrent();
+    await tester.pump(const Duration(milliseconds: 50));
+    StreamSnackbarMessenger.of(bodyKey.currentContext!).show(StreamSnackbar(message: const Text('Page')));
     await tester.pumpAndSettle();
 
-    expect(_paintedCopies(tester, 'Failed'), 1);
-    expect(_paintedCopies(tester, 'Composer'), 0);
-    expect(composerClosedReason, StreamSnackbarClosedReason.remove);
+    expect(find.text('Composer next'), findsNothing);
+    expect(composerClosedReason, StreamSnackbarClosedReason.dismiss);
   });
 
   testWidgets("a popup's snackbar does not show on a page pushed over its StreamScaffold", (tester) async {
