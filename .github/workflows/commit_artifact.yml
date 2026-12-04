@@ -93,7 +93,7 @@ jobs:
       # By repo path: `./` would point at the caller's repo.
       - name: 📤 Commit
         id: commit
-        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@7d2887ff3eb6ae0a79178a7fd54a0e1750ed0989
+        uses: GetStream/stream-core-flutter/.github/actions/bot-commit@68f4b65a99143e3f8f72f05fc26a7ba93d39b55f # main
         with:
           files: ${{ inputs.files }}
           message: ${{ inputs.message }}

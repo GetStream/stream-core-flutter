@@ -32,7 +32,7 @@ permissions:
 jobs:
   deploy_hosted:
     name: Deploy to flutter.getstream.io
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     concurrency:
       group: web-deploy-design-system-${{ inputs.flavor || 'beta' }}
