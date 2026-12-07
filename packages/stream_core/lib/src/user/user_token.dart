@@ -44,7 +44,7 @@ class UserToken extends Equatable {
   /// [ArgumentError] or a [FormatException] if [rawValue] cannot be parsed as a JWT at all —
   /// which of the two depends on how it is malformed.
   factory UserToken(String rawValue) {
-    final claims = JsonWebToken.unverified(rawValue).claims;
+    final claims = _claimsOf(rawValue);
     final userId = claims.getTyped<String>('user_id');
     if (userId == null || userId.isEmpty) {
       throw ArgumentError('Invalid JWT token: missing or empty user_id claim', 'rawValue');
@@ -74,7 +74,7 @@ class UserToken extends Equatable {
   factory UserToken.anonymous({String rawValue = ''}) {
     DateTime? expiresAt;
     if (rawValue.isNotEmpty) {
-      final claims = JsonWebToken.unverified(rawValue).claims;
+      final claims = _claimsOf(rawValue);
       expiresAt = claims.expiry?.toUtc();
       final userId = claims.getTyped<String>('user_id');
       if (userId != User.anonymousUserId) {
@@ -173,4 +173,9 @@ enum AuthType {
   /// This value is sent in HTTP headers to identify the authentication
   /// method being used for API requests.
   final String headerValue;
+}
+
+// Why: some tools pad the segments, which jose rejects but the API accepts.
+JsonWebTokenClaims _claimsOf(String rawValue) {
+  return JsonWebToken.unverified(rawValue.replaceAll('=', '')).claims;
 }

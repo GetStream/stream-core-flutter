@@ -1,3 +1,9 @@
+## Upcoming
+
+### 🐛 Bug Fixes
+
+- Fixed `UserToken` throwing for a token with padded segments with `jose` 0.3.7 and later.
+
 ## 0.5.3
 
 ### ✨ Features

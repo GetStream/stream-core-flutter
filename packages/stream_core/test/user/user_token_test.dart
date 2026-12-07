@@ -15,6 +15,22 @@ void main() {
     );
   });
 
+  test('reads a token whose segments are padded', () {
+    const header = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+    // Standard base64 of {"user_id":"test-user-id"}, with its padding.
+    const payload = 'eyJ1c2VyX2lkIjoidGVzdC11c2VyLWlkIn0=';
+
+    expect(UserToken('$header.$payload.devtoken').userId, 'test-user-id');
+  });
+
+  test('reads an anonymous token whose segments are padded', () {
+    const header = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+    // Standard base64 of {"user_id":"!anon"}, with its padding.
+    const payload = 'eyJ1c2VyX2lkIjoiIWFub24ifQ==';
+
+    expect(UserToken.anonymous(rawValue: '$header.$payload.devtoken').rawValue, isNotEmpty);
+  });
+
   test('describes itself without its raw value', () {
     final token = generateTestUserToken('user-id');
 
