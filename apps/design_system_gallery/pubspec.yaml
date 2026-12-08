@@ -12,7 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_colorpicker: ^1.1.0
-  flutter_markdown_plus: ^1.0.7
+  flutter_markdown_plus: ^1.0.10
   marionette_flutter: ^0.3.0
   markdown: ^7.3.0
   material_ui: ^1.0.0
