@@ -11,6 +11,9 @@ import 'package:material_ui/material_ui.dart';
 /// adds what Widgetbook's panels read from the gallery theme: its surface
 /// colours, inputs, menus, tooltips, dividers, scrollbars and icons.
 ///
+/// Each sub-theme copies exactly the fields `ThemeConfiguration` sets on it;
+/// set a new field there, and copy it here too.
+///
 /// TODO(material-ui): drop once widgetbook supports material_ui.
 /// https://linear.app/stream/issue/flu-703
 legacy.ThemeData widgetbookThemeOf(BuildContext context) {
