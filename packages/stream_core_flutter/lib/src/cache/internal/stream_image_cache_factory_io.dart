@@ -28,18 +28,16 @@ import 'package:path_provider/path_provider.dart';
 /// so the cache lands in the platform's app-scoped temp location (which is not
 /// always where the raw OS temp root points on Android/desktop).
 ///
-/// `cleanupStrategy` and `cacheDirectoryProvider` exist only on the IO
-/// `DefaultCacheManager`, which is why this variant is isolated behind a
-/// conditional import.
+/// `cacheDirectoryProvider` exists only on the IO `DefaultCacheManager`, which
+/// is why this variant is isolated behind a conditional import.
 BaseCacheManager createStreamCacheManager() {
-  // These named parameters exist only on the IO `DefaultCacheManager`. When the
-  // analyzer resolves the package's conditional export against the
-  // platform-agnostic (stub) variant it cannot see them, but this file is only
-  // ever compiled for IO targets, where they are valid. This is a permanent
-  // consequence of the conditional export, not a temporary workaround.
   return DefaultCacheManager(
-    // ignore: undefined_named_parameter
     cleanupStrategy: const LruCleanupStrategy(),
+    // This named parameter exists only on the IO `DefaultCacheManager`. When
+    // the analyzer resolves the package's conditional export against the
+    // platform-agnostic (stub) variant it cannot see it, but this file is only
+    // ever compiled for IO targets, where it is valid. This is a permanent
+    // consequence of the conditional export, not a temporary workaround.
     // ignore: undefined_named_parameter
     cacheDirectoryProvider: () async {
       final tempDir = await getTemporaryDirectory();
