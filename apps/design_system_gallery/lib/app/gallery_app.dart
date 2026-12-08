@@ -56,8 +56,16 @@ class _StreamDesignSystemGalleryState extends State<StreamDesignSystemGallery> {
             //
             // TODO(material-ui): drop as each dependency migrates.
             // https://linear.app/stream/issue/flu-703
-            // ignore: deprecated_member_use
-            builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
+            //
+            // The bridge's own Theme installs its own IconTheme, so the
+            // gallery's is restored below it.
+            builder: (context, child) {
+              final iconTheme = IconTheme.of(context);
+              // ignore: deprecated_member_use
+              return MaterialUiCompatibilityBridge(
+                child: IconTheme(data: iconTheme, child: child!),
+              );
+            },
             home: GalleryShell(
               showThemePanel: _showThemePanel,
               onToggleThemePanel: () => setState(() => _showThemePanel = !_showThemePanel),

@@ -708,6 +708,9 @@ unrelated `ThemeData`, `ThemeExtension`, `MaterialLocalizations` and widget type
 always import `material_ui`. The only exceptions are the `as legacy` imports that
 adapt a value for a dependency still built on Flutter's own Material library; each
 carries an `// ignore: migrate_design_widgets` and a TODO naming that dependency.
+In `stream_core_flutter` that import lives only in `lib/src/utils/legacy_material.dart`:
+wrap such a dependency's widgets in its `LegacyMaterialTheme`, or pass it
+`legacyThemeOf(theme)`.
 
 Do not use `package:stream_core_flutter/...` inside `lib/src/` — that path is
 reserved for consumers, and using it internally would round-trip through the public

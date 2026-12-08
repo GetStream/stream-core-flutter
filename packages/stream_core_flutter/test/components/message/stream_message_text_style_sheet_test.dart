@@ -81,6 +81,59 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Copy'), findsOneWidget);
   });
+
+  testWidgets('StreamMessageText colours the selection handles with the app theme', (tester) async {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00FF00)),
+      platform: TargetPlatform.android,
+      extensions: [StreamTheme()],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(body: StreamMessageText('Select me please', selectable: true)),
+      ),
+    );
+    await tester.longPress(find.byType(MarkdownBody));
+    await tester.pumpAndSettle();
+
+    final handleColors = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .where((painter) => '${painter.runtimeType}'.contains('Handle'))
+        .map((painter) => (painter! as dynamic).color as Color)
+        .toSet();
+    expect(handleColors, {theme.colorScheme.primary});
+  });
+
+  testWidgets('StreamMessageText keeps the ambient icon theme', (tester) async {
+    const iconColor = Color(0xFFFF0000);
+    Color? seen;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: [StreamTheme()]),
+        home: Scaffold(
+          body: IconTheme(
+            data: const IconThemeData(color: iconColor),
+            child: StreamMessageText(
+              '![image](https://example.com/a.png)',
+              showImage: (_) => true,
+              imageBuilder: (uri, title, alt) => Builder(
+                builder: (context) {
+                  seen = IconTheme.of(context).color;
+                  return const SizedBox();
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(seen, iconColor);
+  });
 }
 
 Future<void> _pumpMessageTexts(WidgetTester tester, List<Widget> children, {ThemeData? theme}) {

@@ -1,6 +1,3 @@
-// flutter_markdown_plus is still built on Flutter's own Material library.
-// ignore: migrate_design_widgets
-import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +11,7 @@ import '../../theme/primitives/stream_colors.dart';
 import '../../theme/semantics/stream_color_scheme.dart';
 import '../../theme/semantics/stream_text_theme.dart';
 import '../../theme/stream_theme_extensions.dart';
+import '../../utils/legacy_material.dart';
 import '../accessories/stream_emoji.dart';
 import '../common/stream_network_image.dart';
 import '../message_layout/stream_message_layout.dart';
@@ -441,28 +439,35 @@ class DefaultStreamMessageText extends StatelessWidget {
 
     return Padding(
       padding: effectivePadding,
-      child: MarkdownBody(
-        data: props.text,
-        selectable: props.selectable,
-        styleSheet: markdownSheet,
-        styleSheetTheme: .platform,
-        syntaxHighlighter: props.syntaxHighlighter,
-        onTapLink: props.onTapLink,
-        onTapText: props.onTapText,
-        imageBuilder: props.imageBuilder ?? _buildImage,
-        builders: effectiveBuilders,
-        paddingBuilders: props.paddingBuilders ?? const {},
-        blockSyntaxes: props.blockSyntaxes,
-        inlineSyntaxes: effectiveInlineSyntaxes,
-        extensionSet: props.extensionSet,
-        softLineBreak: props.softLineBreak,
-        fitContent: props.fitContent,
-        // The default builds Flutter's own toolbar, which needs that library's
-        // MaterialLocalizations rather than material_ui's.
-        //
-        // TODO(material-ui): drop once flutter_markdown_plus supports material_ui.
-        // https://linear.app/stream/issue/flu-701
-        contextMenuBuilder: _buildContextMenu,
+      // flutter_markdown_plus builds Flutter's own SelectableText, handles and
+      // Scrollbar, which read that library's Theme.
+      //
+      // TODO(material-ui): drop once flutter_markdown_plus supports material_ui.
+      // https://linear.app/stream/issue/flu-701
+      child: LegacyMaterialTheme(
+        child: MarkdownBody(
+          data: props.text,
+          selectable: props.selectable,
+          styleSheet: markdownSheet,
+          styleSheetTheme: .platform,
+          syntaxHighlighter: props.syntaxHighlighter,
+          onTapLink: props.onTapLink,
+          onTapText: props.onTapText,
+          imageBuilder: props.imageBuilder ?? _buildImage,
+          builders: effectiveBuilders,
+          paddingBuilders: props.paddingBuilders ?? const {},
+          blockSyntaxes: props.blockSyntaxes,
+          inlineSyntaxes: effectiveInlineSyntaxes,
+          extensionSet: props.extensionSet,
+          softLineBreak: props.softLineBreak,
+          fitContent: props.fitContent,
+          // The default builds Flutter's own toolbar, which needs that library's
+          // MaterialLocalizations rather than material_ui's.
+          //
+          // TODO(material-ui): drop once flutter_markdown_plus supports material_ui.
+          // https://linear.app/stream/issue/flu-701
+          contextMenuBuilder: _buildContextMenu,
+        ),
       ),
     );
   }
@@ -496,7 +501,7 @@ class DefaultStreamMessageText extends StatelessWidget {
     final key = (textStyle, linkStyle);
     if (cache[key] case final cached?) return cached;
 
-    final legacyTheme = _toLegacyTheme(theme);
+    final legacyTheme = legacyThemeOf(theme);
     final streamThemeData = legacyTheme.copyWith(
       textTheme: legacyTheme.textTheme.apply(
         bodyColor: textStyle.color,
@@ -514,46 +519,6 @@ class DefaultStreamMessageText extends StatelessWidget {
 
     if (cache.length >= _maxStyleSheetsPerTheme) cache.remove(cache.keys.first);
     return cache[key] = sheet;
-  }
-
-  // Restates [theme] in Flutter's own Material library for
-  // [MarkdownStyleSheet.fromTheme], which still takes that ThemeData. Maps
-  // the fields fromTheme reads.
-  //
-  // TODO(material-ui): drop once flutter_markdown_plus supports material_ui.
-  // https://linear.app/stream/issue/flu-701
-  static legacy.ThemeData _toLegacyTheme(ThemeData theme) {
-    final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
-
-    return legacy.ThemeData(
-      colorScheme: legacy.ColorScheme(
-        brightness: colorScheme.brightness,
-        primary: colorScheme.primary,
-        onPrimary: colorScheme.onPrimary,
-        secondary: colorScheme.secondary,
-        onSecondary: colorScheme.onSecondary,
-        error: colorScheme.error,
-        onError: colorScheme.onError,
-        surface: colorScheme.surface,
-        onSurface: colorScheme.onSurface,
-        surfaceContainerHighest: colorScheme.surfaceContainerHighest,
-      ),
-      primaryColor: theme.primaryColor,
-      cardColor: theme.cardColor,
-      dividerColor: theme.dividerColor,
-      cardTheme: legacy.CardThemeData(color: theme.cardTheme.color),
-      textTheme: legacy.TextTheme(
-        displayMedium: textTheme.displayMedium,
-        displaySmall: textTheme.displaySmall,
-        headlineMedium: textTheme.headlineMedium,
-        headlineSmall: textTheme.headlineSmall,
-        titleLarge: textTheme.titleLarge,
-        titleMedium: textTheme.titleMedium,
-        bodyLarge: textTheme.bodyLarge,
-        bodyMedium: textTheme.bodyMedium,
-      ),
-    );
   }
 
   // Resolves one text style per mention kind. Each variant-specific lookup

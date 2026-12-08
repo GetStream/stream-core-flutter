@@ -35,24 +35,33 @@ class PreviewWrapper extends StatelessWidget {
     final radius = context.streamRadius;
     final spacing = context.streamSpacing;
 
+    // Widgetbook's MaterialApp is built on Flutter's own Material library, so
+    // its Localizations scope lacks material_ui's MaterialLocalizations.
+    //
+    // TODO(material-ui): drop once widgetbook supports material_ui.
+    // https://linear.app/stream/issue/flu-703
     Widget content = Builder(
-      builder: (context) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: .linear(previewConfig.textScale),
-        ),
-        child: Directionality(
-          textDirection: previewConfig.textDirection,
-          child: Navigator(
-            key: const GlobalObjectKey('preview-navigator'),
-            pages: [
-              MaterialPage(
-                child: ScaffoldMessenger(
-                  child: Scaffold(body: child),
+      builder: (context) => Localizations.override(
+        context: context,
+        delegates: GlobalMaterialLocalizations.delegates,
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: .linear(previewConfig.textScale),
+          ),
+          child: Directionality(
+            textDirection: previewConfig.textDirection,
+            child: Navigator(
+              key: const GlobalObjectKey('preview-navigator'),
+              pages: [
+                MaterialPage(
+                  child: ScaffoldMessenger(
+                    child: Scaffold(body: child),
+                  ),
                 ),
-              ),
-            ],
-            // no-op as the preview page should never be popped
-            onDidRemovePage: (_) {},
+              ],
+              // no-op as the preview page should never be popped
+              onDidRemovePage: (_) {},
+            ),
           ),
         ),
       ),
