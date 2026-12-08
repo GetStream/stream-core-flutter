@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core/stream_core.dart' show findLinkAt;
 
 import '../../factory/stream_component_factory.dart';
@@ -11,6 +11,7 @@ import '../../theme/primitives/stream_colors.dart';
 import '../../theme/semantics/stream_color_scheme.dart';
 import '../../theme/semantics/stream_text_theme.dart';
 import '../../theme/stream_theme_extensions.dart';
+import '../../utils/legacy_material.dart';
 import '../accessories/stream_emoji.dart';
 import '../common/stream_network_image.dart';
 import '../message_layout/stream_message_layout.dart';
@@ -438,24 +439,41 @@ class DefaultStreamMessageText extends StatelessWidget {
 
     return Padding(
       padding: effectivePadding,
-      child: MarkdownBody(
-        data: props.text,
-        selectable: props.selectable,
-        styleSheet: markdownSheet,
-        styleSheetTheme: .platform,
-        syntaxHighlighter: props.syntaxHighlighter,
-        onTapLink: props.onTapLink,
-        onTapText: props.onTapText,
-        imageBuilder: props.imageBuilder ?? _buildImage,
-        builders: effectiveBuilders,
-        paddingBuilders: props.paddingBuilders ?? const {},
-        blockSyntaxes: props.blockSyntaxes,
-        inlineSyntaxes: effectiveInlineSyntaxes,
-        extensionSet: props.extensionSet,
-        softLineBreak: props.softLineBreak,
-        fitContent: props.fitContent,
+      // flutter_markdown_plus builds Flutter's own SelectableText, handles and
+      // Scrollbar, which read that library's Theme.
+      //
+      // TODO(material-ui): drop once flutter_markdown_plus supports material_ui.
+      // https://linear.app/stream/issue/flu-701
+      child: LegacyMaterialTheme(
+        child: MarkdownBody(
+          data: props.text,
+          selectable: props.selectable,
+          styleSheet: markdownSheet,
+          styleSheetTheme: .platform,
+          syntaxHighlighter: props.syntaxHighlighter,
+          onTapLink: props.onTapLink,
+          onTapText: props.onTapText,
+          imageBuilder: props.imageBuilder ?? _buildImage,
+          builders: effectiveBuilders,
+          paddingBuilders: props.paddingBuilders ?? const {},
+          blockSyntaxes: props.blockSyntaxes,
+          inlineSyntaxes: effectiveInlineSyntaxes,
+          extensionSet: props.extensionSet,
+          softLineBreak: props.softLineBreak,
+          fitContent: props.fitContent,
+          // The default builds Flutter's own toolbar, which needs that library's
+          // MaterialLocalizations rather than material_ui's.
+          //
+          // TODO(material-ui): drop once flutter_markdown_plus supports material_ui.
+          // https://linear.app/stream/issue/flu-701
+          contextMenuBuilder: _buildContextMenu,
+        ),
       ),
     );
+  }
+
+  static Widget _buildContextMenu(BuildContext context, EditableTextState editableTextState) {
+    return AdaptiveTextSelectionToolbar.editableText(editableTextState: editableTextState);
   }
 
   // Stateless, so shared instead of recompiling its pattern on every build.
@@ -483,8 +501,9 @@ class DefaultStreamMessageText extends StatelessWidget {
     final key = (textStyle, linkStyle);
     if (cache[key] case final cached?) return cached;
 
-    final streamThemeData = theme.copyWith(
-      textTheme: theme.textTheme.apply(
+    final legacyTheme = legacyThemeOf(theme);
+    final streamThemeData = legacyTheme.copyWith(
+      textTheme: legacyTheme.textTheme.apply(
         bodyColor: textStyle.color,
         decoration: textStyle.decoration,
         decorationColor: textStyle.decorationColor,

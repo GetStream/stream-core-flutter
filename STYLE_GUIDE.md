@@ -70,6 +70,9 @@ document; the section link is provided.
 - Single quotes, **relative imports inside `lib/src/`** (`always_use_package_imports`
   is disabled here — a deliberate divergence from Flutter's style, favouring
   refactor-friendly relative paths inside the package).
+- Material and Cupertino come from `package:material_ui/material_ui.dart` and
+  `package:cupertino_ui/cupertino_ui.dart`, never Flutter's own `material.dart` or
+  `cupertino.dart`. `migrate_design_widgets` enforces this.
 - Trailing commas preserved, `const` wherever possible, `final` for locals that
   aren't reassigned.
 - Prefer named parameters for booleans (`avoid_positional_boolean_parameters`).
@@ -696,9 +699,18 @@ import '../../theme/components/stream_avatar_theme.dart';
 import '../common/stream_network_image.dart';
 
 // GOOD — package: for external and cross-package imports.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core/stream_core.dart';
 ```
+
+`package:flutter/material.dart` and `package:material_ui/material_ui.dart` declare
+unrelated `ThemeData`, `ThemeExtension`, `MaterialLocalizations` and widget types, so
+always import `material_ui`. The only exceptions are the `as legacy` imports that
+adapt a value for a dependency still built on Flutter's own Material library; each
+carries an `// ignore: migrate_design_widgets` and a TODO naming that dependency.
+In `stream_core_flutter` that import lives only in `lib/src/utils/legacy_material.dart`:
+wrap such a dependency's widgets in its `LegacyMaterialTheme`, or pass it
+`legacyThemeOf(theme)`.
 
 Do not use `package:stream_core_flutter/...` inside `lib/src/` — that path is
 reserved for consumers, and using it internally would round-trip through the public

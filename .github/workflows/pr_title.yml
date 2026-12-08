@@ -11,6 +11,7 @@ on:
       - unlabeled
     branches:
       - main
+      - stream_core_flutter_v1
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

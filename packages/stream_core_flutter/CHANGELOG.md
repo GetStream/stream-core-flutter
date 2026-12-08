@@ -1,3 +1,11 @@
+## Upcoming
+
+### 🛑 Breaking / Removals
+
+- Migrated to `material_ui`. `StreamTheme` and every Material type this package exposes now come
+  from `package:material_ui/material_ui.dart`; apps must use its `MaterialApp` and `ThemeData`.
+- `shimmer` is now `^4.0.0`.
+
 ## 0.5.5
 
 ### ✨ Features

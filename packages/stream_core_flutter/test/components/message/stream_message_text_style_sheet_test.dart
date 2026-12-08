@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stream_core_flutter/chat.dart';
 
 void main() {
@@ -48,6 +48,91 @@ void main() {
 
     final [after] = _styleSheetsOf(tester);
     expect(after.h1?.fontSize, headline.fontSize);
+  });
+
+  testWidgets('StreamMessageText carries the theme into the style sheet', (tester) async {
+    const headline = TextStyle(fontSize: 40);
+    const title = TextStyle(fontSize: 30);
+    final base = ThemeData(extensions: [StreamTheme()]);
+    final theme = base.copyWith(
+      cardColor: Colors.orange,
+      dividerColor: Colors.purple,
+      textTheme: base.textTheme.copyWith(headlineSmall: headline, titleLarge: title),
+    );
+
+    await _pumpMessageTexts(tester, [StreamMessageText('Hello')], theme: theme);
+
+    final [sheet] = _styleSheetsOf(tester);
+    expect(sheet.h1?.fontSize, headline.fontSize);
+    expect(sheet.h2?.fontSize, title.fontSize);
+    expect((sheet.codeblockDecoration as BoxDecoration?)?.color, Colors.orange);
+    expect(
+      ((sheet.horizontalRuleDecoration as BoxDecoration?)?.border as Border?)?.top.color,
+      Colors.purple,
+    );
+  });
+
+  testWidgets('StreamMessageText shows the selection toolbar for selectable text', (tester) async {
+    await _pumpMessageTexts(tester, [StreamMessageText('Select me', selectable: true)]);
+
+    await tester.longPress(find.byType(MarkdownBody));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Copy'), findsOneWidget);
+  });
+
+  testWidgets('StreamMessageText colours the selection handles with the app theme', (tester) async {
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00FF00)),
+      platform: TargetPlatform.android,
+      extensions: [StreamTheme()],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(body: StreamMessageText('Select me please', selectable: true)),
+      ),
+    );
+    await tester.longPress(find.byType(MarkdownBody));
+    await tester.pumpAndSettle();
+
+    final handleColors = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .where((painter) => '${painter.runtimeType}'.contains('Handle'))
+        .map((painter) => (painter! as dynamic).color as Color)
+        .toSet();
+    expect(handleColors, {theme.colorScheme.primary});
+  });
+
+  testWidgets('StreamMessageText keeps the ambient icon theme', (tester) async {
+    const iconColor = Color(0xFFFF0000);
+    Color? seen;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: [StreamTheme()]),
+        home: Scaffold(
+          body: IconTheme(
+            data: const IconThemeData(color: iconColor),
+            child: StreamMessageText(
+              '![image](https://example.com/a.png)',
+              showImage: (_) => true,
+              imageBuilder: (uri, title, alt) => Builder(
+                builder: (context) {
+                  seen = IconTheme.of(context).color;
+                  return const SizedBox();
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(seen, iconColor);
   });
 }
 
