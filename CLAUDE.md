@@ -192,7 +192,7 @@ Pure Dart. Key modules:
 
 ### Golden Testing
 
-Golden tests use **Alchemist** (`^0.13.0`). Goldens are stored under:
+Golden tests use **Alchemist** (`^0.15.0`). Goldens are stored under:
 - `test/components/<name>/goldens/ci/` — for CI
 - `test/components/<name>/goldens/macos/` — for local macOS development
 
