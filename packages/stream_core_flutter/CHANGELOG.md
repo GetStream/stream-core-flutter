@@ -6,7 +6,8 @@
 
 ### 🔄 Changed
 
-- `StreamBadgeNotification` with an empty `label` now shows the dot instead of a filled circle.
+- `StreamBadgeNotification` with an empty `label` now shows a half-size bordered dot instead of a
+  full-size bordered circle.
 
 ## 0.5.5
 
