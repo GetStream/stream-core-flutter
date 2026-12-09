@@ -1,3 +1,5 @@
+// ignore_for_file: unnecessary_ignore
+
 import 'dart:io';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
