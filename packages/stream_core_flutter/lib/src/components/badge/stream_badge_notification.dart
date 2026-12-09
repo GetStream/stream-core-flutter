@@ -10,10 +10,10 @@ import '../../theme/stream_theme_extensions.dart';
 /// A colored badge that flags a count or an unread state.
 ///
 /// Shows a count such as "5" or "99+" in a bordered pill.
-/// [StreamBadgeNotification.dot], or an empty label, shows a dot inside a
-/// bordered circle of the same height instead, for example a 10px dot in the
-/// 20px [StreamBadgeNotificationSize.sm] badge. Unlike [StreamBadgeCount], it
-/// uses prominent colored backgrounds.
+/// [StreamBadgeNotification.dot], or an empty label, shows a dot with no
+/// border instead, centered in a box of the same height, for example a 10px
+/// dot in the 20px [StreamBadgeNotificationSize.sm] badge. Unlike
+/// [StreamBadgeCount], it uses prominent colored backgrounds.
 ///
 /// When given a child, the badge is drawn over the child's top-end corner.
 ///
@@ -258,7 +258,7 @@ class DefaultStreamBadgeNotification extends StatelessWidget {
     );
 
     final badge = switch (props.label) {
-      '' => _buildDot(effectiveSize, effectiveBackgroundColor, border),
+      '' => _buildDot(effectiveSize, effectiveBackgroundColor),
       _ => _buildCount(effectiveSize, effectiveBackgroundColor, border, padding, textStyle),
     };
 
@@ -289,32 +289,27 @@ class DefaultStreamBadgeNotification extends StatelessWidget {
     );
   }
 
-  // The dot keeps the badge's box and its border, so it lines up with a count
-  // badge of the same size.
+  // The dot keeps the badge's box, so it lines up with a count badge of the
+  // same size.
   Widget _buildDot(
     StreamBadgeNotificationSize size,
     Color backgroundColor,
-    BorderSide border,
   ) {
     final dotSize = size.value / 2;
 
     return Semantics(
       label: props.semanticLabel,
-      child: AnimatedContainer(
-        width: size.value,
-        height: size.value,
-        alignment: Alignment.center,
-        duration: kThemeChangeDuration,
-        decoration: ShapeDecoration(
-          shape: CircleBorder(side: border),
-        ),
-        child: AnimatedContainer(
-          width: dotSize,
-          height: dotSize,
-          duration: kThemeChangeDuration,
-          decoration: ShapeDecoration(
-            color: backgroundColor,
-            shape: const CircleBorder(),
+      child: SizedBox.square(
+        dimension: size.value,
+        child: Center(
+          child: AnimatedContainer(
+            width: dotSize,
+            height: dotSize,
+            duration: kThemeChangeDuration,
+            decoration: ShapeDecoration(
+              color: backgroundColor,
+              shape: const CircleBorder(),
+            ),
           ),
         ),
       ),
