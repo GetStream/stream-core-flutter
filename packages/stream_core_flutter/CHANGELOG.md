@@ -1,3 +1,13 @@
+## Upcoming
+
+### ✨ Features
+
+- Added `StreamBadgeNotification.dot`, a badge that shows a dot instead of a count.
+
+### 🔄 Changed
+
+- `StreamBadgeNotification` with an empty `label` now shows the dot instead of a filled circle.
+
 ## 0.5.5
 
 ### ✨ Features

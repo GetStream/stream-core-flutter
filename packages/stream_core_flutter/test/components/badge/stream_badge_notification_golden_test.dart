@@ -51,6 +51,26 @@ void main() {
     );
 
     goldenTest(
+      'renders the dot in each type, size and theme',
+      fileName: 'stream_badge_notification_dot',
+      builder: () => GoldenTestGroup(
+        scenarioConstraints: const BoxConstraints(maxWidth: 100),
+        children: [
+          for (final brightness in Brightness.values)
+            for (final type in StreamBadgeNotificationType.values)
+              for (final size in StreamBadgeNotificationSize.values)
+                GoldenTestScenario(
+                  name: '${brightness.name}_${type.name}_${size.name}',
+                  child: _buildInTheme(
+                    StreamBadgeNotification.dot(type: type, size: size),
+                    brightness: brightness,
+                  ),
+                ),
+        ],
+      ),
+    );
+
+    goldenTest(
       'renders count variants correctly',
       fileName: 'stream_badge_notification_counts',
       builder: () => GoldenTestGroup(

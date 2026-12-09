@@ -23,6 +23,21 @@ void main() {
 
     expect(taps, 1);
   });
+
+  testWidgets('StreamBadgeNotification with an empty label shows no count', (tester) async {
+    await tester.pumpWidget(_wrap(StreamBadgeNotification(label: '')));
+
+    expect(find.byType(Text), findsNothing);
+  });
+
+  testWidgets('StreamBadgeNotification.dot is announced by its semanticLabel', (tester) async {
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpWidget(_wrap(StreamBadgeNotification.dot(semanticLabel: 'Unread')));
+
+    expect(find.bySemanticsLabel('Unread'), findsOneWidget);
+    handle.dispose();
+  });
 }
 
 Widget _wrap(Widget child) {
