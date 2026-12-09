@@ -1,3 +1,9 @@
+## Upcoming
+
+### ✨ Features
+
+- Added the `checkSquare` icon to `StreamIcons`.
+
 ## 0.5.5
 
 ### ✨ Features

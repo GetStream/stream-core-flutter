@@ -160,3 +160,4 @@ language-fill;2026-11-19
 unflag;2026-11-19
 qr-code-fill;2026-11-19
 sparkle;2026-12-02
+check-square;2026-12-09
