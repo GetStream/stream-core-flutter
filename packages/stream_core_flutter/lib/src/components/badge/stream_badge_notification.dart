@@ -305,7 +305,9 @@ class DefaultStreamBadgeNotification extends StatelessWidget {
         height: size.value,
         alignment: Alignment.center,
         duration: kThemeChangeDuration,
-        decoration: ShapeDecoration(shape: CircleBorder(side: border)),
+        decoration: ShapeDecoration(
+          shape: CircleBorder(side: border),
+        ),
         child: AnimatedContainer(
           width: dotSize,
           height: dotSize,
