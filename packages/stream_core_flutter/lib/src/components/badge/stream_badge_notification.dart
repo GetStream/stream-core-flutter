@@ -9,11 +9,12 @@ import '../../theme/stream_theme_extensions.dart';
 
 /// A colored badge that flags a count or an unread state.
 ///
-/// Shows a count such as "5" or "99+" in a bordered pill.
-/// [StreamBadgeNotification.dot], or an empty label, shows a dot with no
-/// border instead, centered in a box of the same height, for example a 10px
-/// dot in the 20px [StreamBadgeNotificationSize.sm] badge. Unlike
-/// [StreamBadgeCount], it uses prominent colored backgrounds.
+/// Shows a count such as "5" or "99+" in a bordered pill. Unlike
+/// [StreamBadgeCount], the badge uses prominent colored backgrounds.
+///
+/// [StreamBadgeNotification.dot], or an empty label, shows a bordered dot
+/// instead. The dot is half the badge's height and centered in its box, for
+/// example a 10px dot in the 20px [StreamBadgeNotificationSize.sm] badge.
 ///
 /// When given a child, the badge is drawn over the child's top-end corner.
 ///
@@ -258,7 +259,7 @@ class DefaultStreamBadgeNotification extends StatelessWidget {
     );
 
     final badge = switch (props.label) {
-      '' => _buildDot(effectiveSize, effectiveBackgroundColor),
+      '' => _buildDot(effectiveSize, effectiveBackgroundColor, border),
       _ => _buildCount(effectiveSize, effectiveBackgroundColor, border, padding, textStyle),
     };
 
@@ -294,6 +295,7 @@ class DefaultStreamBadgeNotification extends StatelessWidget {
   Widget _buildDot(
     StreamBadgeNotificationSize size,
     Color backgroundColor,
+    BorderSide border,
   ) {
     final dotSize = size.value / 2;
 
@@ -308,7 +310,7 @@ class DefaultStreamBadgeNotification extends StatelessWidget {
             duration: kThemeChangeDuration,
             decoration: ShapeDecoration(
               color: backgroundColor,
-              shape: const CircleBorder(),
+              shape: CircleBorder(side: border),
             ),
           ),
         ),
