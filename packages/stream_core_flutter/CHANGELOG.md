@@ -3,6 +3,7 @@
 ### ✨ Features
 
 - Added `StreamBadgeNotification.dot`, a badge that shows a dot instead of a count.
+- Added the `checkSquare` icon to `StreamIcons`.
 
 ### 🔄 Changed
 
