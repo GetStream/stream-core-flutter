@@ -12,11 +12,13 @@ import '../../theme/stream_theme_extensions.dart';
 /// Shows a count such as "5" or "99+" in a bordered pill. Unlike
 /// [StreamBadgeCount], the badge uses prominent colored backgrounds.
 ///
-/// [StreamBadgeNotification.dot], or an empty label, shows a bordered dot
-/// instead. The dot is half the badge's height and centered in its box, for
-/// example a 10px dot in the 20px [StreamBadgeNotificationSize.sm] badge.
+/// [StreamBadgeNotification.dot], or an empty label, shows a dot instead. The
+/// dot is half the badge's height and centered in its box, with a 2px border
+/// around it: a 10px dot, 14px with its border, in the 20px
+/// [StreamBadgeNotificationSize.sm] badge.
 ///
-/// When given a child, the badge is drawn over the child's top-end corner.
+/// When given a child, the badge is drawn over the child, at its top-end corner
+/// by default.
 ///
 /// The badge has three visual types controlled by
 /// [StreamBadgeNotificationType]:
@@ -191,9 +193,9 @@ class StreamBadgeNotificationProps {
 
   /// An alternative label spoken by screen readers in place of [label].
   ///
-  /// When null (the default), the visible [label] is announced as-is.
-  /// Provide a longer or more descriptive string (e.g. `"5 unread"`) when
-  /// the bare count would be ambiguous on its own.
+  /// When null (the default), the visible [label] is announced as-is, and a dot
+  /// announces nothing. Provide a longer or more descriptive string (e.g.
+  /// `"5 unread"`) when the bare count would be ambiguous on its own.
   final String? semanticLabel;
 
   /// The widget below this widget in the tree.

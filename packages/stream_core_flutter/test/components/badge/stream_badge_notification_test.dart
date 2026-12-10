@@ -38,6 +38,39 @@ void main() {
     expect(find.bySemanticsLabel('Unread'), findsOneWidget);
     handle.dispose();
   });
+
+  testWidgets('StreamBadgeNotification.dot without a semanticLabel announces nothing', (tester) async {
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpWidget(_wrap(StreamBadgeNotification.dot()));
+
+    expect(find.bySemanticsLabel(RegExp('.')), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('StreamBadgeNotification.dot lets a tap on the dot reach its child', (tester) async {
+    var taps = 0;
+
+    await tester.pumpWidget(
+      _wrap(
+        StreamBadgeNotification.dot(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => taps += 1,
+            child: const SizedBox.square(dimension: 48),
+          ),
+        ),
+      ),
+    );
+
+    final dot = find.descendant(
+      of: find.byType(StreamBadgeNotification),
+      matching: find.byType(AnimatedContainer),
+    );
+    await tester.tapAt(tester.getCenter(dot));
+
+    expect(taps, 1);
+  });
 }
 
 Widget _wrap(Widget child) {
