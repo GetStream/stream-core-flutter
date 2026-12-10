@@ -7,17 +7,18 @@ import '../../theme/semantics/stream_color_scheme.dart';
 import '../../theme/semantics/stream_text_theme.dart';
 import '../../theme/stream_theme_extensions.dart';
 
-/// A notification badge for displaying counts in colored pill shapes.
+/// A colored badge that flags a count or an unread state.
 ///
-/// [StreamBadgeNotification] displays a count label in a colored pill-shaped
-/// badge with a border. It's used in channel list items and other places to
-/// indicate unread messages or pending notifications.
+/// Shows a count such as "5" or "99+" in a bordered pill. Unlike
+/// [StreamBadgeCount], the badge uses prominent colored backgrounds.
 ///
-/// Unlike [StreamBadgeCount], which uses neutral colors, this badge uses
-/// prominent colored backgrounds (primary, error, neutral) to draw attention.
+/// [StreamBadgeNotification.dot], or an empty label, shows a dot instead. The
+/// dot is half the badge's height and centered in its box, with a 2px border
+/// around it: a 10px dot, 14px with its border, in the 20px
+/// [StreamBadgeNotificationSize.sm] badge.
 ///
-/// When [child] is provided, the badge is automatically positioned relative
-/// to the child using a [Stack], similar to Flutter's [Badge] widget.
+/// When given a child, the badge is drawn over the child, at its top-end corner
+/// by default.
 ///
 /// The badge has three visual types controlled by
 /// [StreamBadgeNotificationType]:
@@ -111,6 +112,35 @@ class StreamBadgeNotification extends StatelessWidget {
          offset: offset,
        );
 
+  /// Creates a badge that shows a dot instead of a count.
+  ///
+  /// Equivalent to [StreamBadgeNotification.new] with an empty `label`.
+  /// Without a [semanticLabel], screen readers announce nothing for the dot.
+  ///
+  /// {@tool snippet}
+  ///
+  /// ```dart
+  /// StreamBadgeNotification.dot(semanticLabel: 'Unread')
+  /// ```
+  /// {@end-tool}
+  StreamBadgeNotification.dot({
+    super.key,
+    StreamBadgeNotificationType? type,
+    StreamBadgeNotificationSize? size,
+    String? semanticLabel,
+    Widget? child,
+    AlignmentGeometry? alignment,
+    Offset? offset,
+  }) : props = .new(
+         type: type,
+         size: size,
+         label: '',
+         semanticLabel: semanticLabel,
+         child: child,
+         alignment: alignment,
+         offset: offset,
+       );
+
   /// The properties that configure this badge notification.
   final StreamBadgeNotificationProps props;
 
@@ -156,15 +186,16 @@ class StreamBadgeNotificationProps {
 
   /// The text label to display in the badge.
   ///
-  /// Typically a numeric count (e.g., "5") or an overflow indicator
-  /// (e.g., "99+").
+  /// Typically a numeric count such as "5", or an overflow indicator such as
+  /// "99+". An empty label shows a dot instead, as
+  /// [StreamBadgeNotification.dot] does.
   final String label;
 
   /// An alternative label spoken by screen readers in place of [label].
   ///
-  /// When null (the default), the visible [label] is announced as-is.
-  /// Provide a longer or more descriptive string (e.g. `"5 unread"`) when
-  /// the bare count would be ambiguous on its own.
+  /// When null (the default), the visible [label] is announced as-is, and a dot
+  /// announces nothing. Provide a longer or more descriptive string (e.g.
+  /// `"5 unread"`) when the bare count would be ambiguous on its own.
   final String? semanticLabel;
 
   /// The widget below this widget in the tree.
@@ -223,33 +254,16 @@ class DefaultStreamBadgeNotification extends StatelessWidget {
     final padding = _paddingForSize(effectiveSize, spacing);
     final textStyle = _textStyleForSize(effectiveSize, textTheme).copyWith(color: effectiveTextColor);
 
-    final badge = IntrinsicWidth(
-      child: AnimatedContainer(
-        height: effectiveSize.value,
-        constraints: BoxConstraints(minWidth: effectiveSize.value),
-        padding: padding,
-        alignment: Alignment.center,
-        clipBehavior: Clip.antiAlias,
-        duration: kThemeChangeDuration,
-        decoration: ShapeDecoration(
-          color: effectiveBackgroundColor,
-          shape: const StadiumBorder(),
-        ),
-        foregroundDecoration: ShapeDecoration(
-          shape: StadiumBorder(
-            side: BorderSide(
-              width: 2,
-              color: effectiveBorderColor,
-              strokeAlign: BorderSide.strokeAlignOutside,
-            ),
-          ),
-        ),
-        child: DefaultTextStyle(
-          style: textStyle,
-          child: Text(props.label, semanticsLabel: props.semanticLabel),
-        ),
-      ),
+    final border = BorderSide(
+      width: 2,
+      color: effectiveBorderColor,
+      strokeAlign: BorderSide.strokeAlignOutside,
     );
+
+    final badge = switch (props.label) {
+      '' => _buildDot(effectiveSize, effectiveBackgroundColor, border),
+      _ => _buildCount(effectiveSize, effectiveBackgroundColor, border, padding, textStyle),
+    };
 
     // If no child, just return the badge.
     if (props.child == null) return badge;
@@ -275,6 +289,64 @@ class DefaultStreamBadgeNotification extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  // The dot keeps the badge's box, so it lines up with a count badge of the
+  // same size.
+  Widget _buildDot(
+    StreamBadgeNotificationSize size,
+    Color backgroundColor,
+    BorderSide border,
+  ) {
+    final dotSize = size.value / 2;
+
+    return Semantics(
+      label: props.semanticLabel,
+      child: SizedBox.square(
+        dimension: size.value,
+        child: Center(
+          child: AnimatedContainer(
+            width: dotSize,
+            height: dotSize,
+            duration: kThemeChangeDuration,
+            decoration: ShapeDecoration(
+              color: backgroundColor,
+              shape: CircleBorder(side: border),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCount(
+    StreamBadgeNotificationSize size,
+    Color backgroundColor,
+    BorderSide border,
+    EdgeInsetsGeometry padding,
+    TextStyle textStyle,
+  ) {
+    return IntrinsicWidth(
+      child: AnimatedContainer(
+        height: size.value,
+        constraints: BoxConstraints(minWidth: size.value),
+        padding: padding,
+        alignment: Alignment.center,
+        clipBehavior: Clip.antiAlias,
+        duration: kThemeChangeDuration,
+        decoration: ShapeDecoration(
+          color: backgroundColor,
+          shape: const StadiumBorder(),
+        ),
+        foregroundDecoration: ShapeDecoration(
+          shape: StadiumBorder(side: border),
+        ),
+        child: DefaultTextStyle(
+          style: textStyle,
+          child: Text(props.label, semanticsLabel: props.semanticLabel),
+        ),
+      ),
     );
   }
 

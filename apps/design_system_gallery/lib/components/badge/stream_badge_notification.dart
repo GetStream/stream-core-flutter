@@ -13,11 +13,19 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
   path: '[Components]/Badge',
 )
 Widget buildStreamBadgeNotificationPlayground(BuildContext context) {
-  final label = context.knobs.string(
-    label: 'Label',
-    initialValue: '1',
-    description: 'The text to display in the badge.',
+  final dot = context.knobs.boolean(
+    label: 'Dot',
+    description: 'Show a dot instead of a count.',
   );
+
+  final label = switch (dot) {
+    true => '',
+    false => context.knobs.string(
+      label: 'Label',
+      initialValue: '1',
+      description: 'The text to display in the badge.',
+    ),
+  };
 
   final type = context.knobs.object.dropdown<StreamBadgeNotificationType>(
     label: 'Type',
@@ -133,6 +141,8 @@ Widget buildStreamBadgeNotificationShowcase(BuildContext context) {
           const _AlignmentVariantsSection(),
           SizedBox(height: spacing.xl),
           const _CountVariantsSection(),
+          SizedBox(height: spacing.xl),
+          const _DotVariantsSection(),
           SizedBox(height: spacing.xl),
           const _UsagePatternsSection(),
         ],
@@ -423,6 +433,111 @@ class _CountDemo extends StatelessWidget {
           style: textTheme.metadataDefault.copyWith(
             color: colorScheme.textTertiary,
             fontFamily: 'monospace',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// =============================================================================
+// Dot Variants Section
+// =============================================================================
+
+class _DotVariantsSection extends StatelessWidget {
+  const _DotVariantsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.streamColorScheme;
+    final textTheme = context.streamTextTheme;
+    final boxShadow = context.streamBoxShadow;
+    final radius = context.streamRadius;
+    final spacing = context.streamSpacing;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionLabel(label: 'DOT VARIANTS'),
+        SizedBox(height: spacing.md),
+        Container(
+          width: double.infinity,
+          clipBehavior: Clip.antiAlias,
+          padding: EdgeInsets.all(spacing.md),
+          decoration: BoxDecoration(
+            color: colorScheme.backgroundSurface,
+            borderRadius: BorderRadius.all(radius.lg),
+            boxShadow: boxShadow.elevation1,
+          ),
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.all(radius.lg),
+            border: Border.all(color: colorScheme.borderSubtle),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'A dot with no count, in the same box as a count badge',
+                style: textTheme.captionDefault.copyWith(
+                  color: colorScheme.textSecondary,
+                ),
+              ),
+              SizedBox(height: spacing.md),
+              Wrap(
+                spacing: spacing.xl,
+                runSpacing: spacing.md,
+                children: [
+                  for (final size in StreamBadgeNotificationSize.values)
+                    for (final type in StreamBadgeNotificationType.values) _DotDemo(size: size, type: type),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DotDemo extends StatelessWidget {
+  const _DotDemo({required this.size, required this.type});
+
+  final StreamBadgeNotificationSize size;
+  final StreamBadgeNotificationType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.streamColorScheme;
+    final textTheme = context.streamTextTheme;
+    final spacing = context.streamSpacing;
+
+    return Column(
+      children: [
+        SizedBox(
+          width: 48,
+          height: 32,
+          child: Center(
+            child: StreamBadgeNotification.dot(
+              size: size,
+              type: type,
+              semanticLabel: 'Unread',
+            ),
+          ),
+        ),
+        SizedBox(height: spacing.sm),
+        Text(
+          type.name[0].toUpperCase() + type.name.substring(1),
+          style: textTheme.metadataEmphasis.copyWith(
+            color: colorScheme.accentPrimary,
+            fontFamily: 'monospace',
+          ),
+        ),
+        Text(
+          '${size.name.toUpperCase()} (${size.value.toInt()}px)',
+          style: textTheme.metadataDefault.copyWith(
+            color: colorScheme.textTertiary,
+            fontFamily: 'monospace',
+            fontSize: 10,
           ),
         ),
       ],
