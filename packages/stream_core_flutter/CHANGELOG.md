@@ -1,3 +1,16 @@
+## Upcoming
+
+### ✨ Features
+
+- Added `StreamBadgeNotification.dot`, a badge that shows a dot instead of a count.
+- Added the `checkSquare` icon to `StreamIcons`.
+
+### 🔄 Changed
+
+- `StreamBadgeNotification` with an empty `label` now shows a half-size bordered dot instead of a
+  full-size bordered circle.
+- Raised the minimum `cached_network_image_ce` version to `^4.14.0`.
+
 ## 0.5.5
 
 ### ✨ Features

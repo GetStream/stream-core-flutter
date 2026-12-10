@@ -83,6 +83,7 @@ class StreamIcons with _$StreamIcons {
     this.captionFill = StreamIconData.captionFill,
     this.caretDown = StreamIconData.caretDown,
     this.caretUp = StreamIconData.caretUp,
+    this.checkSquare = StreamIconData.checkSquare,
     this.checkmark = StreamIconData.checkmark,
     this.checks = StreamIconData.checks,
     this.chevronDown = StreamIconData.chevronDown,
@@ -293,6 +294,9 @@ class StreamIcons with _$StreamIcons {
 
   /// The caret up icon.
   final IconData caretUp;
+
+  /// The check square icon.
+  final IconData checkSquare;
 
   /// The checkmark icon.
   final IconData checkmark;
@@ -750,6 +754,7 @@ class StreamIcons with _$StreamIcons {
     'captionFill': captionFill,
     'caretDown': caretDown,
     'caretUp': caretUp,
+    'checkSquare': checkSquare,
     'checkmark': checkmark,
     'checks': checks,
     'chevronDown': chevronDown,

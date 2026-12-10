@@ -49,6 +49,7 @@ mixin _$StreamIcons {
       captionFill: t < 0.5 ? a.captionFill : b.captionFill,
       caretDown: t < 0.5 ? a.caretDown : b.caretDown,
       caretUp: t < 0.5 ? a.caretUp : b.caretUp,
+      checkSquare: t < 0.5 ? a.checkSquare : b.checkSquare,
       checkmark: t < 0.5 ? a.checkmark : b.checkmark,
       checks: t < 0.5 ? a.checks : b.checks,
       chevronDown: t < 0.5 ? a.chevronDown : b.chevronDown,
@@ -226,6 +227,7 @@ mixin _$StreamIcons {
     IconData? captionFill,
     IconData? caretDown,
     IconData? caretUp,
+    IconData? checkSquare,
     IconData? checkmark,
     IconData? checks,
     IconData? chevronDown,
@@ -393,6 +395,7 @@ mixin _$StreamIcons {
       captionFill: captionFill ?? _this.captionFill,
       caretDown: caretDown ?? _this.caretDown,
       caretUp: caretUp ?? _this.caretUp,
+      checkSquare: checkSquare ?? _this.checkSquare,
       checkmark: checkmark ?? _this.checkmark,
       checks: checks ?? _this.checks,
       chevronDown: chevronDown ?? _this.chevronDown,
@@ -574,6 +577,7 @@ mixin _$StreamIcons {
       captionFill: other.captionFill,
       caretDown: other.caretDown,
       caretUp: other.caretUp,
+      checkSquare: other.checkSquare,
       checkmark: other.checkmark,
       checks: other.checks,
       chevronDown: other.chevronDown,
@@ -753,6 +757,7 @@ mixin _$StreamIcons {
         _other.captionFill == _this.captionFill &&
         _other.caretDown == _this.caretDown &&
         _other.caretUp == _this.caretUp &&
+        _other.checkSquare == _this.checkSquare &&
         _other.checkmark == _this.checkmark &&
         _other.checks == _this.checks &&
         _other.chevronDown == _this.chevronDown &&
@@ -924,6 +929,7 @@ mixin _$StreamIcons {
       _this.captionFill,
       _this.caretDown,
       _this.caretUp,
+      _this.checkSquare,
       _this.checkmark,
       _this.checks,
       _this.chevronDown,
