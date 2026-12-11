@@ -184,6 +184,17 @@ jobs:
           } >> "$notes_file"
 
           echo "path=$notes_file" >> "$GITHUB_OUTPUT"
+          echo "package-dir=$pkg_path" >> "$GITHUB_OUTPUT"
+
+      # A CycloneDX SBOM of what the package ships, attached to the GitHub
+      # Release. The package is already on pub.dev, so a failure here never
+      # stops the release: it is then created without the SBOM.
+      - name: 📋 Generate SBOM
+        id: sbom
+        continue-on-error: true
+        uses: ./.github/actions/sbom
+        with:
+          packages: ${{ steps.notes.outputs.package-dir }}
 
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
@@ -201,22 +212,8 @@ jobs:
           body_path: ${{ steps.notes.outputs.path }}
           prerelease: ${{ steps.parse.outputs.prerelease }}
           make_latest: false # independent versioning: no single "latest" release
+          files: ${{ steps.sbom.outputs.directory && format('{0}/*.cdx.json', steps.sbom.outputs.directory) || '' }}
           token: ${{ steps.ci-bot-token.outputs.token }}
-
-      # Pilot (CHA-7859): a CycloneDX SBOM of the published package on the
-      # GitHub Release. It must not hold up a release yet.
-      - name: 📋 Attach SBOM
-        continue-on-error: true
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.ci-bot-token.outputs.token }}
-          PKG: ${{ steps.parse.outputs.package }}
-        run: |
-          set -euo pipefail
-
-          pkg_path="$(melos list --json 2>/dev/null | jq -r --arg n "$PKG" '.[] | select(.name==$n) | .location')"
-          dart .github/workflows/scripts/sbom.dart --output "$RUNNER_TEMP/sbom" "$pkg_path"
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/sbom/*.cdx.json --clobber --repo "$GITHUB_REPOSITORY"
 
   # Prod follows stable stream_core_flutter releases. To redeploy, re-run this on the tag.
   gallery:

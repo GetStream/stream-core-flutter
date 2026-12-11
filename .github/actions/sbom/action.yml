@@ -1,0 +1,49 @@
+name: SBOM
+description: >
+  Writes a CycloneDX 1.6 SBOM for each given pub package: its `dependencies`
+  (not `dev_dependencies`) at the versions `flutter pub deps` resolves, and the
+  native libraries its Android, iOS and macOS code pulls in. Uses only the Dart
+  SDK, so Flutter must be set up first.
+
+inputs:
+  packages:
+    description: >
+      The package directories, one per line. Each gets
+      `<package>-<version>.cdx.json`, named after its pubspec.
+    required: true
+  output:
+    description: The directory to write the files to. Empty means `$RUNNER_TEMP/sbom`.
+    required: false
+    default: ""
+
+outputs:
+  directory:
+    description: The directory holding the SBOM files.
+    value: ${{ steps.sbom.outputs.directory }}
+
+runs:
+  using: composite
+  steps:
+    - name: Generate the SBOM
+      id: sbom
+      shell: bash
+      env:
+        SCRIPT: ${{ github.action_path }}/sbom.dart
+        PACKAGES: ${{ inputs.packages }}
+        OUTPUT: ${{ inputs.output }}
+      run: |
+        set -euo pipefail
+        output="${OUTPUT:-$RUNNER_TEMP/sbom}"
+        # A loop rather than mapfile, which the bash on macOS runners lacks.
+        packages=()
+        while IFS= read -r line; do
+          line="${line#"${line%%[![:space:]]*}"}"
+          line="${line%"${line##*[![:space:]]}"}"
+          [ -n "$line" ] && packages+=("$line")
+        done <<<"$PACKAGES"
+        if [ "${#packages[@]}" -eq 0 ]; then
+          echo "::error::No package directory given."
+          exit 1
+        fi
+        dart "$SCRIPT" --output "$output" "${packages[@]}"
+        echo "directory=$output" >> "$GITHUB_OUTPUT"

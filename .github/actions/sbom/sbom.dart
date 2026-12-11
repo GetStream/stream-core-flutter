@@ -3,6 +3,7 @@
 // resolved now, and the native libraries its Android, iOS and macOS code pulls
 // in. Uses only the Dart SDK, and `flutter pub deps` for the resolution.
 //
+// Used by the sbom action in this directory, which other repositories call.
 // Usage: dart sbom.dart --output <dir> <package directory>...
 // Writes <dir>/<package>-<version>.cdx.json for each package.
 import 'dart:convert';
