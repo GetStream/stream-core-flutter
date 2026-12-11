@@ -44,8 +44,8 @@ permissions:
   contents: read
 
 jobs:
-  # The action's own comment calls are refused on a free runner and it ignores
-  # that; `comment` posts the report it writes.
+  # The action's own comment calls fail here without failing the step;
+  # `comment` posts the report it writes.
   scan:
     name: Cognitive Complexity
     if: github.event_name == 'pull_request'
@@ -65,7 +65,7 @@ jobs:
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
 
       - name: 🧠 Cognitive Complexity
-        uses: kevmoo/analytica.dart/packages/cognitive_complexity@4ccc894e1b9e85dd7d5c7e2d74a61595a286e719 # main
+        uses: kevmoo/analytica.dart/packages/cognitive_complexity@4ccc894e1b9e85dd7d5c7e2d74a61595a286e719 # cognitive_complexity-v2.1.0
         with:
           targets: ${{ inputs.targets }}
           diff-base: origin/${{ github.base_ref }}
@@ -88,7 +88,10 @@ jobs:
   comment:
     name: Comment Cognitive Complexity
     needs: scan
-    if: ${{ !cancelled() && (needs.scan.result == 'success' || needs.scan.result == 'failure') && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: >-
+      !cancelled() &&
+      (needs.scan.result == 'success' || needs.scan.result == 'failure') &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on:
       group: github-public-amd64
     timeout-minutes: 5
@@ -110,14 +113,22 @@ jobs:
           SCAN_RESULT: ${{ needs.scan.result }}
           COMMENT_FILE: ${{ runner.temp }}/complexity/complexity-comment.md
         run: |
+          # Only this job's own comments: a PATCH on anyone else's is refused.
           marker='<!-- complexity-comment-marker -->'
-          comment_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
-            --jq ".[] | select(.body | contains(\"$marker\")) | .id" | head -n 1) || true
+          if ! ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\"))) | .id"); then
+            # Posting now could duplicate a report the lookup missed.
+            echo "::warning::Could not list the PR's comments, so the complexity report was not posted."
+            exit 0
+          fi
+          comment_id=${ids%%$'\n'*}
           if [[ -s "$COMMENT_FILE" ]]; then
             if [[ -n "$comment_id" ]]; then
-              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@"$COMMENT_FILE" > /dev/null || true
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@"$COMMENT_FILE" > /dev/null \
+                || echo "::warning::Could not update the complexity report comment."
             else
-              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@"$COMMENT_FILE" > /dev/null || true
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@"$COMMENT_FILE" > /dev/null \
+                || echo "::warning::Could not post the complexity report comment."
             fi
           elif [[ "$SCAN_RESULT" == success && -n "$comment_id" ]]; then
             resolved="$RUNNER_TEMP/resolved-complexity-comment.md"
@@ -130,5 +141,6 @@ jobs:
               echo
               echo "_Last checked: ${HEAD_SHA:0:7} ([run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID))._"
             } > "$resolved"
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@"$resolved" > /dev/null || true
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@"$resolved" > /dev/null \
+              || echo "::warning::Could not mark the complexity report comment clean."
           fi
