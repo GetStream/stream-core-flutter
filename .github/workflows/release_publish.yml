@@ -184,6 +184,17 @@ jobs:
           } >> "$notes_file"
 
           echo "path=$notes_file" >> "$GITHUB_OUTPUT"
+          echo "package-dir=$pkg_path" >> "$GITHUB_OUTPUT"
+
+      # A CycloneDX SBOM of what the package ships, attached to the GitHub
+      # Release. The package is already on pub.dev, so a failure here never
+      # stops the release: it is then created without the SBOM.
+      - name: 📋 Generate SBOM
+        id: sbom
+        continue-on-error: true
+        uses: ./.github/actions/sbom
+        with:
+          packages: ${{ steps.notes.outputs.package-dir }}
 
       - name: 🔑 Mint CI Bot Token
         id: ci-bot-token
@@ -201,6 +212,7 @@ jobs:
           body_path: ${{ steps.notes.outputs.path }}
           prerelease: ${{ steps.parse.outputs.prerelease }}
           make_latest: false # independent versioning: no single "latest" release
+          files: ${{ steps.sbom.outputs.directory && format('{0}/*.cdx.json', steps.sbom.outputs.directory) || '' }}
           token: ${{ steps.ci-bot-token.outputs.token }}
 
   # Prod follows stable stream_core_flutter releases. To redeploy, re-run this on the tag.
