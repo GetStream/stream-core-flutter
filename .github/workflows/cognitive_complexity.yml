@@ -1,0 +1,153 @@
+name: cognitive_complexity
+
+# Fails a pull request that adds a Dart declaration scoring over
+# `fail-threshold`, or makes an existing one more complex and leaves it over
+# that. A declaration the PR only touches, or makes simpler, passes whatever
+# its score. Keeps one PR comment with the report. The scan runs on a free
+# runner; only the comment job uses the static-IP runners, as the API needs.
+# - Pull requests only: on a push there is no base ref, and the scanner would
+#   then check whole files and fail on existing hotspots.
+# - The caller grants `contents: read` and `pull-requests: write`.
+# - Fork pull requests get a read-only token, so they get no comment.
+#
+#   complexity:
+#     needs: gate
+#     if: ${{ !cancelled() && github.event_name == 'pull_request' && (needs.gate.result != 'success' || needs.gate.outputs.changed == 'true') }}
+#     uses: GetStream/stream-core-flutter/.github/workflows/cognitive_complexity.yml@<sha>
+#     permissions:
+#       contents: read
+#       pull-requests: write
+#     with:
+#       targets: >-
+#         packages/my_package/lib
+
+on:
+  workflow_call:
+    inputs:
+      targets:
+        description: >
+          Files and folders to scan, separated by spaces, such as
+          `packages/a/lib packages/b/lib`. Leave out generated code the scanner
+          does not recognise as generated, and vendored code.
+        type: string
+        required: true
+      fail-threshold:
+        description: >
+          Fails when a declaration the PR adds, or makes more complex, scores
+          above this. Declarations that stay the same or get simpler pass.
+        type: number
+        required: false
+        default: 15
+      fail-on-increase:
+        description: >
+          Fails when a declaration gets more complex. While `fail-threshold` is
+          set, it adds nothing: that rule already fails an increase that ends
+          above the threshold, and an increase that stays at or below it passes.
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The action's own comment calls fail here without failing the step;
+  # `comment` posts the report it writes.
+  scan:
+    name: Cognitive Complexity
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      has_comment: ${{ steps.upload.outputs.artifact-id != '' }}
+    steps:
+      - name: 📚 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # The scanner only needs Dart; it parses files without resolving packages.
+      - name: 🎯 Setup Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+
+      - name: 🧠 Cognitive Complexity
+        uses: kevmoo/analytica.dart/packages/cognitive_complexity@4ccc894e1b9e85dd7d5c7e2d74a61595a286e719 # cognitive_complexity-v2.1.0
+        with:
+          targets: ${{ inputs.targets }}
+          diff-base: origin/${{ github.base_ref }}
+          fail-threshold: ${{ inputs.fail-threshold }}
+          fail-on-increase: ${{ inputs.fail-on-increase }}
+
+      # The action leaves no report on a clean run.
+      - name: 📤 Upload Comment
+        id: upload
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: complexity-comment
+          path: ${{ runner.temp }}/complexity-comment.md
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Keeps the sticky comment: the report when there is one, else marks an
+  # earlier report resolved after a clean run.
+  comment:
+    name: Comment Cognitive Complexity
+    needs: scan
+    if: >-
+      !cancelled() &&
+      (needs.scan.result == 'success' || needs.scan.result == 'failure') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on:
+      group: github-public-amd64
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: 📥 Download Comment
+        if: ${{ needs.scan.outputs.has_comment == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: complexity-comment
+          path: ${{ runner.temp }}/complexity
+
+      - name: 💬 Comment Report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SCAN_RESULT: ${{ needs.scan.result }}
+          COMMENT_FILE: ${{ runner.temp }}/complexity/complexity-comment.md
+        run: |
+          # Only this job's own comments: a PATCH on anyone else's is refused.
+          marker='<!-- complexity-comment-marker -->'
+          if ! ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\"))) | .id"); then
+            # Posting now could duplicate a report the lookup missed.
+            echo "::warning::Could not list the PR's comments, so the complexity report was not posted."
+            exit 0
+          fi
+          comment_id=${ids%%$'\n'*}
+          if [[ -s "$COMMENT_FILE" ]]; then
+            if [[ -n "$comment_id" ]]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@"$COMMENT_FILE" > /dev/null \
+                || echo "::warning::Could not update the complexity report comment."
+            else
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@"$COMMENT_FILE" > /dev/null \
+                || echo "::warning::Could not post the complexity report comment."
+            fi
+          elif [[ "$SCAN_RESULT" == success && -n "$comment_id" ]]; then
+            resolved="$RUNNER_TEMP/resolved-complexity-comment.md"
+            {
+              echo "$marker"
+              echo "# 📊 Cognitive Complexity Analysis"
+              echo
+              echo "> [!TIP]"
+              echo "> **Status:** Clean - no complexity regressions in the current diff."
+              echo
+              echo "_Last checked: ${HEAD_SHA:0:7} ([run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID))._"
+            } > "$resolved"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@"$resolved" > /dev/null \
+              || echo "::warning::Could not mark the complexity report comment clean."
+          fi
