@@ -203,6 +203,21 @@ jobs:
           make_latest: false # independent versioning: no single "latest" release
           token: ${{ steps.ci-bot-token.outputs.token }}
 
+      # Pilot (CHA-7859): a CycloneDX SBOM of the published package on the
+      # GitHub Release. It must not hold up a release yet.
+      - name: 📋 Attach SBOM
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.ci-bot-token.outputs.token }}
+          PKG: ${{ steps.parse.outputs.package }}
+        run: |
+          set -euo pipefail
+
+          pkg_path="$(melos list --json 2>/dev/null | jq -r --arg n "$PKG" '.[] | select(.name==$n) | .location')"
+          dart .github/workflows/scripts/sbom.dart --output "$RUNNER_TEMP/sbom" "$pkg_path"
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/sbom/*.cdx.json --clobber --repo "$GITHUB_REPOSITORY"
+
   # Prod follows stable stream_core_flutter releases. To redeploy, re-run this on the tag.
   gallery:
     name: Deploy the Gallery to flutter.getstream.io
