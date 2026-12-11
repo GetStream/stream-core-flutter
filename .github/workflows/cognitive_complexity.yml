@@ -1,7 +1,9 @@
 name: cognitive_complexity
 
-# Gates the cognitive complexity of the Dart declarations a pull request
-# touches, and keeps one PR comment with the report. The scan runs on a free
+# Fails a pull request that adds a Dart declaration scoring over
+# `fail-threshold`, or makes an existing one more complex and leaves it over
+# that. A declaration the PR only touches, or makes simpler, passes whatever
+# its score. Keeps one PR comment with the report. The scan runs on a free
 # runner; only the comment job uses the static-IP runners, as the API needs.
 # - Pull requests only: on a push there is no base ref, and the scanner would
 #   then check whole files and fail on existing hotspots.
@@ -30,12 +32,17 @@ on:
         type: string
         required: true
       fail-threshold:
-        description: Fails when a touched declaration scores above this.
+        description: >
+          Fails when a declaration the PR adds, or makes more complex, scores
+          above this. Declarations that stay the same or get simpler pass.
         type: number
         required: false
         default: 15
       fail-on-increase:
-        description: Fails when a touched declaration scores higher than on the base branch.
+        description: >
+          Fails when a declaration gets more complex. While `fail-threshold` is
+          set, it adds nothing: that rule already fails an increase that ends
+          above the threshold, and an increase that stays at or below it passes.
         type: boolean
         required: false
         default: true
