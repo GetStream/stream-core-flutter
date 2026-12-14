@@ -2,8 +2,8 @@ name: SBOM
 description: >
   Writes a CycloneDX 1.6 SBOM for each given pub package: its `dependencies`
   (not `dev_dependencies`) at the versions `flutter pub deps` resolves, and the
-  native libraries its Android, iOS and macOS code pulls in. Needs no pub
-  packages, but Flutter must be set up first.
+  native libraries that its plugins' Android, iOS and macOS code pulls in.
+  Needs no pub packages, but Flutter must be set up first.
 
 inputs:
   packages:

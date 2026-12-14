@@ -1,7 +1,8 @@
 // Writes a CycloneDX 1.6 SBOM for each given pub package: what the package
 // ships, which is its `dependencies` (not `dev_dependencies`) with the versions
-// resolved now, and the native libraries its Android, iOS and macOS code pulls
-// in. Needs no pub packages, only `dart` and `flutter` on the PATH.
+// resolved now, and the native libraries that its plugins' Android, iOS and
+// macOS code pulls in. Needs no pub packages, only `dart` and `flutter` on the
+// PATH.
 //
 // Used by the sbom action in this directory, which other repositories call.
 // Usage: dart sbom.dart --output <dir> <package directory>...
@@ -59,6 +60,7 @@ void main(List<String> args) {
       s['name'] as String: s['version'] as String,
   };
   final lock = _readLockfile(dir);
+  final roots = _packageRoots(dir);
   final root = packages[name] ?? (throw StateError('$name is not in flutter pub deps'));
   final version = root['version'] as String;
 
@@ -70,6 +72,19 @@ void main(List<String> args) {
   final components = <String, Map<String, dynamic>>{};
   final graph = <String, List<String>>{};
   final refs = <String, String>{};
+
+  // The native libraries that a package's own platform code pulls in.
+  List<String> addNative(Directory packageRoot) {
+    final nativeRefs = <String>[];
+    for (final native in _nativeComponents(packageRoot, packages.keys.toSet())) {
+      final ref = native['bom-ref'] as String;
+      components[ref] = native;
+      graph[ref] ??= [];
+      nativeRefs.add(ref);
+    }
+    return nativeRefs;
+  }
+
   String collect(String packageName) {
     if (refs[packageName] case final ref?) return ref;
     final package = packages[packageName]!;
@@ -77,18 +92,16 @@ void main(List<String> args) {
     final ref = component['bom-ref'] as String;
     refs[packageName] = ref;
     components[ref] = component;
-    graph[ref] = [for (final child in runtimeDependencies(package)) collect(child)];
+    graph[ref] = [
+      for (final child in runtimeDependencies(package)) collect(child),
+      if (package['source'] != 'sdk' && roots[packageName] != null) ...addNative(roots[packageName]!),
+    ];
     return ref;
   }
 
   final rootRef = _pubPurl(name, version, null);
   final direct = [for (final child in runtimeDependencies(root)) collect(child)];
-  for (final native in _nativeComponents(dir, packages.keys.toSet())) {
-    final ref = native['bom-ref'] as String;
-    components[ref] = native;
-    graph[ref] = [];
-    direct.add(ref);
-  }
+  direct.addAll(addNative(dir));
 
   final bom = {
     'bomFormat': 'CycloneDX',
@@ -185,6 +198,20 @@ String _pubPurl(String name, String version, String? hostedUrl) {
   return 'pkg:pub/$name@${Uri.encodeComponent(version)}$repository';
 }
 
+// Each package's directory, from the nearest package_config.json.
+Map<String, Directory> _packageRoots(Directory dir) {
+  for (Directory? d = dir; d != null; d = d.parent.path == d.path ? null : d.parent) {
+    final file = File('${d.path}/.dart_tool/package_config.json');
+    if (!file.existsSync()) continue;
+    final config = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    return {
+      for (final package in (config['packages'] as List).cast<Map<String, dynamic>>())
+        package['name'] as String: Directory.fromUri(file.uri.resolve(package['rootUri'] as String)),
+    };
+  }
+  return {};
+}
+
 // The nearest pubspec.lock: the package's own, or its workspace's.
 Map<String, Map<String, String>> _readLockfile(Directory dir) {
   for (Directory? d = dir; d != null; d = d.parent.path == d.path ? null : d.parent) {
@@ -206,7 +233,7 @@ Map<String, Map<String, String>> _readLockfile(Directory dir) {
   return {};
 }
 
-// Libraries that the package's own Android, iOS, macOS and desktop code pulls
+// Libraries that a package's own Android, iOS, macOS and desktop code pulls
 // in. Only versions written in the package are known: a range in a podspec or
 // Package.swift is resolved by the app, so it is recorded as a range.
 List<Map<String, dynamic>> _nativeComponents(Directory dir, Set<String> pubPackages) {
@@ -238,7 +265,12 @@ List<Map<String, dynamic>> _nativeComponents(Directory dir, Set<String> pubPacka
     );
     for (final m in coordinates.allMatches(gradle.readAsStringSync())) {
       final (group, artifact, version) = (m.group(1)!, m.group(2)!, m.group(3)!);
-      component('pkg:maven/$group/$artifact@$version', '$group:$artifact', version, 'android');
+      // A version taken from a Gradle property is set outside this file.
+      if (version.contains(r'$')) {
+        component('pkg:maven/$group/$artifact', '$group:$artifact', null, 'android', range: version);
+      } else {
+        component('pkg:maven/$group/$artifact@$version', '$group:$artifact', version, 'android');
+      }
     }
   }
 
