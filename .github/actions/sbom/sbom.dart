@@ -1,7 +1,7 @@
 // Writes a CycloneDX 1.6 SBOM for each given pub package: what the package
 // ships, which is its `dependencies` (not `dev_dependencies`) with the versions
 // resolved now, and the native libraries its Android, iOS and macOS code pulls
-// in. Uses only the Dart SDK, and `flutter pub deps` for the resolution.
+// in. Needs no pub packages, only `dart` and `flutter` on the PATH.
 //
 // Used by the sbom action in this directory, which other repositories call.
 // Usage: dart sbom.dart --output <dir> <package directory>...
