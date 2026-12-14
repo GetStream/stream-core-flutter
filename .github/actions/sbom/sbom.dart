@@ -218,7 +218,9 @@ List<Map<String, dynamic>> _nativeComponents(Directory dir, Set<String> pubPacka
       'type': 'library',
       'bom-ref': purl,
       'name': name,
-      'version': ?version,
+      // Not `'version': ?version`, which needs Dart 3.8.
+      // ignore: use_null_aware_elements
+      if (version != null) 'version': version,
       'purl': purl,
       'properties': [
         {'name': 'getstream:native', 'value': platforms[purl]!.join(', ')},
