@@ -170,7 +170,7 @@ Map<String, dynamic> _pubComponent(
       'hashes': [
         {'alg': 'SHA-256', 'content': sha256},
       ],
-    // In this repository, released from the same commit.
+    // Root and path packages come from the caller's own workspace.
     if (source == 'root' || source == 'path')
       'properties': [
         {'name': 'getstream:source', 'value': 'workspace'},
