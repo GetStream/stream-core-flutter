@@ -6,7 +6,7 @@ name: detect_changes
 # changed.
 #
 #   gate:
-#     uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@<sha>
+#     uses: GetStream/stream-core-flutter/.github/workflows/detect_changes.yml@main
 #     with:
 #       paths: packages/**
 #   analyze:

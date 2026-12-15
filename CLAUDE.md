@@ -82,7 +82,7 @@ The `GetStream` organization has an IP allow list, and it refuses every GitHub A
 - A job that calls the GitHub API, or pushes, runs on the static-IP group (`runs-on: { group: github-public-amd64 }`), which is billed per minute. Keep it small: do the heavy work in a free job and hand the result over, as `update_goldens.yml` and `pr_web_build.yml` do. `bot-commit` and `flutter-web-pr-comment` are such calls; to commit files a free job made, upload them as an artifact and call the reusable `commit_artifact.yml`.
 - To skip work for unrelated changes, use the reusable `detect_changes.yml`, which diffs with git, not `dorny/paths-filter`, which calls the API on pull requests. A gate's dependent job should still run when the gate fails, since a skipped required check passes; see the example in its header.
 
-Pin every action to a full commit SHA with its version in a comment; Dependabot (`.github/dependabot.yml`) bumps them weekly.
+Pin every third-party action to a full commit SHA with its version in a comment; Dependabot (`.github/dependabot.yml`) bumps them weekly. This repository's own actions and reusable workflows are the exception: call them as `./.github/...` here, and as `GetStream/stream-core-flutter/.github/...@main` where `./` would resolve to another repository (from the other SDKs, and inside a reusable workflow such as `commit_artifact.yml`).
 
 ### Web deploys
 
@@ -94,7 +94,7 @@ The Flutter web demos are hosted at `https://flutter.getstream.io/<app>/`, set u
 
 Each repository writes its own jobs around them: checkout, its own Flutter setup and build, and the job settings (environment, permissions, concurrency and, for pull request builds, the label conditions; `pr_web_build.yml` is the example to copy). Prod and beta jobs run in the GitHub environment `flutter-web`, limited to the branches and tags that publish; pull request jobs run in `flutter-web-pr`, without branch rules, as an account that can only write under `/<app>/pr/`.
 
-Other repositories reference the actions as `GetStream/stream-core-flutter/.github/actions/<name>@<commit>`, so a change here reaches them only when they bump the commit: stream-video-flutter (`app-distribute.yml`, `pr_web_build.yml`) and stream-chat-flutter (`distribute_web.yml`, `pr_web_build.yml`). Keep changes to the actions' inputs and outputs backward compatible.
+Other repositories reference the actions as `GetStream/stream-core-flutter/.github/actions/<name>@main`, so a change here reaches stream-chat-flutter, stream-video-flutter and stream-feeds-flutter as soon as it merges. Keep changes to the actions' and reusable workflows' inputs and outputs backward compatible.
 
 The gallery deploys as `design-system`: beta on every push to `main` (`publish_gallery.yml`), prod once a `stream_core_flutter` release is on pub.dev (`release_publish.yml`, after the `pub.dev` approval), and pull request builds through `pr_web_build.yml`.
 
