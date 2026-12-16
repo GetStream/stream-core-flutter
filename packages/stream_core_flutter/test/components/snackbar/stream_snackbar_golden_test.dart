@@ -104,6 +104,40 @@ void main() {
         ],
       ),
     );
+
+    goldenTest(
+      'renders a multiline variant matrix',
+      fileName: 'stream_snackbar_multiline_matrix',
+      pumpBeforeTest: pumpOnce,
+      builder: () => GoldenTestGroup(
+        columns: 1,
+        children: [
+          for (final variant in StreamSnackbarVariant.values) ...[
+            GoldenTestScenario(
+              name: '${variant.name} · message only',
+              child: _buildInTheme(
+                StreamSnackbar(
+                  message: const Text('Message could not be sent. Check your connection and try again.'),
+                  variant: variant,
+                  maxLines: 2,
+                ),
+              ),
+            ),
+            GoldenTestScenario(
+              name: '${variant.name} · with action',
+              child: _buildInTheme(
+                StreamSnackbar(
+                  message: const Text('Message could not be sent. Check your connection and try again.'),
+                  variant: variant,
+                  maxLines: 2,
+                  action: StreamSnackbarAction(label: const Text('Retry'), onPressed: () {}),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   });
 }
 
