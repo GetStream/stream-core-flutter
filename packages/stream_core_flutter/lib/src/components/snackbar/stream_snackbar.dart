@@ -138,6 +138,7 @@ class StreamSnackbar extends StatelessWidget {
     required Widget message,
     StreamSnackbarVariant variant = .neutral,
     StreamSnackbarAction? action,
+    int? maxLines,
     Duration? duration,
     DismissDirection? dismissDirection,
     VoidCallback? onVisible,
@@ -145,6 +146,7 @@ class StreamSnackbar extends StatelessWidget {
          message: message,
          variant: variant,
          action: action,
+         maxLines: maxLines,
          duration: duration,
          dismissDirection: dismissDirection,
          onVisible: onVisible,
@@ -172,15 +174,17 @@ class StreamSnackbarProps {
     required this.message,
     this.variant = .neutral,
     this.action,
+    this.maxLines,
     this.duration,
     this.dismissDirection,
     this.onVisible,
-  });
+  }) : assert(maxLines == null || maxLines > 0, 'maxLines must be greater than zero');
 
   /// The message displayed inside the snackbar.
   ///
   /// Typically a [Text]; the snackbar wraps it in a [DefaultTextStyle]
-  /// that resolves the foreground colour and clips to a single line.
+  /// that resolves the foreground colour and line limit, ellipsizing text
+  /// past that limit.
   final Widget message;
 
   /// The visual variant.
@@ -191,6 +195,12 @@ class StreamSnackbarProps {
 
   /// An optional trailing action button.
   final StreamSnackbarAction? action;
+
+  /// The number of lines [message] can wrap to before it is ellipsized.
+  ///
+  /// Overrides [StreamSnackbarStyle.maxLines]. When null on both, the message
+  /// stays on a single line. Must be greater than zero.
+  final int? maxLines;
 
   /// How long the snackbar remains on screen before auto-dismissing.
   ///
@@ -246,6 +256,7 @@ class DefaultStreamSnackbar extends StatelessWidget {
     final effectivePadding = style?.padding ?? defaults.padding;
     final effectiveConstraints = style?.constraints ?? defaults.constraints;
     final effectiveTextStyle = (style?.textStyle ?? defaults.textStyle).copyWith(color: effectiveForegroundColor);
+    final effectiveMaxLines = props.maxLines ?? style?.maxLines ?? defaults.maxLines;
     final effectiveActionStyle = style?.actionStyle ?? defaults.actionStyle;
 
     final variant = props.variant;
@@ -272,6 +283,8 @@ class DefaultStreamSnackbar extends StatelessWidget {
                     padding: EdgeInsetsDirectional.only(
                       start: hasLeading ? spacing.xxs : spacing.xs,
                       end: spacing.xs,
+                      top: spacing.sm,
+                      bottom: spacing.sm,
                     ),
                     child: Row(
                       mainAxisSize: .min,
@@ -280,7 +293,7 @@ class DefaultStreamSnackbar extends StatelessWidget {
                         ?_buildLeading(context, variant, effectiveForegroundColor),
                         Flexible(
                           child: DefaultTextStyle(
-                            maxLines: 1,
+                            maxLines: effectiveMaxLines,
                             style: effectiveTextStyle,
                             overflow: TextOverflow.ellipsis,
                             child: props.message,
@@ -374,6 +387,9 @@ class _StreamSnackbarDefaults extends StreamSnackbarStyle {
 
   @override
   TextStyle get textStyle => _textTheme.captionDefault;
+
+  @override
+  int get maxLines => 1;
 
   @override
   Color get backgroundColor => _colorScheme.backgroundInverse;

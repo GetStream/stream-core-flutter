@@ -99,9 +99,10 @@ class StreamSnackbarStyle with _$StreamSnackbarStyle {
     this.margin,
     this.constraints,
     this.textStyle,
+    this.maxLines,
     this.actionStyle,
     this.dismissDirection,
-  });
+  }) : assert(maxLines == null || maxLines > 0, 'maxLines must be greater than zero');
 
   /// Pill background colour.
   final Color? backgroundColor;
@@ -142,6 +143,12 @@ class StreamSnackbarStyle with _$StreamSnackbarStyle {
 
   /// Text style applied to the message.
   final TextStyle? textStyle;
+
+  /// The number of lines the message can wrap to before it is ellipsized.
+  ///
+  /// [StreamSnackbarProps.maxLines] takes precedence. Defaults to 1. Must be
+  /// greater than zero.
+  final int? maxLines;
 
   /// Button styling for the trailing action.
   ///

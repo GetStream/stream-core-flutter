@@ -33,6 +33,13 @@ Widget buildStreamSnackbarPlayground(BuildContext context) {
     description: 'Show a trailing action button.',
     initialValue: true,
   );
+  final maxLines = context.knobs.int.slider(
+    label: 'Max lines',
+    initialValue: 1,
+    min: 1,
+    max: 4,
+    description: 'Lines the message wraps to before it is ellipsized.',
+  );
 
   // ---- Behavior -----------------------------------------------------------
   final replace = context.knobs.boolean(
@@ -81,6 +88,7 @@ Widget buildStreamSnackbarPlayground(BuildContext context) {
     message: message,
     variant: variant,
     withAction: withAction,
+    maxLines: maxLines,
     replace: replace,
     durationSeconds: durationSeconds.toInt(),
     hostMode: hostMode,
@@ -102,6 +110,7 @@ class _SnackbarPlayground extends StatefulWidget {
     required this.message,
     required this.variant,
     required this.withAction,
+    required this.maxLines,
     required this.replace,
     required this.durationSeconds,
     required this.hostMode,
@@ -111,6 +120,7 @@ class _SnackbarPlayground extends StatefulWidget {
   final String message;
   final StreamSnackbarVariant variant;
   final bool withAction;
+  final int maxLines;
   final bool replace;
   final int durationSeconds;
   final _HostMode hostMode;
@@ -138,6 +148,7 @@ class _SnackbarPlaygroundState extends State<_SnackbarPlayground> {
       message: Text(widget.message),
       variant: widget.variant,
       action: widget.withAction ? StreamSnackbarAction(label: const Text('Undo'), onPressed: () {}) : null,
+      maxLines: widget.maxLines,
       duration: isLoading ? null : Duration(seconds: widget.durationSeconds),
       dismissDirection: widget.dismissDirection,
     );
@@ -523,7 +534,8 @@ class _MessageLengthSection extends StatelessWidget {
           title: 'Truncation behaviour',
           description:
               'Snackbars sit at a max width of 370 px and clip the message to '
-              'a single line. Anything longer is truncated with an ellipsis.',
+              'a single line by default. Set maxLines to let it wrap; anything '
+              'past the last line is truncated with an ellipsis.',
           child: _SnackbarList(
             entries: [
               ('short', StreamSnackbar(message: const Text('Saved'))),
@@ -535,6 +547,17 @@ class _MessageLengthSection extends StatelessWidget {
                     'Your draft has been saved and is now available across '
                     'every device signed in to your account.',
                   ),
+                  action: StreamSnackbarAction(label: const Text('OK'), onPressed: () {}),
+                ),
+              ),
+              (
+                'long (maxLines: 2)',
+                StreamSnackbar(
+                  message: const Text(
+                    'Your draft has been saved and is now available across '
+                    'every device signed in to your account.',
+                  ),
+                  maxLines: 2,
                   action: StreamSnackbarAction(label: const Text('OK'), onPressed: () {}),
                 ),
               ),

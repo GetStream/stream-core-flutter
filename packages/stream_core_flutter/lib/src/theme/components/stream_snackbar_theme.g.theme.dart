@@ -112,6 +112,7 @@ mixin _$StreamSnackbarStyle {
       margin: EdgeInsetsGeometry.lerp(a.margin, b.margin, t),
       constraints: BoxConstraints.lerp(a.constraints, b.constraints, t),
       textStyle: TextStyle.lerp(a.textStyle, b.textStyle, t),
+      maxLines: t < 0.5 ? a.maxLines : b.maxLines,
       actionStyle: StreamButtonThemeStyle.lerp(a.actionStyle, b.actionStyle, t),
       dismissDirection: t < 0.5 ? a.dismissDirection : b.dismissDirection,
     );
@@ -127,6 +128,7 @@ mixin _$StreamSnackbarStyle {
     EdgeInsetsGeometry? margin,
     BoxConstraints? constraints,
     TextStyle? textStyle,
+    int? maxLines,
     StreamButtonThemeStyle? actionStyle,
     DismissDirection? dismissDirection,
   }) {
@@ -142,6 +144,7 @@ mixin _$StreamSnackbarStyle {
       margin: margin ?? _this.margin,
       constraints: constraints ?? _this.constraints,
       textStyle: textStyle ?? _this.textStyle,
+      maxLines: maxLines ?? _this.maxLines,
       actionStyle: actionStyle ?? _this.actionStyle,
       dismissDirection: dismissDirection ?? _this.dismissDirection,
     );
@@ -172,6 +175,7 @@ mixin _$StreamSnackbarStyle {
       margin: other.margin,
       constraints: other.constraints,
       textStyle: _this.textStyle?.merge(other.textStyle) ?? other.textStyle,
+      maxLines: other.maxLines,
       actionStyle:
           _this.actionStyle?.merge(other.actionStyle) ?? other.actionStyle,
       dismissDirection: other.dismissDirection,
@@ -200,6 +204,7 @@ mixin _$StreamSnackbarStyle {
         _other.margin == _this.margin &&
         _other.constraints == _this.constraints &&
         _other.textStyle == _this.textStyle &&
+        _other.maxLines == _this.maxLines &&
         _other.actionStyle == _this.actionStyle &&
         _other.dismissDirection == _this.dismissDirection;
   }
@@ -219,6 +224,7 @@ mixin _$StreamSnackbarStyle {
       _this.margin,
       _this.constraints,
       _this.textStyle,
+      _this.maxLines,
       _this.actionStyle,
       _this.dismissDirection,
     );
