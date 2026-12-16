@@ -26,7 +26,7 @@ jobs:
   # workflow leaves its required check pending.
   gate:
     name: Check Package Changes
-    uses: ./.github/workflows/detect_changes.yml
+    uses: GetStream/stream-actions-flutter/.github/workflows/detect_changes.yml@4100bc566664bdb847e15204be7bd6d91580f62f # chore/move-shared-workflows, repin to main after merge
     with:
       paths: |
         packages/**
