@@ -90,7 +90,7 @@ The Flutter web demos are hosted at `https://flutter.getstream.io/<app>/`: prod 
 
 The gallery deploys as `design-system`: beta on every push to `main` (`publish_gallery.yml`), prod once a `stream_core_flutter` release is on pub.dev (`release_publish.yml`, after the `pub.dev` approval), and pull request builds through `pr_web_build.yml`.
 
-All apps share one origin, so one browser storage. An app that stores anything in the browser prefixes every key with `WEB_STORAGE_PREFIX`.
+All apps share one origin, so one browser storage. An app that stores anything in the browser prefixes every key with the `WEB_STORAGE_PREFIX` dart-define, which `flutter-web-target` sets.
 
 ## Design
 
