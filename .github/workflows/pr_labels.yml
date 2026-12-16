@@ -23,4 +23,4 @@ permissions:
 jobs:
   review_labels:
     name: Review Labels
-    uses: GetStream/stream-actions-flutter/.github/workflows/pr_review_labels.yml@4100bc566664bdb847e15204be7bd6d91580f62f # chore/move-shared-workflows, repin to main after merge
+    uses: GetStream/stream-actions-flutter/.github/workflows/pr_review_labels.yml@2b4719d98cd358edb8832df0c03420dc4a038a1e # main
