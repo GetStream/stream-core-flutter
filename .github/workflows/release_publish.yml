@@ -242,7 +242,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-target@d5118a67e064288f70714d006ec3b465acb780c1 # main
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-target@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           app: design-system
           flavor: prod
@@ -256,7 +256,7 @@ jobs:
           flutter build web --release --wasm "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-deploy@d5118a67e064288f70714d006ec3b465acb780c1 # main
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-deploy@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
