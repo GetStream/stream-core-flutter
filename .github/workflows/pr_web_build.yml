@@ -51,7 +51,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: ./.github/actions/flutter-web-target
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-target@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           app: design-system
           flavor: pr
@@ -65,7 +65,7 @@ jobs:
           flutter build web --release --wasm "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: ./.github/actions/flutter-web-deploy
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-deploy@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
@@ -82,17 +82,10 @@ jobs:
       group: github-public-amd64
     timeout-minutes: 5
     permissions:
-      contents: read
       pull-requests: write
     steps:
-      - name: 📚 Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/actions
-
       - name: 💬 Comment the Link
-        uses: ./.github/actions/flutter-web-pr-comment
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-pr-comment@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           app: design-system
           url: ${{ needs.deploy.outputs.url }}
@@ -112,24 +105,17 @@ jobs:
     environment:
       name: flutter-web-pr
     permissions:
-      contents: read
       id-token: write
     steps:
-      - name: 📚 Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/actions
-
       - name: 🎯 Target
         id: target
-        uses: ./.github/actions/flutter-web-target
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-target@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           app: design-system
           flavor: pr
 
       - name: 🗑️ Remove
-        uses: ./.github/actions/flutter-web-remove
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-remove@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
@@ -144,16 +130,9 @@ jobs:
       group: github-public-amd64
     timeout-minutes: 5
     permissions:
-      contents: read
       pull-requests: write
     steps:
-      - name: 📚 Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: .github/actions
-
       - name: 💬 Update the Comment
-        uses: ./.github/actions/flutter-web-pr-comment
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-pr-comment@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           app: design-system

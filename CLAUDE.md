@@ -20,7 +20,7 @@ This repository is public. Every commit, and every pull request, even a closed o
 - internal environment variables, feature flags, test profiles and credentials;
 - logs, configs or command output from those systems.
 
-The public API, as the SDK uses it, is fine. Tooling and agent skills that need backend internals, such as running the backend locally, belong in a private repository. If a change needs such details, stop and ask instead of committing them. The few references that already exist, such as where the web demos are deployed (see "Web deploys"), stay as they are: don't add detail to them.
+The public API, as the SDK uses it, is fine. Tooling and agent skills that need backend internals, such as running the backend locally, belong in a private repository. If a change needs such details, stop and ask instead of committing them. The few references that already exist stay as they are: don't add detail to them.
 
 ## Common Commands
 
@@ -79,26 +79,18 @@ file-type assets.
 The `GetStream` organization has an IP allow list, and it refuses every GitHub API call made with a token from GitHub's standard runners (`ubuntu-latest`, `macos-latest`), reads included; pushing with git is refused too. Checking out (a git read) and OIDC sign-in (Codecov, the Google Cloud deploys) work there. So:
 
 - A job that only checks out, builds, tests or deploys outside GitHub runs on a free standard runner.
-- A job that calls the GitHub API, or pushes, runs on the static-IP group (`runs-on: { group: github-public-amd64 }`), which is billed per minute. Keep it small: do the heavy work in a free job and hand the result over, as `update_goldens.yml` and `pr_web_build.yml` do. GetStream/stream-actions-flutter's `bot-commit` and this repository's `flutter-web-pr-comment` are such calls; to commit files a free job made, upload them as an artifact and call the reusable `commit_artifact.yml` from GetStream/stream-actions-flutter.
+- A job that calls the GitHub API, or pushes, runs on the static-IP group (`runs-on: { group: github-public-amd64 }`), which is billed per minute. Keep it small: do the heavy work in a free job and hand the result over, as `update_goldens.yml` and `pr_web_build.yml` do. GetStream/stream-actions-flutter's `bot-commit` and `flutter-web-pr-comment` are such calls; to commit files a free job made, upload them as an artifact and call the reusable `commit_artifact.yml` from GetStream/stream-actions-flutter.
 - To skip work for unrelated changes, use the reusable `detect_changes.yml` from GetStream/stream-actions-flutter, which diffs with git, not `dorny/paths-filter`, which calls the API on pull requests. A gate's dependent job should still run when the gate fails, since a skipped required check passes; see the example in its header.
 
 Pin every action to a full commit SHA with its version in a comment (`# main` for GetStream/stream-actions-flutter, which has no versions); Dependabot (`.github/dependabot.yml`) bumps them weekly, which for stream-actions-flutter is rare, since it seldom changes.
 
 ### Web deploys
 
-The Flutter web demos are hosted at `https://flutter.getstream.io/<app>/`, set up in `GetStream/chat` under `infra/flutter-web`: prod at `/<app>/`, beta at `/<app>/beta/`, and pull requests labeled `build` at `/<app>/pr/<number>/`. Four composite actions in `.github/actions/` hold what every repository must do the same way, for this repository and for the other SDKs:
-
-- `flutter-web-target` turns an app and flavor (`prod`, `beta`, `pr`) into the bucket path, the URL, the account to deploy as, and the `flutter build web` arguments: the base href and the `WEB_FLAVOR`, `WEB_STORAGE_PREFIX`, `WEB_HASH_URLS` and `WEB_PR_NUMBER` dart-defines.
-- `flutter-web-deploy` signs in, uploads the build, and on prod and beta removes the app's pull request builds last deployed over 30 days ago.
-- `flutter-web-remove` removes a pull request build, and `flutter-web-pr-comment` keeps the link comment on the pull request.
-
-Each repository writes its own jobs around them: checkout, its own Flutter setup and build, and the job settings (environment, permissions, concurrency and, for pull request builds, the label conditions; `pr_web_build.yml` is the example to copy). Prod and beta jobs run in the GitHub environment `flutter-web`, limited to the branches and tags that publish; pull request jobs run in `flutter-web-pr`, without branch rules, as an account that can only write under `/<app>/pr/`.
-
-Other repositories reference the actions as `GetStream/stream-core-flutter/.github/actions/<name>@<commit>`, so a change here reaches them only when they bump the commit: stream-video-flutter (`app-distribute.yml`, `pr_web_build.yml`) and stream-chat-flutter (`distribute_web.yml`, `pr_web_build.yml`). Keep changes to the actions' inputs and outputs backward compatible.
+The Flutter web demos are hosted at `https://flutter.getstream.io/<app>/`: prod at `/<app>/`, beta at `/<app>/beta/`, and pull requests labeled `build` at `/<app>/pr/<number>/`. The `flutter-web-*` composite actions that target, deploy and remove a build, and comment its link, live in GetStream/stream-actions-flutter; its README says how to call them. This repository's `pr_web_build.yml` is the example other repositories copy.
 
 The gallery deploys as `design-system`: beta on every push to `main` (`publish_gallery.yml`), prod once a `stream_core_flutter` release is on pub.dev (`release_publish.yml`, after the `pub.dev` approval), and pull request builds through `pr_web_build.yml`.
 
-All apps share one origin, so one browser storage. An app that stores anything in the browser prefixes every key with `WEB_STORAGE_PREFIX`.
+All apps share one origin, so one browser storage. An app that stores anything in the browser prefixes every key with the `WEB_STORAGE_PREFIX` dart-define, which `flutter-web-target` sets.
 
 ## Design
 

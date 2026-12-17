@@ -54,7 +54,7 @@ jobs:
 
       - name: 🎯 Target
         id: target
-        uses: ./.github/actions/flutter-web-target
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-target@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           app: design-system
           flavor: ${{ inputs.flavor || 'beta' }}
@@ -68,7 +68,7 @@ jobs:
           flutter build web --release --wasm "${args[@]}"
 
       - name: 🚀 Deploy
-        uses: ./.github/actions/flutter-web-deploy
+        uses: GetStream/stream-actions-flutter/.github/actions/flutter-web-deploy@31ffd9c9f03af4e59da4e5a7b6149bbf78bd54e1 # main
         with:
           path: ${{ steps.target.outputs.path }}
           service-account: ${{ steps.target.outputs.service-account }}
