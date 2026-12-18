@@ -192,7 +192,7 @@ jobs:
       - name: 📋 Generate SBOM
         id: sbom
         continue-on-error: true
-        uses: ./.github/actions/sbom
+        uses: GetStream/stream-actions-flutter/.github/actions/sbom@0befceeda23372630bd75ddbd16505b21577b182 # main
         with:
           packages: ${{ steps.notes.outputs.package-dir }}
 
