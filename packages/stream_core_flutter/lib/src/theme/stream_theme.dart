@@ -22,8 +22,10 @@ import 'components/stream_emoji_button_theme.dart';
 import 'components/stream_emoji_chip_theme.dart';
 import 'components/stream_empty_state_theme.dart';
 import 'components/stream_error_badge_theme.dart';
+import 'components/stream_inline_link_theme.dart';
 import 'components/stream_inline_notification_theme.dart';
 import 'components/stream_jump_to_unread_button_theme.dart';
+import 'components/stream_list_section_header_theme.dart';
 import 'components/stream_list_tile_theme.dart';
 import 'components/stream_media_viewer_theme.dart';
 import 'components/stream_message_composer_attachment_theme.dart';
@@ -43,6 +45,7 @@ import 'components/stream_progress_bar_theme.dart';
 import 'components/stream_radio_button_theme.dart';
 import 'components/stream_reaction_picker_theme.dart';
 import 'components/stream_reactions_theme.dart';
+import 'components/stream_search_input_theme.dart';
 import 'components/stream_select_input_theme.dart';
 import 'components/stream_sheet_header_theme.dart';
 import 'components/stream_sheet_theme.dart';
@@ -165,8 +168,10 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     StreamEmojiChipThemeData? emojiChipTheme,
     StreamEmptyStateThemeData? emptyStateTheme,
     StreamErrorBadgeThemeData? errorBadgeTheme,
+    StreamInlineLinkThemeData? inlineLinkTheme,
     StreamInlineNotificationThemeData? inlineNotificationTheme,
     StreamJumpToUnreadButtonThemeData? jumpToUnreadButtonTheme,
+    StreamListSectionHeaderThemeData? listSectionHeaderTheme,
     StreamListTileThemeData? listTileTheme,
     StreamMediaViewerThemeData? mediaViewerTheme,
     StreamMessageComposerAttachmentThemeData? messageComposerAttachmentTheme,
@@ -187,6 +192,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     StreamRadioButtonThemeData? radioButtonTheme,
     StreamReactionPickerThemeData? reactionPickerTheme,
     StreamReactionsThemeData? reactionsTheme,
+    StreamSearchInputThemeData? searchInputTheme,
     StreamSelectInputThemeData? selectInputTheme,
     StreamSheetHeaderThemeData? sheetHeaderTheme,
     StreamSheetThemeData? sheetTheme,
@@ -245,8 +251,10 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     emojiChipTheme ??= const StreamEmojiChipThemeData();
     emptyStateTheme ??= const StreamEmptyStateThemeData();
     errorBadgeTheme ??= const StreamErrorBadgeThemeData();
+    inlineLinkTheme ??= const StreamInlineLinkThemeData();
     inlineNotificationTheme ??= const StreamInlineNotificationThemeData();
     jumpToUnreadButtonTheme ??= const StreamJumpToUnreadButtonThemeData();
+    listSectionHeaderTheme ??= const StreamListSectionHeaderThemeData();
     listTileTheme ??= const StreamListTileThemeData();
     mediaViewerTheme ??= const StreamMediaViewerThemeData();
     messageComposerAttachmentTheme ??= const StreamMessageComposerAttachmentThemeData();
@@ -267,6 +275,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     radioButtonTheme ??= const StreamRadioButtonThemeData();
     reactionPickerTheme ??= const StreamReactionPickerThemeData();
     reactionsTheme ??= const StreamReactionsThemeData();
+    searchInputTheme ??= const StreamSearchInputThemeData();
     selectInputTheme ??= const StreamSelectInputThemeData();
     sheetHeaderTheme ??= const StreamSheetHeaderThemeData();
     sheetTheme ??= const StreamSheetThemeData();
@@ -309,8 +318,10 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       emojiChipTheme: emojiChipTheme,
       emptyStateTheme: emptyStateTheme,
       errorBadgeTheme: errorBadgeTheme,
+      inlineLinkTheme: inlineLinkTheme,
       inlineNotificationTheme: inlineNotificationTheme,
       jumpToUnreadButtonTheme: jumpToUnreadButtonTheme,
+      listSectionHeaderTheme: listSectionHeaderTheme,
       listTileTheme: listTileTheme,
       mediaViewerTheme: mediaViewerTheme,
       messageComposerAttachmentTheme: messageComposerAttachmentTheme,
@@ -331,6 +342,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       radioButtonTheme: radioButtonTheme,
       reactionPickerTheme: reactionPickerTheme,
       reactionsTheme: reactionsTheme,
+      searchInputTheme: searchInputTheme,
       selectInputTheme: selectInputTheme,
       sheetHeaderTheme: sheetHeaderTheme,
       sheetTheme: sheetTheme,
@@ -387,8 +399,10 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     required this.emojiChipTheme,
     required this.emptyStateTheme,
     required this.errorBadgeTheme,
+    required this.inlineLinkTheme,
     required this.inlineNotificationTheme,
     required this.jumpToUnreadButtonTheme,
+    required this.listSectionHeaderTheme,
     required this.listTileTheme,
     required this.mediaViewerTheme,
     required this.messageComposerAttachmentTheme,
@@ -409,6 +423,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
     required this.radioButtonTheme,
     required this.reactionPickerTheme,
     required this.reactionsTheme,
+    required this.searchInputTheme,
     required this.selectInputTheme,
     required this.sheetHeaderTheme,
     required this.sheetTheme,
@@ -585,11 +600,17 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
   /// The error badge theme for this theme.
   final StreamErrorBadgeThemeData errorBadgeTheme;
 
+  /// The inline link theme for this theme.
+  final StreamInlineLinkThemeData inlineLinkTheme;
+
   /// The inline notification theme for this theme.
   final StreamInlineNotificationThemeData inlineNotificationTheme;
 
   /// The jump-to-unread button theme for this theme.
   final StreamJumpToUnreadButtonThemeData jumpToUnreadButtonTheme;
+
+  /// The list section header theme for this theme.
+  final StreamListSectionHeaderThemeData listSectionHeaderTheme;
 
   /// The list tile theme for this theme.
   final StreamListTileThemeData listTileTheme;
@@ -652,6 +673,9 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
 
   /// The reaction theme for this theme.
   final StreamReactionsThemeData reactionsTheme;
+
+  /// The search input theme for this theme.
+  final StreamSearchInputThemeData searchInputTheme;
 
   /// The select input theme for this theme.
   final StreamSelectInputThemeData selectInputTheme;
@@ -738,8 +762,10 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       emojiChipTheme: emojiChipTheme,
       emptyStateTheme: emptyStateTheme,
       errorBadgeTheme: errorBadgeTheme,
+      inlineLinkTheme: inlineLinkTheme,
       inlineNotificationTheme: inlineNotificationTheme,
       jumpToUnreadButtonTheme: jumpToUnreadButtonTheme,
+      listSectionHeaderTheme: listSectionHeaderTheme,
       listTileTheme: listTileTheme,
       mediaViewerTheme: mediaViewerTheme,
       messageComposerAttachmentTheme: messageComposerAttachmentTheme,
@@ -760,6 +786,7 @@ class StreamTheme extends ThemeExtension<StreamTheme> with _$StreamTheme {
       radioButtonTheme: radioButtonTheme,
       reactionPickerTheme: reactionPickerTheme,
       reactionsTheme: reactionsTheme,
+      searchInputTheme: searchInputTheme,
       selectInputTheme: selectInputTheme,
       sheetHeaderTheme: sheetHeaderTheme,
       sheetTheme: sheetTheme,
