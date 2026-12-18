@@ -1,9 +1,5 @@
 ## Upcoming
 
-### ✨ Features
-
-- Added `Jwt`, which reads a JWT's claims without checking its signature.
-
 ### 🔄 Changed
 
 - Removed the `jose` dependency, and with it `crypto_keys` and `pointycastle`.

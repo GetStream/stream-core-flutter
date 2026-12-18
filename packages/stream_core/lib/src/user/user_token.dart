@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 
 import '../utils/object.dart';
-import 'jwt.dart';
+import 'stream_jwt.dart';
 import 'user.dart';
 
 /// A function that loads user tokens.
@@ -35,12 +35,14 @@ typedef UserTokenLoader = Future<UserToken> Function(String userId);
 class UserToken extends Equatable {
   /// Creates a JWT user token from [rawValue], reading the user ID from its 'user_id' claim.
   ///
+  /// A whole-number 'user_id' is read as its decimal digits, so `123` becomes `'123'`.
+  ///
   /// The signature is not checked, and [expiresAt] comes from the 'exp' claim.
   ///
   /// Throws a [FormatException] if [rawValue] is not a JWT in the compact form or its 'user_id' or
   /// 'exp' claim has the wrong type, and an [ArgumentError] if the 'user_id' claim is missing or empty.
   factory UserToken(String rawValue) {
-    final jwt = Jwt.parse(rawValue);
+    final jwt = StreamJwt.parse(rawValue);
     final userId = jwt.userId;
     if (userId == null || userId.isEmpty) {
       throw ArgumentError('Invalid JWT token: missing or empty user_id claim', 'rawValue');
@@ -56,11 +58,11 @@ class UserToken extends Equatable {
 
   /// Creates an anonymous user token.
   ///
-  /// Anonymous tokens always use [User.anonymousUserId] as their user id.
+  /// Anonymous tokens always use [User.anonymousUserId] as their user ID.
   ///
-  /// An optional [rawValue] can carry a JWT that is sent along with anonymous
-  /// requests, granting access to the specific resources its claims name. When omitted, the token
-  /// carries no raw value and requests are sent without credentials.
+  /// An optional [rawValue] can carry a JWT that is sent along with anonymous requests, granting access
+  /// to the specific resources its claims name. When omitted, the token carries no raw value and requests
+  /// are sent without credentials.
   ///
   /// Throws a [FormatException] if [rawValue] is given but is not a JWT in the compact form or its
   /// 'user_id' or 'exp' claim has the wrong type, and an [ArgumentError] if its 'user_id' claim is not
@@ -68,7 +70,7 @@ class UserToken extends Equatable {
   factory UserToken.anonymous({String rawValue = ''}) {
     DateTime? expiresAt;
     if (rawValue.isNotEmpty) {
-      final jwt = Jwt.parse(rawValue);
+      final jwt = StreamJwt.parse(rawValue);
       expiresAt = jwt.expiresAt;
       final userId = jwt.userId;
       if (userId != User.anonymousUserId) {

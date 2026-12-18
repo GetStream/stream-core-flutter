@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:stream_core/stream_core.dart';
+import 'package:stream_core/src/user/stream_jwt.dart';
 import 'package:test/test.dart';
 
 import '../helpers/jwt.dart';
@@ -13,7 +13,7 @@ void main() {
         '.eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ'
         '.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
 
-    final jwt = Jwt.parse(token);
+    final jwt = StreamJwt.parse(token);
 
     expect(jwt.claims, {'iss': 'joe', 'exp': 1300819380, 'http://example.com/is_root': true});
   });
@@ -25,7 +25,7 @@ void main() {
         '.eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ'
         '.';
 
-    final jwt = Jwt.parse(token);
+    final jwt = StreamJwt.parse(token);
 
     expect(jwt.claims, {'iss': 'joe', 'exp': 1300819380, 'http://example.com/is_root': true});
   });
@@ -33,7 +33,7 @@ void main() {
   test('reads a token whose segments keep their base64url padding', () {
     final token = encodeTestJwt({'user_id': 'jane'}, padded: true);
 
-    final jwt = Jwt.parse(token);
+    final jwt = StreamJwt.parse(token);
 
     expect(jwt.userId, 'jane');
   });
@@ -41,7 +41,7 @@ void main() {
   test('reads a token whose signature keeps its base64url padding', () {
     final token = encodeTestJwt({'user_id': 'jane'}, signature: 'c2lnbmE=');
 
-    final jwt = Jwt.parse(token);
+    final jwt = StreamJwt.parse(token);
 
     expect(jwt.userId, 'jane');
   });
@@ -49,7 +49,7 @@ void main() {
   test('does not check the signature', () {
     final token = encodeTestJwt({'user_id': 'jane'}, signature: encodeTestBytes(utf8.encode('not a real signature')));
 
-    final jwt = Jwt.parse(token);
+    final jwt = StreamJwt.parse(token);
 
     expect(jwt.userId, 'jane');
   });
@@ -141,7 +141,7 @@ void main() {
 
 void _expectRefused(String token, String reason) {
   expect(
-    () => Jwt.parse(token),
+    () => StreamJwt.parse(token),
     throwsA(
       isA<FormatException>()
           .having((it) => it.message, 'message', contains(reason))

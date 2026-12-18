@@ -1,5 +1,4 @@
 export 'user/connect_user_details_request.dart';
-export 'user/jwt.dart';
 export 'user/privacy_settings_request.dart';
 export 'user/token_manager.dart';
 export 'user/token_provider.dart';

@@ -10,7 +10,7 @@ import 'dart:convert';
 /// claims, not proof that it can be trusted.
 ///
 /// ```dart
-/// final jwt = Jwt.parse(rawToken);
+/// final jwt = StreamJwt.parse(rawToken);
 /// print(jwt.userId); // jane
 /// print(jwt.expiresAt); // 2030-03-17 17:46:40.000Z
 /// ```
@@ -18,8 +18,8 @@ import 'dart:convert';
 /// See also:
 ///
 ///  * [UserToken], which reads its user ID and expiry from a token.
-final class Jwt {
-  const Jwt._(this.claims);
+final class StreamJwt {
+  const StreamJwt._(this.claims);
 
   /// Reads the JWT in [token].
   ///
@@ -28,7 +28,7 @@ final class Jwt {
   ///
   /// Throws a [FormatException] if [token] is not a JWT in the compact form. The message never
   /// quotes [token].
-  factory Jwt.parse(String token) {
+  factory StreamJwt.parse(String token) {
     final parts = token.replaceAll('=', '').split('.');
     if (parts.length != 3) {
       throw FormatException('Not a JWT: expected 3 parts separated by ".", found ${parts.length}');
@@ -38,7 +38,7 @@ final class Jwt {
     final claims = _decodeObject(parts[1], 'payload');
     _decodeBytes(parts[2], 'signature');
 
-    return Jwt._(Map.unmodifiable(claims));
+    return StreamJwt._(Map.unmodifiable(claims));
   }
 
   /// Every claim in the token's payload, keyed by claim name.
@@ -48,18 +48,20 @@ final class Jwt {
 
   /// The moment the token stops being valid, from its 'exp' claim, in UTC to the nearest second.
   ///
-  /// Throws a [FormatException] if the claim is not a number, or is outside the range of [DateTime].
+  /// `null` when the claim is absent or null. Throws a [FormatException] if the claim is not a number, or
+  /// is outside the range of [DateTime].
   DateTime? get expiresAt => _numericDate(claims, 'exp');
 
-  /// The Stream user the token belongs to, from its 'user_id' claim.
+  /// The ID of the Stream user the token belongs to, from its 'user_id' claim.
   ///
-  /// A whole number comes back as its decimal digits, so `123` reads as `'123'`. Throws a
-  /// [FormatException] if the claim is neither a string nor a whole number up to 2^53 - 1.
+  /// `null` when the claim is absent or null. A whole number comes back as its decimal digits, so `123`
+  /// reads as `'123'`. Throws a [FormatException] if the claim is neither a string nor a whole number
+  /// whose magnitude is at most 2^53 - 1.
   String? get userId {
     return switch (claims['user_id']) {
       null => null,
       final String value => value,
-      final num value when value == value.truncate() && value.abs() <= _maxExactInteger => '${value.toInt()}',
+      final num value when value.abs() <= _maxExactInteger && value == value.truncate() => '${value.toInt()}',
       _ => throw const FormatException('The "user_id" claim is not a string or a whole number'),
     };
   }
@@ -88,9 +90,9 @@ final class Jwt {
     }
   }
 
-  static const _maxExactInteger = 9007199254740991;
+  static const _maxExactInteger = 9_007_199_254_740_991;
 
-  static final _maxDateSeconds = const Duration(days: 100000000).inSeconds;
+  static const _maxDateSeconds = 100_000_000 * Duration.secondsPerDay;
 
   static DateTime? _numericDate(Map<String, Object?> claims, String name) {
     final value = claims[name];
