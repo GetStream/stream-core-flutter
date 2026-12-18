@@ -11,7 +11,7 @@ void main() {
 
     expect(
       () => UserToken(rawValue),
-      throwsA(isA<ArgumentError>().having((it) => '$it', 'description', isNot(contains(rawValue)))),
+      throwsA(isA<FormatException>().having((it) => '$it', 'description', isNot(contains(rawValue)))),
     );
   });
 

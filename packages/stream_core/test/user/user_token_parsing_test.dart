@@ -13,7 +13,10 @@ void main() {
         '.eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ'
         '.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
 
-    expect(() => UserToken(rawValue), throwsArgumentError);
+    expect(
+      () => UserToken(rawValue),
+      throwsA(isA<FormatException>().having((it) => it.message, 'message', 'The "user_id" claim is missing or empty')),
+    );
   });
 
   test('reads the unsecured example token from RFC 7519, refusing it only for having no user id', () {
@@ -23,7 +26,10 @@ void main() {
         '.eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ'
         '.';
 
-    expect(() => UserToken(rawValue), throwsArgumentError);
+    expect(
+      () => UserToken(rawValue),
+      throwsA(isA<FormatException>().having((it) => it.message, 'message', 'The "user_id" claim is missing or empty')),
+    );
   });
 
   test('reads a token whose segments keep their base64url padding', () {

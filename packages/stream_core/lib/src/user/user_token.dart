@@ -39,13 +39,13 @@ class UserToken extends Equatable {
   ///
   /// The signature is not checked, and [expiresAt] comes from the 'exp' claim.
   ///
-  /// Throws a [FormatException] if [rawValue] is not a JWT in the compact form or its 'user_id' or
-  /// 'exp' claim has the wrong type, and an [ArgumentError] if the 'user_id' claim is missing or empty.
+  /// Throws a [FormatException] if [rawValue] is not a JWT in the compact form, its 'user_id' claim is
+  /// missing or empty, or its 'user_id' or 'exp' claim has the wrong type.
   factory UserToken(String rawValue) {
     final jwt = StreamJwt.parse(rawValue);
     final userId = jwt.userId;
     if (userId == null || userId.isEmpty) {
-      throw ArgumentError('Invalid JWT token: missing or empty user_id claim', 'rawValue');
+      throw const FormatException('The "user_id" claim is missing or empty');
     }
 
     return UserToken._(
