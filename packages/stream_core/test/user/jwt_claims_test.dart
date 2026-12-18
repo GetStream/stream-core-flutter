@@ -1,31 +1,11 @@
+import 'dart:convert';
+
 import 'package:stream_core/stream_core.dart';
 import 'package:test/test.dart';
 
 import '../helpers/jwt.dart';
 
 void main() {
-  test('reads every registered claim', () {
-    final jwt = Jwt.parse(
-      encodeTestJwt({
-        'iss': 'https://issuer.example',
-        'sub': 'subject-1',
-        'aud': ['chat', 'video'],
-        'exp': 1900000000,
-        'nbf': 1800000000,
-        'iat': 1800000001,
-        'jti': 'token-1',
-      }),
-    );
-
-    expect(jwt.issuer, 'https://issuer.example');
-    expect(jwt.subject, 'subject-1');
-    expect(jwt.audience, ['chat', 'video']);
-    expect(jwt.expiresAt, DateTime.utc(2030, 3, 17, 17, 46, 40));
-    expect(jwt.notBefore, DateTime.utc(2027, 1, 15, 8));
-    expect(jwt.issuedAt, DateTime.utc(2027, 1, 15, 8, 0, 1));
-    expect(jwt.jwtId, 'token-1');
-  });
-
   test('reads the user ID from the user_id claim', () {
     final jwt = Jwt.parse(encodeTestJwt({'user_id': 'jane'}));
 
@@ -44,35 +24,44 @@ void main() {
     expect(jwt.userId, isEmpty);
   });
 
-  test('reports a claim the token leaves out as null', () {
-    final jwt = Jwt.parse(encodeTestJwt(<String, Object?>{}));
+  test('reads a whole-number user ID as its decimal digits', () {
+    final jwt = Jwt.parse(encodeTestJwt({'user_id': 123}));
 
-    expect(
-      [jwt.issuer, jwt.subject, jwt.audience, jwt.expiresAt, jwt.notBefore, jwt.issuedAt, jwt.jwtId, jwt.userId],
-      everyElement(isNull),
-    );
+    expect(jwt.userId, '123');
   });
 
-  test('reports a claim set to null as null', () {
-    final jwt = Jwt.parse(encodeTestJwt({'exp': null, 'user_id': null}));
+  test('reads a whole-number user ID written as a decimal as its digits', () {
+    final jwt = Jwt.parse(encodeTestJwt({'user_id': 123.0}));
 
-    expect(jwt.expiresAt, isNull);
-    expect(jwt.userId, isNull);
+    expect(jwt.userId, '123');
   });
 
-  test('reads a single audience as a list of one', () {
-    final jwt = Jwt.parse(encodeTestJwt({'aud': 'chat'}));
+  test('reads a negative whole-number user ID with its sign', () {
+    final jwt = Jwt.parse(encodeTestJwt({'user_id': -7}));
 
-    expect(jwt.audience, ['chat']);
+    expect(jwt.userId, '-7');
   });
 
-  test('reads a time written as a decimal', () {
+  test('reads the largest whole number every platform holds exactly', () {
+    final jwt = Jwt.parse(encodeTestJwt({'user_id': 9007199254740991}));
+
+    expect(jwt.userId, '9007199254740991');
+  });
+
+  test('reads the expiry from the exp claim, in UTC', () {
+    final jwt = Jwt.parse(encodeTestJwt({'exp': 1900000000}));
+
+    expect(jwt.expiresAt, DateTime.utc(2030, 3, 17, 17, 46, 40));
+    expect(jwt.expiresAt!.isUtc, isTrue);
+  });
+
+  test('reads an expiry written as a decimal', () {
     final jwt = Jwt.parse(encodeTestJwt({'exp': 1300819380.0}));
 
     expect(jwt.expiresAt, DateTime.utc(2011, 3, 22, 18, 43));
   });
 
-  test('rounds a time to the nearest second', () {
+  test('rounds the expiry to the nearest second', () {
     final roundedDown = Jwt.parse(encodeTestJwt({'exp': 1300819380.4}));
     final roundedUp = Jwt.parse(encodeTestJwt({'exp': 1300819380.5}));
 
@@ -80,23 +69,31 @@ void main() {
     expect(roundedUp.expiresAt, DateTime.utc(2011, 3, 22, 18, 43, 1));
   });
 
-  test('reads a time before 1970', () {
+  test('reads an expiry before 1970', () {
     final jwt = Jwt.parse(encodeTestJwt({'exp': -10}));
 
     expect(jwt.expiresAt, DateTime.utc(1969, 12, 31, 23, 59, 50));
   });
 
-  test('reads times in UTC', () {
-    final jwt = Jwt.parse(encodeTestJwt({'exp': 1900000000, 'nbf': 1800000000, 'iat': 1800000000}));
+  test('reports a claim the token leaves out as null', () {
+    final jwt = Jwt.parse(encodeTestJwt(<String, Object?>{}));
 
-    expect([jwt.expiresAt!.isUtc, jwt.notBefore!.isUtc, jwt.issuedAt!.isUtc], everyElement(isTrue));
+    expect(jwt.userId, isNull);
+    expect(jwt.expiresAt, isNull);
+  });
+
+  test('reports a claim set to null as null', () {
+    final jwt = Jwt.parse(encodeTestJwt({'exp': null, 'user_id': null}));
+
+    expect(jwt.userId, isNull);
+    expect(jwt.expiresAt, isNull);
   });
 
   test('keeps claims it has no getter for', () {
     final jwt = Jwt.parse(
       encodeTestJwt({
         'user_id': 'jane',
-        'role': 'admin',
+        'iss': 'https://issuer.example',
         'meta': {
           'teams': ['blue'],
         },
@@ -105,7 +102,7 @@ void main() {
 
     expect(jwt.claims, {
       'user_id': 'jane',
-      'role': 'admin',
+      'iss': 'https://issuer.example',
       'meta': {
         'teams': ['blue'],
       },
@@ -119,48 +116,51 @@ void main() {
   });
 
   test('parses a token whose claims have the wrong type, until one of them is read', () {
-    final jwt = Jwt.parse(encodeTestJwt({'user_id': 'jane', 'sub': 5, 'aud': 7, 'iat': 'yesterday'}));
+    final jwt = Jwt.parse(encodeTestJwt({'user_id': true, 'exp': 'tomorrow'}));
 
-    expect(jwt.userId, 'jane');
+    expect(jwt.claims, {'user_id': true, 'exp': 'tomorrow'});
   });
 
-  test('does not let the audience be changed', () {
-    final jwt = Jwt.parse(encodeTestJwt({'aud': 'chat'}));
-
-    expect(() => jwt.audience!.add('video'), throwsUnsupportedError);
+  test('refuses a user ID that is a fractional number', () {
+    _expectRefusedOnRead(
+      {'user_id': 123.5},
+      (jwt) => jwt.userId,
+      'The "user_id" claim is not a string or a whole number',
+    );
   });
 
-  test('refuses a user ID that is a number', () {
-    _expectRefusedOnRead({'user_id': 123}, (jwt) => jwt.userId, 'The "user_id" claim is not a string');
+  test('refuses a whole-number user ID too large for every platform to hold exactly', () {
+    final token =
+        '${encodeTestSegment({'alg': 'none'})}.${encodeTestBytes(utf8.encode('{"user_id":9007199254740993}'))}.';
+    final jwt = Jwt.parse(token);
+
+    expect(
+      () => jwt.userId,
+      throwsA(
+        isA<FormatException>().having(
+          (it) => it.message,
+          'message',
+          'The "user_id" claim is not a string or a whole number',
+        ),
+      ),
+    );
   });
 
   test('refuses a user ID that is a boolean', () {
-    _expectRefusedOnRead({'user_id': true}, (jwt) => jwt.userId, 'The "user_id" claim is not a string');
+    _expectRefusedOnRead(
+      {'user_id': true},
+      (jwt) => jwt.userId,
+      'The "user_id" claim is not a string or a whole number',
+    );
   });
 
-  test('refuses an issuer that is not a string', () {
-    _expectRefusedOnRead({'iss': 5}, (jwt) => jwt.issuer, 'The "iss" claim is not a string');
-  });
-
-  test('refuses a subject that is not a string', () {
-    _expectRefusedOnRead({'sub': 5}, (jwt) => jwt.subject, 'The "sub" claim is not a string');
-  });
-
-  test('refuses a token ID that is not a string', () {
-    _expectRefusedOnRead({'jti': 5}, (jwt) => jwt.jwtId, 'The "jti" claim is not a string');
-  });
-
-  test('refuses an audience that is not a string or a list', () {
-    _expectRefusedOnRead({'aud': 7}, (jwt) => jwt.audience, 'The "aud" claim is not a string or a list of strings');
-  });
-
-  test('refuses an audience list holding something other than strings', () {
+  test('refuses a user ID that is a list', () {
     _expectRefusedOnRead(
       {
-        'aud': ['chat', 1],
+        'user_id': ['jane'],
       },
-      (jwt) => jwt.audience,
-      'The "aud" claim is not a string or a list of strings',
+      (jwt) => jwt.userId,
+      'The "user_id" claim is not a string or a whole number',
     );
   });
 
@@ -168,15 +168,7 @@ void main() {
     _expectRefusedOnRead({'exp': '1900000000'}, (jwt) => jwt.expiresAt, 'The "exp" claim is not a number of seconds');
   });
 
-  test('refuses a not-before time that is not a number', () {
-    _expectRefusedOnRead({'nbf': '1800000000'}, (jwt) => jwt.notBefore, 'The "nbf" claim is not a number of seconds');
-  });
-
-  test('refuses an issued-at time that is not a number', () {
-    _expectRefusedOnRead({'iat': true}, (jwt) => jwt.issuedAt, 'The "iat" claim is not a number of seconds');
-  });
-
-  test('refuses a time too far in the future to be a date', () {
+  test('refuses an expiry too far in the future to be a date', () {
     _expectRefusedOnRead(
       {'exp': 9000000000000000},
       (jwt) => jwt.expiresAt,
@@ -184,8 +176,8 @@ void main() {
     );
   });
 
-  test('refuses a time too far in the past to be a date', () {
-    _expectRefusedOnRead({'iat': -1e300}, (jwt) => jwt.issuedAt, 'The "iat" claim is out of the range of a date');
+  test('refuses an expiry too far in the past to be a date', () {
+    _expectRefusedOnRead({'exp': -1e300}, (jwt) => jwt.expiresAt, 'The "exp" claim is out of the range of a date');
   });
 }
 

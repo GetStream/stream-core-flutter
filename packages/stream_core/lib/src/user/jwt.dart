@@ -46,46 +46,23 @@ final class Jwt {
   /// Includes claims this class has no getter for. Values are as decoded from JSON.
   final Map<String, Object?> claims;
 
-  /// Who issued the token, from its 'iss' claim.
-  ///
-  /// Throws a [FormatException] if the claim is not a string.
-  String? get issuer => _string(claims, 'iss');
-
-  /// Who the token is about, from its 'sub' claim.
-  ///
-  /// Throws a [FormatException] if the claim is not a string.
-  String? get subject => _string(claims, 'sub');
-
-  /// Who the token is meant for, from its 'aud' claim.
-  ///
-  /// A single audience comes back as a list of one. Throws a [FormatException] if the claim is not a
-  /// string or a list of strings.
-  List<String>? get audience => _audience(claims);
-
   /// The moment the token stops being valid, from its 'exp' claim, in UTC to the nearest second.
   ///
   /// Throws a [FormatException] if the claim is not a number, or is outside the range of [DateTime].
   DateTime? get expiresAt => _numericDate(claims, 'exp');
 
-  /// The moment the token starts being valid, from its 'nbf' claim, in UTC to the nearest second.
-  ///
-  /// Throws a [FormatException] if the claim is not a number, or is outside the range of [DateTime].
-  DateTime? get notBefore => _numericDate(claims, 'nbf');
-
-  /// The moment the token was issued, from its 'iat' claim, in UTC to the nearest second.
-  ///
-  /// Throws a [FormatException] if the claim is not a number, or is outside the range of [DateTime].
-  DateTime? get issuedAt => _numericDate(claims, 'iat');
-
-  /// The token's unique identifier, from its 'jti' claim.
-  ///
-  /// Throws a [FormatException] if the claim is not a string.
-  String? get jwtId => _string(claims, 'jti');
-
   /// The Stream user the token belongs to, from its 'user_id' claim.
   ///
-  /// Throws a [FormatException] if the claim is not a string.
-  String? get userId => _string(claims, 'user_id');
+  /// A whole number comes back as its decimal digits, so `123` reads as `'123'`. Throws a
+  /// [FormatException] if the claim is neither a string nor a whole number up to 2^53 - 1.
+  String? get userId {
+    return switch (claims['user_id']) {
+      null => null,
+      final String value => value,
+      final num value when value == value.truncate() && value.abs() <= _maxExactInteger => '${value.toInt()}',
+      _ => throw const FormatException('The "user_id" claim is not a string or a whole number'),
+    };
+  }
 
   static Map<String, Object?> _decodeObject(String segment, String name) {
     final bytes = _decodeBytes(segment, name);
@@ -105,28 +82,13 @@ final class Jwt {
 
   static List<int> _decodeBytes(String segment, String name) {
     try {
-      return base64Url.decode(base64Url.normalize(segment));
+      return base64Url.decode(segment.padRight((segment.length + 3) ~/ 4 * 4, '='));
     } on FormatException {
       throw FormatException('Not a JWT: the $name is not base64url');
     }
   }
 
-  static String? _string(Map<String, Object?> claims, String name) {
-    return switch (claims[name]) {
-      null => null,
-      final String value => value,
-      _ => throw FormatException('The "$name" claim is not a string'),
-    };
-  }
-
-  static List<String>? _audience(Map<String, Object?> claims) {
-    return switch (claims['aud']) {
-      null => null,
-      final String value => List.unmodifiable([value]),
-      final List<Object?> values when values.every((it) => it is String) => List.unmodifiable(values.cast<String>()),
-      _ => throw const FormatException('The "aud" claim is not a string or a list of strings'),
-    };
-  }
+  static const _maxExactInteger = 9007199254740991;
 
   static final _maxDateSeconds = const Duration(days: 100000000).inSeconds;
 

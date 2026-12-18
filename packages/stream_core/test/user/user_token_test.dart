@@ -20,8 +20,14 @@ void main() {
     expect(() => UserToken('not-a-jwt'), throwsFormatException);
   });
 
-  test('a token whose user id is not a string is refused with a FormatException', () {
-    final rawValue = encodeTestJwt({'user_id': 123});
+  test('a token whose user id is a whole number is read as its decimal digits', () {
+    final token = UserToken(encodeTestJwt({'user_id': 123}));
+
+    expect(token.userId, '123');
+  });
+
+  test('a token whose user id is neither a string nor a whole number is refused with a FormatException', () {
+    final rawValue = encodeTestJwt({'user_id': true});
 
     expect(() => UserToken(rawValue), throwsFormatException);
   });

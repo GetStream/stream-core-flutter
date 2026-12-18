@@ -92,6 +92,10 @@ void main() {
     _expectRefused(encodeTestJwt({'user_id': 'jane'}, signature: '!!!'), 'the signature is not base64url');
   });
 
+  test('refuses a percent-escaped character', () {
+    _expectRefused(encodeTestJwt({'user_id': 'jane'}, signature: 'c2ln%41'), 'the signature is not base64url');
+  });
+
   test('refuses surrounding whitespace', () {
     _expectRefused(' ${encodeTestJwt({'user_id': 'jane'})} ', 'is not base64url');
   });

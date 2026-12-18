@@ -7,6 +7,7 @@
 ### 🔄 Changed
 
 - Removed the `jose` dependency; `stream_core` is now Wasm-compatible.
+- `UserToken` reads a whole-number `user_id` as its decimal digits, as the API does.
 - `UserToken` throws a `FormatException` for a malformed token or a wrong-typed `user_id` or `exp` claim.
 
 ### 🐞 Fixed
