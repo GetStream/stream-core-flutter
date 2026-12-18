@@ -3,6 +3,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:stream_core/stream_core.dart';
 import 'package:test/test.dart';
 
+import '../helpers/jwt.dart';
 import '../helpers/user_token.dart';
 
 void main() {
@@ -13,6 +14,32 @@ void main() {
       () => UserToken(rawValue),
       throwsA(isA<ArgumentError>().having((it) => '$it', 'description', isNot(contains(rawValue)))),
     );
+  });
+
+  test('a value that is not a JWT is refused with a FormatException', () {
+    expect(() => UserToken('not-a-jwt'), throwsFormatException);
+  });
+
+  test('a token whose user id is not a string is refused with a FormatException', () {
+    final rawValue = encodeTestJwt({'user_id': 123});
+
+    expect(() => UserToken(rawValue), throwsFormatException);
+  });
+
+  test('a token whose segments keep their base64url padding is read', () {
+    final rawValue = encodeTestJwt({'user_id': 'user-id'}, padded: true);
+
+    final token = UserToken(rawValue);
+
+    expect(token.userId, 'user-id');
+  });
+
+  test('a padded token keeps its raw value as given', () {
+    final rawValue = encodeTestJwt({'user_id': 'user-id'}, padded: true);
+
+    final token = UserToken(rawValue);
+
+    expect(token.rawValue, rawValue);
   });
 
   test('describes itself without its raw value', () {

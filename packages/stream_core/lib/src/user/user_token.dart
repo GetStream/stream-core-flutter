@@ -1,8 +1,8 @@
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
-import 'package:jose/jose.dart';
 
 import '../utils/object.dart';
+import 'jwt.dart';
 import 'user.dart';
 
 /// A function that loads user tokens.
@@ -33,19 +33,15 @@ typedef UserTokenLoader = Future<UserToken> Function(String userId);
 /// print(token.authType); // AuthType.anonymous
 /// ```
 class UserToken extends Equatable {
-  /// Creates a JWT-based user token from the provided [rawValue].
+  /// Creates a JWT user token from [rawValue], reading the user ID from its 'user_id' claim.
   ///
-  /// Parses the JWT token to extract the user ID from the 'user_id' claim.
-  /// The token is validated for structure but not for signature verification.
+  /// The signature is not checked, and [expiresAt] comes from the 'exp' claim.
   ///
-  /// Returns a [UserToken] configured for JWT authentication.
-  ///
-  /// Throws an [ArgumentError] if the 'user_id' claim is missing or empty, and either an
-  /// [ArgumentError] or a [FormatException] if [rawValue] cannot be parsed as a JWT at all —
-  /// which of the two depends on how it is malformed.
+  /// Throws a [FormatException] if [rawValue] is not a JWT in the compact form or its 'user_id' or
+  /// 'exp' claim has the wrong type, and an [ArgumentError] if the 'user_id' claim is missing or empty.
   factory UserToken(String rawValue) {
-    final claims = JsonWebToken.unverified(rawValue).claims;
-    final userId = claims.getTyped<String>('user_id');
+    final jwt = Jwt.parse(rawValue);
+    final userId = jwt.userId;
     if (userId == null || userId.isEmpty) {
       throw ArgumentError('Invalid JWT token: missing or empty user_id claim', 'rawValue');
     }
@@ -54,7 +50,7 @@ class UserToken extends Equatable {
       rawValue: rawValue,
       userId: userId,
       authType: AuthType.jwt,
-      expiresAt: claims.expiry?.toUtc(),
+      expiresAt: jwt.expiresAt,
     );
   }
 
@@ -66,17 +62,15 @@ class UserToken extends Equatable {
   /// requests, granting access to the specific resources its claims name. When omitted, the token
   /// carries no raw value and requests are sent without credentials.
   ///
-  /// Returns a [UserToken] configured for anonymous access.
-  ///
-  /// Throws an [ArgumentError] if [rawValue] is given and its 'user_id' claim is not
-  /// [User.anonymousUserId], and either an [ArgumentError] or a [FormatException] if it cannot be
-  /// parsed as a JWT at all — which of the two depends on how it is malformed.
+  /// Throws a [FormatException] if [rawValue] is given but is not a JWT in the compact form or its
+  /// 'user_id' or 'exp' claim has the wrong type, and an [ArgumentError] if its 'user_id' claim is not
+  /// [User.anonymousUserId].
   factory UserToken.anonymous({String rawValue = ''}) {
     DateTime? expiresAt;
     if (rawValue.isNotEmpty) {
-      final claims = JsonWebToken.unverified(rawValue).claims;
-      expiresAt = claims.expiry?.toUtc();
-      final userId = claims.getTyped<String>('user_id');
+      final jwt = Jwt.parse(rawValue);
+      expiresAt = jwt.expiresAt;
+      final userId = jwt.userId;
       if (userId != User.anonymousUserId) {
         throw ArgumentError.value(
           userId,

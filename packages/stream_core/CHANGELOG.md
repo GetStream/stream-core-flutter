@@ -1,3 +1,18 @@
+## Upcoming
+
+### ✨ Features
+
+- Added `Jwt`, which reads a JWT's claims without checking its signature.
+
+### 🔄 Changed
+
+- Removed the `jose` dependency; `stream_core` is now Wasm-compatible.
+- `UserToken` throws a `FormatException` for a malformed token or a wrong-typed `user_id` or `exp` claim.
+
+### 🐞 Fixed
+
+- Fixed `UserToken` refusing tokens whose segments keep base64url padding.
+
 ## 0.5.3
 
 ### ✨ Features
