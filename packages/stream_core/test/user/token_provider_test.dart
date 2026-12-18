@@ -27,8 +27,12 @@ void main() {
       expect(() => UserToken.anonymous(rawValue: generateTestJwt('alice')), throwsArgumentError);
     });
 
+    test('rejects a raw value with no user id as malformed', () {
+      expect(() => UserToken.anonymous(rawValue: generateTestJwt('')), throwsFormatException);
+    });
+
     test('rejects a raw value that is not a JWT at all', () {
-      expect(() => UserToken.anonymous(rawValue: 'not-a-jwt'), throwsArgumentError);
+      expect(() => UserToken.anonymous(rawValue: 'not-a-jwt'), throwsFormatException);
     });
 
     test('rejects a raw value whose segments are not valid base64', () {

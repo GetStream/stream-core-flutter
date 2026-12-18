@@ -1,3 +1,16 @@
+## Upcoming
+
+### 🔄 Changed
+
+- Removed the `jose` dependency, and with it `crypto_keys` and `pointycastle`.
+- `UserToken` reads a whole-number `user_id` as its decimal digits, as the API does.
+- `UserToken` throws a `FormatException` for a malformed token, a missing or empty `user_id`, or a malformed `user_id` or
+  `exp` claim.
+
+### 🐞 Fixed
+
+- Fixed `UserToken` refusing tokens whose segments keep base64url padding.
+
 ## 0.5.3
 
 ### ✨ Features
