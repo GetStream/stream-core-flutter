@@ -6,8 +6,7 @@ import 'dart:convert';
 /// A JSON Web Token, read without checking its signature.
 ///
 /// Reads a token in the compact form `header.payload.signature`. No claim is enforced: an expired
-/// token still parses, and [expiresAt] says when it expired. Consider it a record of what a token
-/// claims, not proof that it can be trusted.
+/// token still parses, and [expiresAt] says when it expired.
 ///
 /// ```dart
 /// final jwt = StreamJwt.parse(rawToken);

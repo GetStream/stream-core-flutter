@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-/// Builds an unsigned compact JWT whose payload is [payload], encoded as JSON.
+/// Builds a compact JWT whose payload is [payload], encoded as JSON, with a stand-in signature.
 ///
 /// [header] defaults to an HS256 header and [signature] to a short base64url stand-in. Pass
 /// [padded] to keep the base64url padding most encoders strip.

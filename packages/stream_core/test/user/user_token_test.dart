@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 import '../helpers/user_token.dart';
 
 void main() {
-  test('a token without a user id is refused without quoting the token', () {
+  test('a token with an empty user id is refused without quoting the token', () {
     final rawValue = generateTestJwt('');
 
     expect(

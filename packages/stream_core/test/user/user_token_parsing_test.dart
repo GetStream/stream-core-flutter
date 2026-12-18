@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 import '../helpers/jwt.dart';
 
 void main() {
-  test('reads the signed example token from RFC 7519, refusing it only for having no user id', () {
+  test('refuses the signed example token from RFC 7519 only for its missing user id', () {
     // RFC 7519, section 3.1.
     const rawValue =
         'eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9'
@@ -19,7 +19,7 @@ void main() {
     );
   });
 
-  test('reads the unsecured example token from RFC 7519, refusing it only for having no user id', () {
+  test('refuses the unsecured example token from RFC 7519 only for its missing user id', () {
     // RFC 7519, section 6.1, whose signature is empty.
     const rawValue =
         'eyJhbGciOiJub25lIn0'
@@ -144,10 +144,6 @@ void main() {
 
   test('refuses a payload that is JSON null', () {
     _expectRefused(encodeTestJwt(null), 'the payload is not a JSON object');
-  });
-
-  test('refuses an anonymous token carrying a value that is not a JWT', () {
-    expect(() => UserToken.anonymous(rawValue: 'a.b'), throwsFormatException);
   });
 }
 

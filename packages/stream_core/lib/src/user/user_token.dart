@@ -40,7 +40,7 @@ class UserToken extends Equatable {
   /// The signature is not checked, and [expiresAt] comes from the 'exp' claim.
   ///
   /// Throws a [FormatException] if [rawValue] is not a JWT in the compact form, its 'user_id' claim is
-  /// missing or empty, or its 'user_id' or 'exp' claim has the wrong type.
+  /// missing or empty, or its 'user_id' or 'exp' claim is malformed.
   factory UserToken(String rawValue) {
     final jwt = StreamJwt.parse(rawValue);
     final userId = jwt.userId;
@@ -64,15 +64,18 @@ class UserToken extends Equatable {
   /// to the specific resources its claims name. When omitted, the token carries no raw value and requests
   /// are sent without credentials.
   ///
-  /// Throws a [FormatException] if [rawValue] is given but is not a JWT in the compact form or its
-  /// 'user_id' or 'exp' claim has the wrong type, and an [ArgumentError] if its 'user_id' claim is not
-  /// [User.anonymousUserId].
+  /// Throws a [FormatException] if [rawValue] is given but is not a JWT in the compact form, its
+  /// 'user_id' claim is missing or empty, or its 'user_id' or 'exp' claim is malformed, and an
+  /// [ArgumentError] if its 'user_id' claim names a user other than [User.anonymousUserId].
   factory UserToken.anonymous({String rawValue = ''}) {
     DateTime? expiresAt;
     if (rawValue.isNotEmpty) {
       final jwt = StreamJwt.parse(rawValue);
       expiresAt = jwt.expiresAt;
       final userId = jwt.userId;
+      if (userId == null || userId.isEmpty) {
+        throw const FormatException('The "user_id" claim is missing or empty');
+      }
       if (userId != User.anonymousUserId) {
         throw ArgumentError.value(
           userId,

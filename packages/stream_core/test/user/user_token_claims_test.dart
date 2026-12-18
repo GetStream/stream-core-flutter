@@ -37,7 +37,7 @@ void main() {
   });
 
   test('refuses a token whose user id is null', () {
-    expect(() => UserToken(encodeTestJwt({'user_id': null})), throwsFormatException);
+    _expectRefused({'user_id': null}, 'The "user_id" claim is missing or empty');
   });
 
   test('refuses a user id that is a fractional number', () {
