@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stream_core_flutter/core.dart';
+
+void main() {
+  testWidgets('StreamInlineLink draws the label', (tester) async {
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
+
+    expect(find.text('See all'), findsOneWidget);
+  });
+
+  testWidgets('StreamInlineLink calls onPressed when tapped', (tester) async {
+    var pressed = 0;
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () => pressed++)));
+
+    await tester.tap(find.text('See all'));
+
+    expect(pressed, 1);
+  });
+
+  testWidgets('StreamInlineLink calls onPressed when activated with the keyboard', (tester) async {
+    var pressed = 0;
+    final focusNode = FocusNode();
+    addTearDown(focusNode.dispose);
+    await tester.pumpWidget(
+      _wrap(StreamInlineLink(label: const Text('See all'), focusNode: focusNode, onPressed: () => pressed++)),
+    );
+
+    focusNode.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+    expect(pressed, 1);
+  });
+
+  testWidgets('StreamInlineLink is a link for screen readers', (tester) async {
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
+
+    expect(
+      tester.semantics.find(find.text('See all')),
+      isSemantics(label: 'See all', isLink: true, isEnabled: true, hasTapAction: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('StreamInlineLink is disabled without onPressed', (tester) async {
+    final handle = tester.ensureSemantics();
+
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'))));
+
+    expect(
+      tester.semantics.find(find.text('See all')),
+      isSemantics(label: 'See all', isLink: true, isEnabled: false, hasTapAction: false),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('StreamInlineLink draws the label in the link color', (tester) async {
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
+
+    expect(_labelStyle(tester).color, _colorSchemeOf(tester).textLink);
+  });
+
+  testWidgets('StreamInlineLink draws a disabled label in the disabled color', (tester) async {
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'))));
+
+    expect(_labelStyle(tester).color, _colorSchemeOf(tester).textDisabled);
+  });
+
+  testWidgets('StreamInlineLink underlines the label while pressed', (tester) async {
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
+
+    final gesture = await tester.startGesture(tester.getCenter(find.text('See all')));
+    addTearDown(gesture.up);
+    await tester.pump();
+
+    expect(_labelStyle(tester).decoration, TextDecoration.underline);
+  });
+
+  testWidgets('StreamInlineLink uses the text style of its theme', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        StreamInlineLinkTheme(
+          data: const StreamInlineLinkThemeData(textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 20))),
+          child: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
+        ),
+      ),
+    );
+
+    expect(_labelStyle(tester).fontSize, 20);
+  });
+
+  testWidgets('StreamComponentFactory replaces the default inline link', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        StreamComponentFactory(
+          builders: StreamComponentBuilders(inlineLink: (context, props) => const Text('custom')),
+          child: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
+        ),
+      ),
+    );
+
+    expect(find.text('custom'), findsOneWidget);
+    expect(find.byType(DefaultStreamInlineLink), findsNothing);
+  });
+}
+
+TextStyle _labelStyle(WidgetTester tester) {
+  return DefaultTextStyle.of(tester.element(find.text('See all'))).style;
+}
+
+StreamColorScheme _colorSchemeOf(WidgetTester tester) {
+  return StreamTheme.of(tester.element(find.byType(StreamInlineLink))).colorScheme;
+}
+
+Widget _wrap(Widget child) {
+  return MaterialApp(
+    theme: ThemeData(extensions: [StreamTheme()]),
+    home: Scaffold(body: Center(child: child)),
+  );
+}

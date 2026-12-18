@@ -54,7 +54,9 @@ mixin _$StreamComponentBuilders {
       emptyState: t < 0.5 ? a.emptyState : b.emptyState,
       errorBadge: t < 0.5 ? a.errorBadge : b.errorBadge,
       fileTypeIcon: t < 0.5 ? a.fileTypeIcon : b.fileTypeIcon,
+      inlineLink: t < 0.5 ? a.inlineLink : b.inlineLink,
       inlineNotification: t < 0.5 ? a.inlineNotification : b.inlineNotification,
+      listSectionHeader: t < 0.5 ? a.listSectionHeader : b.listSectionHeader,
       listTile: t < 0.5 ? a.listTile : b.listTile,
       loadingSpinner: t < 0.5 ? a.loadingSpinner : b.loadingSpinner,
       mediaViewer: t < 0.5 ? a.mediaViewer : b.mediaViewer,
@@ -98,6 +100,7 @@ mixin _$StreamComponentBuilders {
       reactionPicker: t < 0.5 ? a.reactionPicker : b.reactionPicker,
       reactions: t < 0.5 ? a.reactions : b.reactions,
       retryBadge: t < 0.5 ? a.retryBadge : b.retryBadge,
+      searchInput: t < 0.5 ? a.searchInput : b.searchInput,
       selectInput: t < 0.5 ? a.selectInput : b.selectInput,
       sheetHeader: t < 0.5 ? a.sheetHeader : b.sheetHeader,
       skeletonLoading: t < 0.5 ? a.skeletonLoading : b.skeletonLoading,
@@ -146,8 +149,11 @@ mixin _$StreamComponentBuilders {
     Widget Function(BuildContext, StreamEmptyStateProps)? emptyState,
     Widget Function(BuildContext, StreamErrorBadgeProps)? errorBadge,
     Widget Function(BuildContext, StreamFileTypeIconProps)? fileTypeIcon,
+    Widget Function(BuildContext, StreamInlineLinkProps)? inlineLink,
     Widget Function(BuildContext, StreamInlineNotificationProps)?
     inlineNotification,
+    Widget Function(BuildContext, StreamListSectionHeaderProps)?
+    listSectionHeader,
     Widget Function(BuildContext, StreamListTileProps)? listTile,
     Widget Function(BuildContext, StreamLoadingSpinnerProps)? loadingSpinner,
     Widget Function(BuildContext, StreamMediaViewerProps)? mediaViewer,
@@ -193,6 +199,7 @@ mixin _$StreamComponentBuilders {
     Widget Function(BuildContext, StreamReactionPickerProps)? reactionPicker,
     Widget Function(BuildContext, StreamReactionsProps)? reactions,
     Widget Function(BuildContext, StreamRetryBadgeProps)? retryBadge,
+    Widget Function(BuildContext, StreamSearchInputProps)? searchInput,
     Widget Function(BuildContext, StreamSelectInputProps)? selectInput,
     Widget Function(BuildContext, StreamSheetHeaderProps)? sheetHeader,
     Widget Function(BuildContext, StreamSkeletonLoadingProps)? skeletonLoading,
@@ -236,7 +243,9 @@ mixin _$StreamComponentBuilders {
       emptyState: emptyState ?? _this.emptyState,
       errorBadge: errorBadge ?? _this.errorBadge,
       fileTypeIcon: fileTypeIcon ?? _this.fileTypeIcon,
+      inlineLink: inlineLink ?? _this.inlineLink,
       inlineNotification: inlineNotification ?? _this.inlineNotification,
+      listSectionHeader: listSectionHeader ?? _this.listSectionHeader,
       listTile: listTile ?? _this.listTile,
       loadingSpinner: loadingSpinner ?? _this.loadingSpinner,
       mediaViewer: mediaViewer ?? _this.mediaViewer,
@@ -276,6 +285,7 @@ mixin _$StreamComponentBuilders {
       reactionPicker: reactionPicker ?? _this.reactionPicker,
       reactions: reactions ?? _this.reactions,
       retryBadge: retryBadge ?? _this.retryBadge,
+      searchInput: searchInput ?? _this.searchInput,
       selectInput: selectInput ?? _this.selectInput,
       sheetHeader: sheetHeader ?? _this.sheetHeader,
       skeletonLoading: skeletonLoading ?? _this.skeletonLoading,
@@ -327,7 +337,9 @@ mixin _$StreamComponentBuilders {
       emptyState: other.emptyState,
       errorBadge: other.errorBadge,
       fileTypeIcon: other.fileTypeIcon,
+      inlineLink: other.inlineLink,
       inlineNotification: other.inlineNotification,
+      listSectionHeader: other.listSectionHeader,
       listTile: other.listTile,
       loadingSpinner: other.loadingSpinner,
       mediaViewer: other.mediaViewer,
@@ -358,6 +370,7 @@ mixin _$StreamComponentBuilders {
       reactionPicker: other.reactionPicker,
       reactions: other.reactions,
       retryBadge: other.retryBadge,
+      searchInput: other.searchInput,
       selectInput: other.selectInput,
       sheetHeader: other.sheetHeader,
       skeletonLoading: other.skeletonLoading,
@@ -410,7 +423,9 @@ mixin _$StreamComponentBuilders {
         _other.emptyState == _this.emptyState &&
         _other.errorBadge == _this.errorBadge &&
         _other.fileTypeIcon == _this.fileTypeIcon &&
+        _other.inlineLink == _this.inlineLink &&
         _other.inlineNotification == _this.inlineNotification &&
+        _other.listSectionHeader == _this.listSectionHeader &&
         _other.listTile == _this.listTile &&
         _other.loadingSpinner == _this.loadingSpinner &&
         _other.mediaViewer == _this.mediaViewer &&
@@ -444,6 +459,7 @@ mixin _$StreamComponentBuilders {
         _other.reactionPicker == _this.reactionPicker &&
         _other.reactions == _this.reactions &&
         _other.retryBadge == _this.retryBadge &&
+        _other.searchInput == _this.searchInput &&
         _other.selectInput == _this.selectInput &&
         _other.sheetHeader == _this.sheetHeader &&
         _other.skeletonLoading == _this.skeletonLoading &&
@@ -488,7 +504,9 @@ mixin _$StreamComponentBuilders {
       _this.emptyState,
       _this.errorBadge,
       _this.fileTypeIcon,
+      _this.inlineLink,
       _this.inlineNotification,
+      _this.listSectionHeader,
       _this.listTile,
       _this.loadingSpinner,
       _this.mediaViewer,
@@ -516,6 +534,7 @@ mixin _$StreamComponentBuilders {
       _this.reactionPicker,
       _this.reactions,
       _this.retryBadge,
+      _this.searchInput,
       _this.selectInput,
       _this.sheetHeader,
       _this.skeletonLoading,

@@ -20,8 +20,10 @@ import 'components/stream_emoji_button_theme.dart';
 import 'components/stream_emoji_chip_theme.dart';
 import 'components/stream_empty_state_theme.dart';
 import 'components/stream_error_badge_theme.dart';
+import 'components/stream_inline_link_theme.dart';
 import 'components/stream_inline_notification_theme.dart';
 import 'components/stream_jump_to_unread_button_theme.dart';
+import 'components/stream_list_section_header_theme.dart';
 import 'components/stream_list_tile_theme.dart';
 import 'components/stream_media_viewer_theme.dart';
 import 'components/stream_message_composer_attachment_theme.dart';
@@ -41,6 +43,7 @@ import 'components/stream_progress_bar_theme.dart';
 import 'components/stream_radio_button_theme.dart';
 import 'components/stream_reaction_picker_theme.dart';
 import 'components/stream_reactions_theme.dart';
+import 'components/stream_search_input_theme.dart';
 import 'components/stream_select_input_theme.dart';
 import 'components/stream_sheet_header_theme.dart';
 import 'components/stream_sheet_theme.dart';
@@ -174,11 +177,17 @@ extension StreamThemeExtension on BuildContext {
   /// Returns the [StreamErrorBadgeThemeData] from the nearest ancestor.
   StreamErrorBadgeThemeData get streamErrorBadgeTheme => StreamErrorBadgeTheme.of(this);
 
+  /// Returns the [StreamInlineLinkThemeData] from the nearest ancestor.
+  StreamInlineLinkThemeData get streamInlineLinkTheme => StreamInlineLinkTheme.of(this);
+
   /// Returns the [StreamInlineNotificationThemeData] from the nearest ancestor.
   StreamInlineNotificationThemeData get streamInlineNotificationTheme => StreamInlineNotificationTheme.of(this);
 
   /// Returns the [StreamJumpToUnreadButtonThemeData] from the nearest ancestor.
   StreamJumpToUnreadButtonThemeData get streamJumpToUnreadButtonTheme => StreamJumpToUnreadButtonTheme.of(this);
+
+  /// Returns the [StreamListSectionHeaderThemeData] from the nearest ancestor.
+  StreamListSectionHeaderThemeData get streamListSectionHeaderTheme => StreamListSectionHeaderTheme.of(this);
 
   /// Returns the [StreamListTileThemeData] from the nearest ancestor.
   StreamListTileThemeData get streamListTileTheme => StreamListTileTheme.of(this);
@@ -246,6 +255,9 @@ extension StreamThemeExtension on BuildContext {
 
   /// Returns the [StreamReactionsThemeData] from the nearest ancestor.
   StreamReactionsThemeData get streamReactionsTheme => StreamReactionsTheme.of(this);
+
+  /// Returns the [StreamSearchInputThemeData] from the nearest ancestor.
+  StreamSearchInputThemeData get streamSearchInputTheme => StreamSearchInputTheme.of(this);
 
   /// Returns the [StreamSelectInputThemeData] from the nearest ancestor.
   StreamSelectInputThemeData get streamSelectInputTheme => StreamSelectInputTheme.of(this);

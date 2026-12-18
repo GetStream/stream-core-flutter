@@ -42,8 +42,10 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
     StreamEmojiChipThemeData? emojiChipTheme,
     StreamEmptyStateThemeData? emptyStateTheme,
     StreamErrorBadgeThemeData? errorBadgeTheme,
+    StreamInlineLinkThemeData? inlineLinkTheme,
     StreamInlineNotificationThemeData? inlineNotificationTheme,
     StreamJumpToUnreadButtonThemeData? jumpToUnreadButtonTheme,
+    StreamListSectionHeaderThemeData? listSectionHeaderTheme,
     StreamListTileThemeData? listTileTheme,
     StreamMediaViewerThemeData? mediaViewerTheme,
     StreamMessageComposerAttachmentThemeData? messageComposerAttachmentTheme,
@@ -70,6 +72,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
     StreamRadioButtonThemeData? radioButtonTheme,
     StreamReactionPickerThemeData? reactionPickerTheme,
     StreamReactionsThemeData? reactionsTheme,
+    StreamSearchInputThemeData? searchInputTheme,
     StreamSelectInputThemeData? selectInputTheme,
     StreamSheetHeaderThemeData? sheetHeaderTheme,
     StreamSheetThemeData? sheetTheme,
@@ -119,10 +122,13 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       emojiChipTheme: emojiChipTheme ?? _this.emojiChipTheme,
       emptyStateTheme: emptyStateTheme ?? _this.emptyStateTheme,
       errorBadgeTheme: errorBadgeTheme ?? _this.errorBadgeTheme,
+      inlineLinkTheme: inlineLinkTheme ?? _this.inlineLinkTheme,
       inlineNotificationTheme:
           inlineNotificationTheme ?? _this.inlineNotificationTheme,
       jumpToUnreadButtonTheme:
           jumpToUnreadButtonTheme ?? _this.jumpToUnreadButtonTheme,
+      listSectionHeaderTheme:
+          listSectionHeaderTheme ?? _this.listSectionHeaderTheme,
       listTileTheme: listTileTheme ?? _this.listTileTheme,
       mediaViewerTheme: mediaViewerTheme ?? _this.mediaViewerTheme,
       messageComposerAttachmentTheme:
@@ -158,6 +164,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       radioButtonTheme: radioButtonTheme ?? _this.radioButtonTheme,
       reactionPickerTheme: reactionPickerTheme ?? _this.reactionPickerTheme,
       reactionsTheme: reactionsTheme ?? _this.reactionsTheme,
+      searchInputTheme: searchInputTheme ?? _this.searchInputTheme,
       selectInputTheme: selectInputTheme ?? _this.selectInputTheme,
       sheetHeaderTheme: sheetHeaderTheme ?? _this.sheetHeaderTheme,
       sheetTheme: sheetTheme ?? _this.sheetTheme,
@@ -294,6 +301,11 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         other.errorBadgeTheme,
         t,
       )!,
+      inlineLinkTheme: StreamInlineLinkThemeData.lerp(
+        _this.inlineLinkTheme,
+        other.inlineLinkTheme,
+        t,
+      )!,
       inlineNotificationTheme: StreamInlineNotificationThemeData.lerp(
         _this.inlineNotificationTheme,
         other.inlineNotificationTheme,
@@ -302,6 +314,11 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       jumpToUnreadButtonTheme: StreamJumpToUnreadButtonThemeData.lerp(
         _this.jumpToUnreadButtonTheme,
         other.jumpToUnreadButtonTheme,
+        t,
+      )!,
+      listSectionHeaderTheme: StreamListSectionHeaderThemeData.lerp(
+        _this.listSectionHeaderTheme,
+        other.listSectionHeaderTheme,
         t,
       )!,
       listTileTheme: StreamListTileThemeData.lerp(
@@ -411,6 +428,11 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         other.reactionsTheme,
         t,
       )!,
+      searchInputTheme: StreamSearchInputThemeData.lerp(
+        _this.searchInputTheme,
+        other.searchInputTheme,
+        t,
+      )!,
       selectInputTheme: StreamSelectInputThemeData.lerp(
         _this.selectInputTheme,
         other.selectInputTheme,
@@ -507,8 +529,10 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _other.emojiChipTheme == _this.emojiChipTheme &&
         _other.emptyStateTheme == _this.emptyStateTheme &&
         _other.errorBadgeTheme == _this.errorBadgeTheme &&
+        _other.inlineLinkTheme == _this.inlineLinkTheme &&
         _other.inlineNotificationTheme == _this.inlineNotificationTheme &&
         _other.jumpToUnreadButtonTheme == _this.jumpToUnreadButtonTheme &&
+        _other.listSectionHeaderTheme == _this.listSectionHeaderTheme &&
         _other.listTileTheme == _this.listTileTheme &&
         _other.mediaViewerTheme == _this.mediaViewerTheme &&
         _other.messageComposerAttachmentTheme ==
@@ -536,6 +560,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
         _other.radioButtonTheme == _this.radioButtonTheme &&
         _other.reactionPickerTheme == _this.reactionPickerTheme &&
         _other.reactionsTheme == _this.reactionsTheme &&
+        _other.searchInputTheme == _this.searchInputTheme &&
         _other.selectInputTheme == _this.selectInputTheme &&
         _other.sheetHeaderTheme == _this.sheetHeaderTheme &&
         _other.sheetTheme == _this.sheetTheme &&
@@ -584,8 +609,10 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       _this.emojiChipTheme,
       _this.emptyStateTheme,
       _this.errorBadgeTheme,
+      _this.inlineLinkTheme,
       _this.inlineNotificationTheme,
       _this.jumpToUnreadButtonTheme,
+      _this.listSectionHeaderTheme,
       _this.listTileTheme,
       _this.mediaViewerTheme,
       _this.messageComposerAttachmentTheme,
@@ -606,6 +633,7 @@ mixin _$StreamTheme on ThemeExtension<StreamTheme> {
       _this.radioButtonTheme,
       _this.reactionPickerTheme,
       _this.reactionsTheme,
+      _this.searchInputTheme,
       _this.selectInputTheme,
       _this.sheetHeaderTheme,
       _this.sheetTheme,

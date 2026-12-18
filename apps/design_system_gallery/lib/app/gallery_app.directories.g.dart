@@ -43,6 +43,8 @@ import 'package:design_system_gallery/components/buttons/split_button.dart'
     as _design_system_gallery_components_buttons_split_button;
 import 'package:design_system_gallery/components/buttons/stream_emoji_button.dart'
     as _design_system_gallery_components_buttons_stream_emoji_button;
+import 'package:design_system_gallery/components/buttons/stream_inline_link.dart'
+    as _design_system_gallery_components_buttons_stream_inline_link;
 import 'package:design_system_gallery/components/buttons/stream_jump_to_unread_button.dart'
     as _design_system_gallery_components_buttons_stream_jump_to_unread_button;
 import 'package:design_system_gallery/components/common/stream_checkbox.dart'
@@ -59,6 +61,8 @@ import 'package:design_system_gallery/components/common/stream_network_image.dar
     as _design_system_gallery_components_common_stream_network_image;
 import 'package:design_system_gallery/components/common/stream_progress_bar.dart'
     as _design_system_gallery_components_common_stream_progress_bar;
+import 'package:design_system_gallery/components/common/stream_search_input.dart'
+    as _design_system_gallery_components_common_stream_search_input;
 import 'package:design_system_gallery/components/common/stream_select_input.dart'
     as _design_system_gallery_components_common_stream_select_input;
 import 'package:design_system_gallery/components/common/stream_skeleton_loading.dart'
@@ -141,6 +145,8 @@ import 'package:design_system_gallery/components/sheet/stream_sheet.dart'
     as _design_system_gallery_components_sheet_stream_sheet;
 import 'package:design_system_gallery/components/snackbar/stream_snackbar.dart'
     as _design_system_gallery_components_snackbar_stream_snackbar;
+import 'package:design_system_gallery/components/tiles/stream_list_section_header.dart'
+    as _design_system_gallery_components_tiles_stream_list_section_header;
 import 'package:design_system_gallery/components/tiles/stream_list_tile.dart'
     as _design_system_gallery_components_tiles_stream_list_tile;
 import 'package:design_system_gallery/components/toolbar/stream_app_bar.dart'
@@ -551,6 +557,17 @@ final directories = <_widgetbook.WidgetbookNode>[
             ],
           ),
           _widgetbook.WidgetbookComponent(
+            name: 'StreamInlineLink',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Playground',
+                builder:
+                    _design_system_gallery_components_buttons_stream_inline_link
+                        .buildStreamInlineLinkPlayground,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
             name: 'StreamJumpToUnreadButton',
             useCases: [
               _widgetbook.WidgetbookUseCase(
@@ -701,6 +718,17 @@ final directories = <_widgetbook.WidgetbookNode>[
                 builder:
                     _design_system_gallery_components_common_stream_progress_bar
                         .buildStreamProgressBarShowcase,
+              ),
+            ],
+          ),
+          _widgetbook.WidgetbookComponent(
+            name: 'StreamSearchInput',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Playground',
+                builder:
+                    _design_system_gallery_components_common_stream_search_input
+                        .buildStreamSearchInputPlayground,
               ),
             ],
           ),
@@ -1452,6 +1480,17 @@ final directories = <_widgetbook.WidgetbookNode>[
       _widgetbook.WidgetbookFolder(
         name: 'Tiles',
         children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'StreamListSectionHeader',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Playground',
+                builder:
+                    _design_system_gallery_components_tiles_stream_list_section_header
+                        .buildStreamListSectionHeaderPlayground,
+              ),
+            ],
+          ),
           _widgetbook.WidgetbookComponent(
             name: 'StreamListTile',
             useCases: [
