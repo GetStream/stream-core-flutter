@@ -103,6 +103,26 @@ void main() {
     expect(tester.getSize(find.byType(StreamSearchInput)).height, emptyHeight);
   });
 
+  testWidgets('StreamSearchInput puts the clear button at the end edge over a custom end padding', (tester) async {
+    final controller = TextEditingController(text: 'mateo');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 284,
+          child: StreamSearchInput(
+            controller: controller,
+            style: const StreamTextInputStyle(contentPadding: EdgeInsets.symmetric(horizontal: 24)),
+          ),
+        ),
+      ),
+    );
+
+    final field = tester.getRect(find.byType(StreamSearchInput));
+    final clearButton = tester.getRect(find.byType(StreamButton));
+    expect(clearButton.right, field.right);
+  });
+
   testWidgets('StreamSearchInput uses the style of its theme', (tester) async {
     const fillColor = Color(0xFF123456);
     await tester.pumpWidget(

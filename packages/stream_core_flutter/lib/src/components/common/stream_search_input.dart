@@ -187,8 +187,8 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
   @override
   Widget build(BuildContext context) {
     final icons = context.streamIcons;
-    final spacing = context.streamSpacing;
     final localizations = MaterialLocalizations.of(context);
+    final textDirection = Directionality.of(context);
 
     final theme = context.streamSearchInputTheme;
     final defaults = _StreamSearchInputThemeDefaults(context);
@@ -201,12 +201,11 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
       builder: (context, _) {
         final showsClear = canClear && _effectiveController.text.isNotEmpty;
 
-        // Without the clear button, the text needs room after it too, unless
-        // the padding was overridden.
-        final hasCustomPadding = theme.style?.contentPadding != null || props.style?.contentPadding != null;
-        final style = switch (showsClear || hasCustomPadding) {
-          true => effectiveStyle,
-          false => effectiveStyle.copyWith(contentPadding: .symmetric(horizontal: spacing.md)),
+        // The clear button takes the place of the end padding, so it sits
+        // flush with the edge.
+        final style = switch ((showsClear, effectiveStyle.contentPadding)) {
+          (true, final padding?) => effectiveStyle.copyWith(contentPadding: _withoutEnd(padding, textDirection)),
+          _ => effectiveStyle,
         };
 
         return StreamTextInput(
@@ -245,6 +244,16 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
   }
 }
 
+// Drops the end side of the padding: the right in left-to-right, the left in
+// right-to-left.
+EdgeInsets _withoutEnd(EdgeInsetsGeometry padding, TextDirection textDirection) {
+  final resolved = padding.resolve(textDirection);
+  return switch (textDirection) {
+    .ltr => resolved.copyWith(right: 0),
+    .rtl => resolved.copyWith(left: 0),
+  };
+}
+
 // Default theme values for [StreamSearchInput].
 class _StreamSearchInputThemeDefaults extends StreamSearchInputThemeData {
   _StreamSearchInputThemeDefaults(this._context);
@@ -257,7 +266,7 @@ class _StreamSearchInputThemeDefaults extends StreamSearchInputThemeData {
   @override
   StreamTextInputStyle get style => StreamTextInputStyle(
     borderRadius: .all(_radius.max),
-    contentPadding: .directional(start: _spacing.md),
+    contentPadding: .symmetric(horizontal: _spacing.md),
     constraints: BoxConstraints(minHeight: StreamButtonSize.large.value),
   );
 }
