@@ -13,8 +13,8 @@ import 'stream_text_input.dart';
 
 /// A text field for typing a search.
 ///
-/// Shows a search icon before the text and, while there is text it can change, a button after it that clears it.
-/// Without a `controller`, the input keeps its own text.
+/// Shows a search icon before the text and, while the text is editable and not empty, a button after it that clears
+/// it. Without a `controller`, the input keeps its own text.
 ///
 /// {@tool snippet}
 ///
@@ -47,7 +47,6 @@ class StreamSearchInput extends StatelessWidget {
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onSubmitted,
     GestureTapCallback? onTap,
-    VoidCallback? onClear,
     StreamTextInputStyle? style,
   }) : props = .new(
          controller: controller,
@@ -61,7 +60,6 @@ class StreamSearchInput extends StatelessWidget {
          onChanged: onChanged,
          onSubmitted: onSubmitted,
          onTap: onTap,
-         onClear: onClear,
          style: style,
        );
 
@@ -100,7 +98,6 @@ final class StreamSearchInputProps {
     this.onChanged,
     this.onSubmitted,
     this.onTap,
-    this.onClear,
     this.style,
   });
 
@@ -148,9 +145,6 @@ final class StreamSearchInputProps {
   /// Called when the user taps the text field.
   final GestureTapCallback? onTap;
 
-  /// Called after the clear button cleared the text.
-  final VoidCallback? onClear;
-
   /// Overrides for the look of this input, merged over the theme.
   final StreamTextInputStyle? style;
 }
@@ -176,6 +170,11 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
   TextEditingController? _controller;
   FocusNode? _focusNode;
 
+  static final _clearButtonSize = StreamButtonSize.large.value;
+
+  // The clear button overlaps the field's default 1px border.
+  static const _borderWidth = 1.0;
+
   StreamSearchInputProps get props => widget.props;
 
   TextEditingController get _effectiveController => props.controller ?? (_controller ??= TextEditingController());
@@ -187,7 +186,6 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
     // The clear button goes away with the text, so the field takes its focus.
     _effectiveFocusNode.requestFocus();
     props.onChanged?.call('');
-    props.onClear?.call();
   }
 
   @override
@@ -231,7 +229,6 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
           hintText: props.hintText ?? localizations.searchFieldLabel,
           inputFormatters: props.inputFormatters,
           textInputAction: props.textInputAction,
-          keyboardType: TextInputType.text,
           textCapitalization: .none,
           onChanged: props.onChanged,
           onSubmitted: props.onSubmitted,
@@ -239,14 +236,25 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
           style: style,
           leading: Icon(icons.search),
           trailing: switch (showsClear) {
-            true => StreamButton.icon(
-              icon: Icon(icons.xCircle),
-              style: .secondary,
-              type: .ghost,
-              // Fits inside the field's border, so showing it keeps the field's height.
-              themeStyle: const StreamButtonThemeStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              tooltip: localizations.clearButtonTooltip,
-              onPressed: _clear,
+            // Overlaps the field's border so the button sits flush with the
+            // field's edge without making the field taller.
+            true => SizedBox(
+              width: _clearButtonSize - _borderWidth,
+              height: _clearButtonSize - 2 * _borderWidth,
+              child: OverflowBox(
+                alignment: AlignmentDirectional.centerStart,
+                maxWidth: _clearButtonSize,
+                maxHeight: _clearButtonSize,
+                child: StreamButton.icon(
+                  icon: Icon(icons.xCircle),
+                  style: .secondary,
+                  type: .ghost,
+                  size: .large,
+                  themeStyle: const StreamButtonThemeStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  tooltip: localizations.clearButtonTooltip,
+                  onPressed: _clear,
+                ),
+              ),
             ),
             false => null,
           },
@@ -269,6 +277,6 @@ class _StreamSearchInputThemeDefaults extends StreamSearchInputThemeData {
   StreamTextInputStyle get style => StreamTextInputStyle(
     borderRadius: BorderRadius.all(_radius.max),
     contentPadding: EdgeInsetsDirectional.only(start: _spacing.md),
-    constraints: const BoxConstraints(minHeight: 48),
+    constraints: BoxConstraints(minHeight: StreamButtonSize.large.value),
   );
 }

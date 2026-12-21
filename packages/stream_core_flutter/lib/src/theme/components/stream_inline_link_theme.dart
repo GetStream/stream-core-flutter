@@ -74,9 +74,9 @@ class StreamInlineLinkThemeData with _$StreamInlineLinkThemeData {
 
   /// The text style of the label in each state, merged over the default.
   ///
-  /// Defaults to [StreamTextTheme.captionLinkEmphasis] in [StreamColorScheme.textLink], and in
-  /// [StreamColorScheme.textDisabled] while disabled. A style that sets only some properties, such as a color, keeps
-  /// the default for the rest.
+  /// Defaults to [StreamTextTheme.captionLinkEmphasis] in [StreamColorScheme.textLink], underlined while hovered,
+  /// focused or pressed, and in [StreamColorScheme.textDisabled] while disabled. A style that sets only some
+  /// properties, such as a color, keeps the default for the rest.
   final WidgetStateProperty<TextStyle?>? textStyle;
 
   /// Linearly interpolate between two [StreamInlineLinkThemeData] objects.

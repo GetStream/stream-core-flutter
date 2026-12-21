@@ -47,17 +47,6 @@ void main() {
     expect(controller.text, isEmpty);
   });
 
-  testWidgets('StreamSearchInput calls onClear after clearing the text', (tester) async {
-    var cleared = 0;
-    final controller = TextEditingController(text: 'mateo');
-    addTearDown(controller.dispose);
-    await tester.pumpWidget(_wrap(StreamSearchInput(controller: controller, onClear: () => cleared++)));
-
-    await tester.tap(find.byIcon(_iconsOf(tester).xCircle));
-
-    expect(cleared, 1);
-  });
-
   testWidgets('StreamSearchInput reports the cleared text to onChanged', (tester) async {
     final changes = <String>[];
     final controller = TextEditingController(text: 'mateo');
