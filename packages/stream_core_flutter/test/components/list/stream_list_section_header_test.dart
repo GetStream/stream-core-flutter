@@ -49,7 +49,7 @@ void main() {
     expect(box.color, color);
   });
 
-  testWidgets('StreamListSectionHeader is drawn by the component factory when it has a builder', (tester) async {
+  testWidgets('StreamComponentFactory replaces the default list section header', (tester) async {
     await tester.pumpWidget(
       _wrap(
         StreamComponentFactory(

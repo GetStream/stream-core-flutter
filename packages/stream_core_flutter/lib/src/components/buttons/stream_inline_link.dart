@@ -192,18 +192,19 @@ class _StreamInlineLinkThemeDefaults extends StreamInlineLinkThemeData {
   late final StreamTextTheme _textTheme = _context.streamTextTheme;
 
   @override
-  WidgetStateProperty<TextStyle?> get textStyle => .resolveWith((states) {
-    final base = _textTheme.captionLinkEmphasis;
-    if (states.contains(WidgetState.disabled)) return base.copyWith(color: _colorScheme.textDisabled);
-
-    final highlighted =
-        states.contains(WidgetState.hovered) ||
-        states.contains(WidgetState.focused) ||
-        states.contains(WidgetState.pressed);
-    return base.copyWith(
+  WidgetStateProperty<TextStyle?> get textStyle {
+    final link = _textTheme.captionLinkEmphasis.copyWith(
       color: _colorScheme.textLink,
-      decoration: highlighted ? TextDecoration.underline : TextDecoration.none,
+      decoration: TextDecoration.none,
       decorationColor: _colorScheme.textLink,
     );
-  });
+
+    return WidgetStateProperty.fromMap({
+      WidgetState.disabled: link.copyWith(color: _colorScheme.textDisabled),
+      WidgetState.hovered | WidgetState.focused | WidgetState.pressed: link.copyWith(
+        decoration: TextDecoration.underline,
+      ),
+      WidgetState.any: link,
+    });
+  }
 }

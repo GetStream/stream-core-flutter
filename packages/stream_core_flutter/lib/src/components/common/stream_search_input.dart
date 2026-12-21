@@ -167,13 +167,13 @@ class DefaultStreamSearchInput extends StatefulWidget {
 }
 
 class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
-  TextEditingController? _controller;
-  FocusNode? _focusNode;
-
   static final _clearButtonSize = StreamButtonSize.large.value;
 
   // The clear button overlaps the field's default 1px border.
   static const _borderWidth = 1.0;
+
+  TextEditingController? _controller;
+  FocusNode? _focusNode;
 
   StreamSearchInputProps get props => widget.props;
 

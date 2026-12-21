@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,6 +79,40 @@ void main() {
     await tester.pump();
 
     expect(_labelStyle(tester).decoration, TextDecoration.underline);
+  });
+
+  testWidgets('StreamInlineLink underlines the label while hovered', (tester) async {
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
+
+    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('See all')));
+    await tester.pump();
+
+    expect(_labelStyle(tester).decoration, TextDecoration.underline);
+  });
+
+  testWidgets('StreamInlineLink underlines the label while focused', (tester) async {
+    final focusNode = FocusNode();
+    addTearDown(focusNode.dispose);
+    await tester.pumpWidget(
+      _wrap(StreamInlineLink(label: const Text('See all'), focusNode: focusNode, onPressed: () {})),
+    );
+
+    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+    focusNode.requestFocus();
+    await tester.pump();
+
+    expect(_labelStyle(tester).decoration, TextDecoration.underline);
+  });
+
+  testWidgets('StreamInlineLink does not underline the label at rest', (tester) async {
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
+
+    expect(_labelStyle(tester).decoration, TextDecoration.none);
   });
 
   testWidgets('StreamInlineLink uses the text style of its theme', (tester) async {
