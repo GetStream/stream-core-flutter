@@ -158,13 +158,13 @@ void main() {
     expect(_labelStyle(tester).fontSize, 20);
   });
 
-  testWidgets('StreamInlineLink uses the foreground color of its theme', (tester) async {
+  testWidgets('StreamInlineLink uses the text color of its theme', (tester) async {
     const purple = Color(0xFF7A00E6);
     await tester.pumpWidget(
       _wrap(
         StreamInlineLinkTheme(
           data: const StreamInlineLinkThemeData(
-            style: StreamInlineLinkStyle(foregroundColor: WidgetStatePropertyAll(purple)),
+            style: StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(color: purple))),
           ),
           child: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
         ),
@@ -181,11 +181,11 @@ void main() {
       _wrap(
         StreamInlineLinkTheme(
           data: const StreamInlineLinkThemeData(
-            style: StreamInlineLinkStyle(foregroundColor: WidgetStatePropertyAll(purple)),
+            style: StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(color: purple))),
           ),
           child: StreamInlineLink(
             label: const Text('See all'),
-            style: const StreamInlineLinkStyle(foregroundColor: WidgetStatePropertyAll(orange)),
+            style: const StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(color: orange))),
             onPressed: () {},
           ),
         ),
@@ -211,7 +211,7 @@ void main() {
     expect(_labelStyle(tester).color, _colorSchemeOf(tester).textLink);
   });
 
-  testWidgets('StreamInlineLink takes the label color from foregroundColor, not from the text style', (tester) async {
+  testWidgets('StreamInlineLink keeps the default size when its style sets only a color', (tester) async {
     await tester.pumpWidget(
       _wrap(
         StreamInlineLink(
@@ -222,7 +222,8 @@ void main() {
       ),
     );
 
-    expect(_labelStyle(tester).color, _colorSchemeOf(tester).textLink);
+    final textTheme = StreamTheme.of(tester.element(find.byType(StreamInlineLink))).textTheme;
+    expect(_labelStyle(tester).fontSize, textTheme.captionLinkEmphasis.fontSize);
   });
 
   testWidgets('StreamComponentFactory replaces the default inline link', (tester) async {

@@ -29,11 +29,11 @@ Widget buildStreamInlineLinkPlayground(BuildContext context) {
   );
 
   final linkColor = context.knobs.object.dropdown<_LinkColor>(
-    label: 'Foreground Color',
+    label: 'Text Color',
     options: _LinkColor.values,
     initialOption: _LinkColor.standard,
     labelBuilder: (option) => option.label,
-    description: 'Overrides foregroundColor in the style, which colors the text and its underline.',
+    description: 'Sets the color of the text style, which the underline takes too.',
   );
 
   final linkTextStyle = context.knobs.object.dropdown<_LinkTextStyle>(
@@ -41,18 +41,17 @@ Widget buildStreamInlineLinkPlayground(BuildContext context) {
     options: _LinkTextStyle.values,
     initialOption: _LinkTextStyle.standard,
     labelBuilder: (option) => option.label,
-    description: 'Overrides textStyle in the style, underlined while hovered, focused or pressed.',
+    description: 'Merges a text style over the default, which still underlines while hovered, focused or pressed.',
   );
 
-  final foregroundColor = linkColor.resolve(colorScheme);
+  final color = linkColor.resolve(colorScheme);
   final textStyle = linkTextStyle.resolve(textTheme);
 
   return Center(
     child: StreamInlineLink(
       label: Text(label),
       style: StreamInlineLinkStyle(
-        foregroundColor: foregroundColor == null ? null : _greyedOutWhileDisabled(foregroundColor, colorScheme),
-        textStyle: textStyle == null ? null : _underlinedWhileActive(textStyle),
+        textStyle: _linkTextStyle(textStyle: textStyle, color: color),
       ),
       onPressed: enabled ? () => _showTapped(context, label) : null,
     ),
@@ -93,21 +92,13 @@ enum _LinkTextStyle {
   };
 }
 
-// Keeps the disabled color, which a style replacing the default color would lose.
-WidgetStateProperty<Color?> _greyedOutWhileDisabled(Color color, StreamColorScheme colorScheme) {
+// Builds a text style to merge over the default. Leaving the color out while
+// disabled keeps the default disabled color.
+WidgetStateProperty<TextStyle?>? _linkTextStyle({TextStyle? textStyle, Color? color}) {
+  if (textStyle == null && color == null) return null;
   return WidgetStateProperty.fromMap({
-    WidgetState.disabled: colorScheme.textDisabled,
-    WidgetState.any: color,
-  });
-}
-
-// Underlines the text while hovered, focused or pressed, as the default style does.
-WidgetStateProperty<TextStyle?> _underlinedWhileActive(TextStyle style) {
-  return WidgetStateProperty.fromMap({
-    WidgetState.hovered | WidgetState.focused | WidgetState.pressed: style.copyWith(
-      decoration: TextDecoration.underline,
-    ),
-    WidgetState.any: style,
+    WidgetState.disabled: textStyle,
+    WidgetState.any: (textStyle ?? const TextStyle()).copyWith(color: color),
   });
 }
 
@@ -159,14 +150,12 @@ Widget buildStreamInlineLinkShowcase(BuildContext context) {
           ),
           _Section(
             label: 'CUSTOM COLOR',
-            caption: 'A style sets foregroundColor, which colors the text and its underline',
+            caption: 'A text style with only a color keeps the rest of the default, underline included',
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: StreamInlineLink(
                 label: const Text('Retry'),
-                style: StreamInlineLinkStyle(
-                  foregroundColor: _greyedOutWhileDisabled(colorScheme.accentError, colorScheme),
-                ),
+                style: StreamInlineLinkStyle(textStyle: _linkTextStyle(color: colorScheme.accentError)),
                 onPressed: () => _showTapped(context, 'Retry'),
               ),
             ),

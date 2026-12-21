@@ -19,7 +19,7 @@ part 'stream_inline_link_theme.g.theme.dart';
 /// StreamInlineLinkTheme(
 ///   data: StreamInlineLinkThemeData(
 ///     style: StreamInlineLinkStyle(
-///       foregroundColor: WidgetStatePropertyAll(Color(0xFF7A00E6)),
+///       textStyle: WidgetStatePropertyAll(TextStyle(color: Color(0xFF7A00E6))),
 ///     ),
 ///   ),
 ///   child: child,
@@ -99,17 +99,13 @@ class StreamInlineLinkThemeData with _$StreamInlineLinkThemeData {
 @immutable
 class StreamInlineLinkStyle with _$StreamInlineLinkStyle {
   /// Creates inline link style properties.
-  const StreamInlineLinkStyle({this.foregroundColor, this.textStyle});
+  const StreamInlineLinkStyle({this.textStyle});
 
-  /// The color of the link text and of its underline.
+  /// The text style of the link, merged over the default.
   ///
-  /// If null, defaults to [StreamColorScheme.textLink], or [StreamColorScheme.textDisabled] when the link is disabled.
-  final WidgetStateProperty<Color?>? foregroundColor;
-
-  /// The text style of the link.
-  ///
-  /// If null, defaults to [StreamTextTheme.captionLinkEmphasis], underlined while hovered, focused or pressed. The
-  /// color of the text and of its underline comes from [foregroundColor].
+  /// Defaults to [StreamTextTheme.captionLinkEmphasis] in [StreamColorScheme.textLink], underlined while hovered,
+  /// focused or pressed, and in [StreamColorScheme.textDisabled] while disabled. A style that sets only some
+  /// properties, such as a color, keeps the default for the rest. The underline takes the text color.
   final WidgetStateProperty<TextStyle?>? textStyle;
 
   /// Linearly interpolate between two [StreamInlineLinkStyle] values.

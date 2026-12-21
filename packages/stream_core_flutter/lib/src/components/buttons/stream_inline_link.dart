@@ -93,7 +93,7 @@ final class StreamInlineLinkProps {
 
   /// The style of this link.
   ///
-  /// Each property falls back to [StreamInlineLinkThemeData.style], and then to the design system default.
+  /// Its text style is merged over [StreamInlineLinkThemeData.style], which is merged over the design system default.
   final StreamInlineLinkStyle? style;
 }
 
@@ -156,11 +156,10 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
       if (_enabled && _pressed) .pressed,
     };
 
-    final effectiveForegroundColor = style?.foregroundColor ?? themeStyle?.foregroundColor ?? defaults.foregroundColor;
-    final effectiveTextStyle = style?.textStyle ?? themeStyle?.textStyle ?? defaults.textStyle;
-
-    final foregroundColor = effectiveForegroundColor.resolve(states);
-    final textStyle = effectiveTextStyle.resolve(states) ?? const TextStyle();
+    final effectiveTextStyle = defaults.textStyle
+        .resolve(states)
+        .merge(themeStyle?.textStyle?.resolve(states))
+        .merge(style?.textStyle?.resolve(states));
 
     return Semantics(
       link: true,
@@ -190,7 +189,7 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
             onTapCancel: _enabled ? () => _setPressed(false) : null,
             excludeFromSemantics: true,
             child: DefaultTextStyle.merge(
-              style: textStyle.copyWith(color: foregroundColor, decorationColor: foregroundColor),
+              style: effectiveTextStyle,
               child: props.label,
             ),
           ),
@@ -210,17 +209,11 @@ class _StreamInlineLinkStyleDefaults extends StreamInlineLinkStyle {
   late final StreamTextTheme _textTheme = _context.streamTextTheme;
 
   @override
-  WidgetStateProperty<Color?> get foregroundColor => .fromMap({
-    WidgetState.disabled: _colorScheme.textDisabled,
-    WidgetState.any: _colorScheme.textLink,
-  });
-
-  @override
-  WidgetStateProperty<TextStyle?> get textStyle {
-    final link = _textTheme.captionLinkEmphasis.copyWith(decoration: .none);
+  WidgetStateProperty<TextStyle> get textStyle {
+    final link = _textTheme.captionLinkEmphasis.copyWith(color: _colorScheme.textLink, decoration: .none);
 
     return .fromMap({
-      WidgetState.disabled: link,
+      WidgetState.disabled: link.copyWith(color: _colorScheme.textDisabled),
       WidgetState.hovered | WidgetState.focused | WidgetState.pressed: link.copyWith(decoration: .underline),
       WidgetState.any: link,
     });

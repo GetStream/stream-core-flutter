@@ -99,12 +99,6 @@ mixin _$StreamInlineLinkStyle {
     }
 
     return StreamInlineLinkStyle(
-      foregroundColor: WidgetStateProperty.lerp<Color?>(
-        a.foregroundColor,
-        b.foregroundColor,
-        t,
-        Color.lerp,
-      ),
       textStyle: WidgetStateProperty.lerp<TextStyle?>(
         a.textStyle,
         b.textStyle,
@@ -114,16 +108,10 @@ mixin _$StreamInlineLinkStyle {
     );
   }
 
-  StreamInlineLinkStyle copyWith({
-    WidgetStateProperty<Color?>? foregroundColor,
-    WidgetStateProperty<TextStyle?>? textStyle,
-  }) {
+  StreamInlineLinkStyle copyWith({WidgetStateProperty<TextStyle?>? textStyle}) {
     final _this = (this as StreamInlineLinkStyle);
 
-    return StreamInlineLinkStyle(
-      foregroundColor: foregroundColor ?? _this.foregroundColor,
-      textStyle: textStyle ?? _this.textStyle,
-    );
+    return StreamInlineLinkStyle(textStyle: textStyle ?? _this.textStyle);
   }
 
   StreamInlineLinkStyle merge(StreamInlineLinkStyle? other) {
@@ -137,10 +125,7 @@ mixin _$StreamInlineLinkStyle {
       return other;
     }
 
-    return copyWith(
-      foregroundColor: other.foregroundColor,
-      textStyle: other.textStyle,
-    );
+    return copyWith(textStyle: other.textStyle);
   }
 
   @override
@@ -156,14 +141,13 @@ mixin _$StreamInlineLinkStyle {
     final _this = (this as StreamInlineLinkStyle);
     final _other = (other as StreamInlineLinkStyle);
 
-    return _other.foregroundColor == _this.foregroundColor &&
-        _other.textStyle == _this.textStyle;
+    return _other.textStyle == _this.textStyle;
   }
 
   @override
   int get hashCode {
     final _this = (this as StreamInlineLinkStyle);
 
-    return Object.hash(runtimeType, _this.foregroundColor, _this.textStyle);
+    return Object.hash(runtimeType, _this.textStyle);
   }
 }
