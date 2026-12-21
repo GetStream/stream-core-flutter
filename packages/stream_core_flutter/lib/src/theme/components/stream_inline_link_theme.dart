@@ -13,12 +13,14 @@ part 'stream_inline_link_theme.g.theme.dart';
 ///
 /// {@tool snippet}
 ///
-/// Use a larger text for the links in a subtree:
+/// Use a different color for the links in a subtree:
 ///
 /// ```dart
 /// StreamInlineLinkTheme(
 ///   data: StreamInlineLinkThemeData(
-///     textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 17)),
+///     style: StreamInlineLinkStyle(
+///       foregroundColor: WidgetStatePropertyAll(Color(0xFF7A00E6)),
+///     ),
 ///   ),
 ///   child: child,
 /// )
@@ -60,24 +62,21 @@ class StreamInlineLinkTheme extends InheritedTheme {
 
 /// Theme data for customizing [StreamInlineLink] widgets.
 ///
-/// A property left null falls back to the design system default.
-///
 /// See also:
 ///
 ///  * [StreamInlineLink], the widget that uses this theme data.
 ///  * [StreamInlineLinkTheme], for overriding the theme in a widget subtree.
+///  * [StreamInlineLinkStyle], for the styling it holds.
 @themeGen
 @immutable
 class StreamInlineLinkThemeData with _$StreamInlineLinkThemeData {
   /// Creates inline link theme data with optional overrides.
-  const StreamInlineLinkThemeData({this.textStyle});
+  const StreamInlineLinkThemeData({this.style});
 
-  /// The text style of the label in each state, merged over the default.
+  /// The visual styling for inline links.
   ///
-  /// Defaults to [StreamTextTheme.captionLinkEmphasis] in [StreamColorScheme.textLink], underlined while hovered,
-  /// focused or pressed, and in [StreamColorScheme.textDisabled] while disabled. A style that sets only some
-  /// properties, such as a color, keeps the default for the rest.
-  final WidgetStateProperty<TextStyle?>? textStyle;
+  /// A link's own [StreamInlineLink] `style` takes precedence over this one.
+  final StreamInlineLinkStyle? style;
 
   /// Linearly interpolate between two [StreamInlineLinkThemeData] objects.
   static StreamInlineLinkThemeData? lerp(
@@ -85,4 +84,38 @@ class StreamInlineLinkThemeData with _$StreamInlineLinkThemeData {
     StreamInlineLinkThemeData? b,
     double t,
   ) => _$StreamInlineLinkThemeData.lerp(a, b, t);
+}
+
+/// Visual styling properties for an inline link.
+///
+/// Every property is a [WidgetStateProperty], resolved against the hovered, focused, pressed and disabled states of
+/// the link.
+///
+/// See also:
+///
+///  * [StreamInlineLinkThemeData.style], which holds this style for a subtree.
+///  * [StreamInlineLink.new], whose `style` overrides it for one link.
+@themeGen
+@immutable
+class StreamInlineLinkStyle with _$StreamInlineLinkStyle {
+  /// Creates inline link style properties.
+  const StreamInlineLinkStyle({this.foregroundColor, this.textStyle});
+
+  /// The color of the link text and of its underline.
+  ///
+  /// If null, defaults to [StreamColorScheme.textLink], or [StreamColorScheme.textDisabled] when the link is disabled.
+  final WidgetStateProperty<Color?>? foregroundColor;
+
+  /// The text style of the link.
+  ///
+  /// If null, defaults to [StreamTextTheme.captionLinkEmphasis], underlined while hovered, focused or pressed. The
+  /// color of the text and of its underline comes from [foregroundColor].
+  final WidgetStateProperty<TextStyle?>? textStyle;
+
+  /// Linearly interpolate between two [StreamInlineLinkStyle] values.
+  static StreamInlineLinkStyle? lerp(
+    StreamInlineLinkStyle? a,
+    StreamInlineLinkStyle? b,
+    double t,
+  ) => _$StreamInlineLinkStyle.lerp(a, b, t);
 }

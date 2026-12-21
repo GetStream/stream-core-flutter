@@ -35,11 +35,13 @@ class StreamInlineLink extends StatelessWidget {
     VoidCallback? onPressed,
     FocusNode? focusNode,
     bool autofocus = false,
+    StreamInlineLinkStyle? style,
   }) : props = .new(
          label: label,
          onPressed: onPressed,
          focusNode: focusNode,
          autofocus: autofocus,
+         style: style,
        );
 
   /// The properties that configure this inline link.
@@ -70,6 +72,7 @@ final class StreamInlineLinkProps {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The text of the link.
@@ -87,6 +90,11 @@ final class StreamInlineLinkProps {
 
   /// Whether the link takes the focus when it is first shown.
   final bool autofocus;
+
+  /// The style of this link.
+  ///
+  /// Each property falls back to [StreamInlineLinkThemeData.style], and then to the design system default.
+  final StreamInlineLinkStyle? style;
 }
 
 /// The default implementation of [StreamInlineLink].
@@ -136,18 +144,26 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.streamInlineLinkTheme;
-    final defaults = _StreamInlineLinkThemeDefaults(context);
+    final widgetStyle = props.style;
+    final themeStyle = context.streamInlineLinkTheme.style;
+    final defaults = _StreamInlineLinkStyleDefaults(context);
 
     final states = <WidgetState>{
-      if (!_enabled) WidgetState.disabled,
-      if (_enabled && _hovered) WidgetState.hovered,
-      if (_enabled && _focused) WidgetState.focused,
-      if (_enabled && _pressed) WidgetState.pressed,
+      if (!_enabled) .disabled,
+      if (_enabled && _hovered) .hovered,
+      if (_enabled && _focused) .focused,
+      if (_enabled && _pressed) .pressed,
     };
 
-    final defaultTextStyle = defaults.textStyle.resolve(states);
-    final effectiveTextStyle = defaultTextStyle?.merge(theme.textStyle?.resolve(states));
+    final foregroundColor =
+        widgetStyle?.foregroundColor?.resolve(states) ??
+        themeStyle?.foregroundColor?.resolve(states) ??
+        defaults.foregroundColor.resolve(states);
+    final textStyle =
+        widgetStyle?.textStyle?.resolve(states) ??
+        themeStyle?.textStyle?.resolve(states) ??
+        defaults.textStyle.resolve(states);
+    final effectiveTextStyle = textStyle?.copyWith(color: foregroundColor, decorationColor: foregroundColor);
 
     return Semantics(
       link: true,
@@ -182,9 +198,9 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
   }
 }
 
-// Default theme values for [StreamInlineLink].
-class _StreamInlineLinkThemeDefaults extends StreamInlineLinkThemeData {
-  _StreamInlineLinkThemeDefaults(this._context);
+// Default style values for [StreamInlineLink].
+class _StreamInlineLinkStyleDefaults extends StreamInlineLinkStyle {
+  _StreamInlineLinkStyleDefaults(this._context);
 
   final BuildContext _context;
 
@@ -192,18 +208,18 @@ class _StreamInlineLinkThemeDefaults extends StreamInlineLinkThemeData {
   late final StreamTextTheme _textTheme = _context.streamTextTheme;
 
   @override
-  WidgetStateProperty<TextStyle?> get textStyle {
-    final link = _textTheme.captionLinkEmphasis.copyWith(
-      color: _colorScheme.textLink,
-      decoration: TextDecoration.none,
-      decorationColor: _colorScheme.textLink,
-    );
+  WidgetStateProperty<Color?> get foregroundColor => .fromMap({
+    WidgetState.disabled: _colorScheme.textDisabled,
+    WidgetState.any: _colorScheme.textLink,
+  });
 
-    return WidgetStateProperty.fromMap({
-      WidgetState.disabled: link.copyWith(color: _colorScheme.textDisabled),
-      WidgetState.hovered | WidgetState.focused | WidgetState.pressed: link.copyWith(
-        decoration: TextDecoration.underline,
-      ),
+  @override
+  WidgetStateProperty<TextStyle?> get textStyle {
+    final link = _textTheme.captionLinkEmphasis.copyWith(decoration: .none);
+
+    return .fromMap({
+      WidgetState.disabled: link,
+      WidgetState.hovered | WidgetState.focused | WidgetState.pressed: link.copyWith(decoration: .underline),
       WidgetState.any: link,
     });
   }

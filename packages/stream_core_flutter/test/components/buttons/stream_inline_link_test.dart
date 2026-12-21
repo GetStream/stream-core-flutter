@@ -119,13 +119,89 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         StreamInlineLinkTheme(
-          data: const StreamInlineLinkThemeData(textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 20))),
+          data: const StreamInlineLinkThemeData(
+            style: StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 20))),
+          ),
           child: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
         ),
       ),
     );
 
     expect(_labelStyle(tester).fontSize, 20);
+  });
+
+  testWidgets('StreamInlineLink uses the foreground color of its theme', (tester) async {
+    const purple = Color(0xFF7A00E6);
+    await tester.pumpWidget(
+      _wrap(
+        StreamInlineLinkTheme(
+          data: const StreamInlineLinkThemeData(
+            style: StreamInlineLinkStyle(foregroundColor: WidgetStatePropertyAll(purple)),
+          ),
+          child: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
+        ),
+      ),
+    );
+
+    expect(_labelStyle(tester).color, purple);
+  });
+
+  testWidgets('StreamInlineLink prefers its own style over the theme', (tester) async {
+    const purple = Color(0xFF7A00E6);
+    const orange = Color(0xFFFF8A00);
+    await tester.pumpWidget(
+      _wrap(
+        StreamInlineLinkTheme(
+          data: const StreamInlineLinkThemeData(
+            style: StreamInlineLinkStyle(foregroundColor: WidgetStatePropertyAll(purple)),
+          ),
+          child: StreamInlineLink(
+            label: const Text('See all'),
+            style: const StreamInlineLinkStyle(foregroundColor: WidgetStatePropertyAll(orange)),
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(_labelStyle(tester).color, orange);
+  });
+
+  testWidgets('StreamInlineLink falls back to the theme color in states its own style leaves unset', (tester) async {
+    const purple = Color(0xFF7A00E6);
+    const orange = Color(0xFFFF8A00);
+    await tester.pumpWidget(
+      _wrap(
+        StreamInlineLinkTheme(
+          data: const StreamInlineLinkThemeData(
+            style: StreamInlineLinkStyle(foregroundColor: WidgetStatePropertyAll(purple)),
+          ),
+          child: StreamInlineLink(
+            label: const Text('See all'),
+            style: const StreamInlineLinkStyle(
+              foregroundColor: WidgetStateProperty.fromMap({WidgetState.pressed: orange}),
+            ),
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(_labelStyle(tester).color, purple);
+  });
+
+  testWidgets('StreamInlineLink takes the label color from foregroundColor, not from the text style', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        StreamInlineLink(
+          label: const Text('See all'),
+          style: const StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(color: Color(0xFFFF0000)))),
+          onPressed: () {},
+        ),
+      ),
+    );
+
+    expect(_labelStyle(tester).color, _colorSchemeOf(tester).textLink);
   });
 
   testWidgets('StreamComponentFactory replaces the default inline link', (tester) async {

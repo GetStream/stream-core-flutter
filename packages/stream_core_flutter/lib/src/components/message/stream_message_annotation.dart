@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../factory/stream_component_factory.dart';
+import '../../theme/components/stream_inline_link_theme.dart';
 import '../../theme/components/stream_message_annotation_theme.dart';
 import '../../theme/components/stream_message_item_theme.dart';
 import '../../theme/components/stream_message_style_property.dart';
@@ -47,9 +48,9 @@ import '../message_layout/stream_message_layout.dart';
 ///
 /// When neither is provided, the row is hit-transparent and will not
 /// steal taps from widgets beneath it (e.g., in a [Stack] or overlay).
-/// For more targeted behavior (e.g., a tappable trailing link while the
-/// rest of the row does nothing), leave [onTap]/[onLongPress] null and
-/// wrap the [trailing] widget with its own [GestureDetector].
+/// For a tappable trailing link while the rest of the row does nothing,
+/// leave [onTap]/[onLongPress] null and pass a [StreamInlineLink] as
+/// [trailing]; it takes the trailing text style and color.
 ///
 /// {@tool snippet}
 ///
@@ -182,11 +183,12 @@ class StreamMessageAnnotationProps {
   /// separator is punctuation, not content.
   final Widget? separator;
 
-  /// The trailing widget, typically a tappable link or a secondary label
+  /// The trailing widget, typically a [StreamInlineLink] or a secondary label
   /// (e.g., a timestamp).
   ///
   /// Styled by [StreamMessageAnnotationStyle.trailingTextStyle] and
-  /// [StreamMessageAnnotationStyle.trailingTextColor].
+  /// [StreamMessageAnnotationStyle.trailingTextColor]. A [StreamInlineLink]
+  /// here uses them too.
   final Widget? trailing;
 
   /// Called when the annotation row is tapped.
@@ -252,10 +254,26 @@ class DefaultStreamMessageAnnotation extends StatelessWidget {
       final effectiveTrailingTextStyle = resolve((s) => s?.trailingTextStyle);
       final effectiveTrailingTextColor = resolve((s) => s?.trailingTextColor);
 
-      trailingWidget = AnimatedDefaultTextStyle(
-        style: effectiveTrailingTextStyle.copyWith(color: effectiveTrailingTextColor),
-        duration: kThemeChangeDuration,
-        child: trailing,
+      final underlined = effectiveTrailingTextStyle.copyWith(decoration: .underline);
+
+      trailingWidget = StreamInlineLinkTheme(
+        data: .new(
+          style: .new(
+            foregroundColor: .fromMap({
+              WidgetState.disabled: null,
+              WidgetState.any: effectiveTrailingTextColor,
+            }),
+            textStyle: .fromMap({
+              WidgetState.hovered | WidgetState.focused | WidgetState.pressed: underlined,
+              WidgetState.any: effectiveTrailingTextStyle,
+            }),
+          ),
+        ),
+        child: AnimatedDefaultTextStyle(
+          style: effectiveTrailingTextStyle.copyWith(color: effectiveTrailingTextColor),
+          duration: kThemeChangeDuration,
+          child: trailing,
+        ),
       );
 
       // A separator with nothing after it separates nothing, so it only
