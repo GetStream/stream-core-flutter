@@ -36,7 +36,7 @@ Widget buildStreamAdaptiveMenuAnchorPlayground(BuildContext context) {
     options: VerticalDirection.values,
     initialOption: VerticalDirection.down,
     labelBuilder: (option) => option.name,
-    description: 'Which side of the anchor the menu clears, and which way the caret points.',
+    description: 'Which side of the anchor the menu clears, and which way the caret button points.',
   );
 
   final showHeadings = context.knobs.boolean(
@@ -275,7 +275,11 @@ class _DeviceMenuState extends State<_DeviceMenu> {
           label: _reaction == null ? 'Devices' : 'Devices $_reaction',
           enabled: sections.hasEntries,
         ),
-        _AnchorKind.field => _Field(controller: controller, direction: widget.direction, value: _microphone),
+        _AnchorKind.field => StreamSelectInput(
+          valueText: _microphone,
+          isOpen: controller.isOpen,
+          onPressed: controller.toggle,
+        ),
       },
     );
   }
@@ -304,50 +308,6 @@ class _CaretButton extends StatelessWidget {
       iconRight: Icon(_caret(context, controller, direction)),
       onPressed: enabled ? controller.toggle : null,
       child: Text(label),
-    );
-  }
-}
-
-class _Field extends StatelessWidget {
-  const _Field({required this.controller, required this.direction, required this.value});
-
-  final StreamAdaptiveMenuController controller;
-  final VerticalDirection direction;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.streamColorScheme;
-    final textTheme = context.streamTextTheme;
-    final radius = context.streamRadius;
-    final spacing = context.streamSpacing;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(radius.md),
-      side: BorderSide(color: controller.isOpen ? colorScheme.borderFocus : colorScheme.borderDefault),
-    );
-
-    return SizedBox(
-      width: 360,
-      child: Material(
-        shape: shape,
-        color: colorScheme.backgroundElevation1,
-        child: InkWell(
-          customBorder: shape,
-          onTap: controller.toggle,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: spacing.sm, vertical: spacing.xs),
-            child: Row(
-              spacing: spacing.xs,
-              children: [
-                Expanded(
-                  child: Text(value, style: textTheme.bodyDefault.copyWith(color: colorScheme.textPrimary)),
-                ),
-                Icon(_caret(context, controller, direction), size: 20, color: colorScheme.textSecondary),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
