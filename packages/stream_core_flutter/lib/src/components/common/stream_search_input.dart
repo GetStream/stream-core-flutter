@@ -128,7 +128,7 @@ final class StreamSearchInputProps {
 
   /// Formatters that check or change the text as it is typed.
   ///
-  /// When null, leading whitespace is ignored. Pass an empty list to accept any text.
+  /// When null, the text cannot start with whitespace. Pass an empty list to accept any text.
   final List<TextInputFormatter>? inputFormatters;
 
   /// The action button of the keyboard.

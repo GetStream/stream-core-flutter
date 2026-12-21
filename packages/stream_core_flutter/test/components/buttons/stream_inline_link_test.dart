@@ -235,7 +235,7 @@ void main() {
     expect(_labelStyle(tester).color, _colorSchemeOf(tester).textDisabled);
   });
 
-  testWidgets('StreamInlineLink drops the underline when disabled while pressed', (tester) async {
+  testWidgets('StreamInlineLink forgets a press interrupted by being disabled', (tester) async {
     Widget link({required bool enabled}) {
       return _wrap(StreamInlineLink(label: const Text('See all'), onPressed: enabled ? () {} : null));
     }

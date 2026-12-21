@@ -173,8 +173,8 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
           // Enter maps to this intent instead of ActivateIntent on the web.
           ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => _activate()),
         },
-        // Hover follows the mouse whether or not the app shows hover
-        // highlights, as the underline is how the link answers it.
+        // Tracks hover itself, as the detector reports it only while the app
+        // shows hover highlights.
         child: MouseRegion(
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
