@@ -256,11 +256,11 @@ class DefaultStreamMessageAnnotation extends StatelessWidget {
 
       final trailingStyle = effectiveTrailingTextStyle.copyWith(color: effectiveTrailingTextColor);
 
-      trailingWidget = StreamInlineLinkTheme(
-        data: .new(textStyle: trailingStyle),
-        child: AnimatedDefaultTextStyle(
-          style: trailingStyle,
-          duration: kThemeChangeDuration,
+      trailingWidget = AnimatedDefaultTextStyle(
+        style: trailingStyle,
+        duration: kThemeChangeDuration,
+        child: StreamInlineLinkTheme(
+          data: .new(textStyle: trailingStyle),
           child: trailing,
         ),
       );
