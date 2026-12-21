@@ -565,6 +565,12 @@ final directories = <_widgetbook.WidgetbookNode>[
                     _design_system_gallery_components_buttons_stream_inline_link
                         .buildStreamInlineLinkPlayground,
               ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Showcase',
+                builder:
+                    _design_system_gallery_components_buttons_stream_inline_link
+                        .buildStreamInlineLinkShowcase,
+              ),
             ],
           ),
           _widgetbook.WidgetbookComponent(
@@ -729,6 +735,12 @@ final directories = <_widgetbook.WidgetbookNode>[
                 builder:
                     _design_system_gallery_components_common_stream_search_input
                         .buildStreamSearchInputPlayground,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Showcase',
+                builder:
+                    _design_system_gallery_components_common_stream_search_input
+                        .buildStreamSearchInputShowcase,
               ),
             ],
           ),
@@ -1488,6 +1500,12 @@ final directories = <_widgetbook.WidgetbookNode>[
                 builder:
                     _design_system_gallery_components_tiles_stream_list_section_header
                         .buildStreamListSectionHeaderPlayground,
+              ),
+              _widgetbook.WidgetbookUseCase(
+                name: 'Showcase',
+                builder:
+                    _design_system_gallery_components_tiles_stream_list_section_header
+                        .buildStreamListSectionHeaderShowcase,
               ),
             ],
           ),
