@@ -13,16 +13,21 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
   path: '[Components]/Tiles',
 )
 Widget buildStreamListSectionHeaderPlayground(BuildContext context) {
+  final colorScheme = context.streamColorScheme;
+  final spacing = context.streamSpacing;
+
   final title = context.knobs.string(
     label: 'Title',
     initialValue: 'People',
     description: 'The name of the group below the header.',
   );
 
-  final showAction = context.knobs.boolean(
-    label: 'Show Action',
-    initialValue: true,
-    description: 'Whether to show a link at the end, for a section that shows only its first items.',
+  final action = context.knobs.object.dropdown<_HeaderAction>(
+    label: 'Action',
+    options: _HeaderAction.values,
+    initialOption: _HeaderAction.link,
+    labelBuilder: (option) => option.label,
+    description: 'What sits at the end: nothing, a link, or a link with nothing to open.',
   );
 
   final actionLabel = context.knobs.string(
@@ -31,13 +36,68 @@ Widget buildStreamListSectionHeaderPlayground(BuildContext context) {
     description: 'The label of the link at the end.',
   );
 
+  final background = context.knobs.object.dropdown<_HeaderBackground>(
+    label: 'Background',
+    options: _HeaderBackground.values,
+    initialOption: _HeaderBackground.standard,
+    labelBuilder: (option) => option.label,
+    description: 'Overrides backgroundColor through StreamListSectionHeaderTheme.',
+  );
+
+  final padding = context.knobs.double.slider(
+    label: 'Horizontal Padding',
+    initialValue: spacing.md,
+    max: 32,
+    divisions: 16,
+    description: 'Overrides the horizontal padding through the theme.',
+  );
+
   return Align(
     alignment: Alignment.topCenter,
-    child: StreamListSectionHeader(
-      title: Text(title),
-      action: showAction ? StreamInlineLink(label: Text(actionLabel), onPressed: () {}) : null,
+    child: StreamListSectionHeaderTheme(
+      data: StreamListSectionHeaderThemeData(
+        backgroundColor: background.resolve(colorScheme),
+        padding: EdgeInsets.symmetric(horizontal: padding, vertical: spacing.xs),
+      ),
+      child: StreamListSectionHeader(
+        title: Text(title),
+        action: switch (action) {
+          _HeaderAction.none => null,
+          _HeaderAction.link => StreamInlineLink(
+            label: Text(actionLabel),
+            onPressed: () => _showTapped(context, actionLabel),
+          ),
+          _HeaderAction.disabledLink => StreamInlineLink(label: Text(actionLabel)),
+        },
+      ),
     ),
   );
+}
+
+enum _HeaderAction {
+  none('None'),
+  link('Link'),
+  disabledLink('Disabled link');
+
+  const _HeaderAction(this.label);
+
+  final String label;
+}
+
+enum _HeaderBackground {
+  standard('Default'),
+  none('None'),
+  elevated('Elevated');
+
+  const _HeaderBackground(this.label);
+
+  final String label;
+
+  Color? resolve(StreamColorScheme colorScheme) => switch (this) {
+    standard => null,
+    none => StreamColors.transparent,
+    elevated => colorScheme.backgroundElevation1,
+  };
 }
 
 // =============================================================================
@@ -72,7 +132,7 @@ Widget buildStreamListSectionHeaderShowcase(BuildContext context) {
             caption: 'A link at the end opens the rest of the section',
             child: StreamListSectionHeader(
               title: const Text('Messages'),
-              action: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
+              action: StreamInlineLink(label: const Text('See all'), onPressed: () => _showTapped(context, 'See all')),
             ),
           ),
           _Section(
@@ -84,13 +144,27 @@ Widget buildStreamListSectionHeaderShowcase(BuildContext context) {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              action: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
+              action: StreamInlineLink(label: const Text('See all'), onPressed: () => _showTapped(context, 'See all')),
             ),
           ),
           const _Section(
             label: 'IN A LIST',
             caption: 'Headers split search results into groups',
             child: _GroupedList(),
+          ),
+          _Section(
+            label: 'CUSTOM THEME',
+            caption: 'StreamListSectionHeaderTheme drops the background for headers on a plain list',
+            child: StreamListSectionHeaderTheme(
+              data: const StreamListSectionHeaderThemeData(backgroundColor: StreamColors.transparent),
+              child: StreamListSectionHeader(
+                title: const Text('Channels'),
+                action: StreamInlineLink(
+                  label: const Text('See all'),
+                  onPressed: () => _showTapped(context, 'See all'),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -113,7 +187,7 @@ class _GroupedList extends StatelessWidget {
         for (final (title, items) in _groups) ...[
           StreamListSectionHeader(
             title: Text(title),
-            action: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
+            action: StreamInlineLink(label: const Text('See all'), onPressed: () => _showTapped(context, 'See all')),
           ),
           for (final (initials, name, detail) in items)
             Material(
@@ -212,4 +286,16 @@ class _SectionLabel extends StatelessWidget {
       ),
     );
   }
+}
+
+// Shows which link was tapped, so taps are visible in the gallery.
+void _showTapped(BuildContext context, String label) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text('Tapped "$label"'),
+        duration: const Duration(seconds: 1),
+      ),
+    );
 }
