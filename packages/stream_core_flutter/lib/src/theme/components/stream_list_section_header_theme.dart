@@ -74,7 +74,7 @@ class StreamListSectionHeaderThemeData with _$StreamListSectionHeaderThemeData {
     this.backgroundColor,
     this.titleTextStyle,
     this.padding,
-    this.actionSpacing,
+    this.spacing,
   });
 
   /// The color behind the header.
@@ -98,7 +98,7 @@ class StreamListSectionHeaderThemeData with _$StreamListSectionHeaderThemeData {
   /// The gap between the title and the action.
   ///
   /// Defaults to [StreamSpacing.xs].
-  final double? actionSpacing;
+  final double? spacing;
 
   /// Linearly interpolate between two [StreamListSectionHeaderThemeData] objects.
   static StreamListSectionHeaderThemeData? lerp(

@@ -84,14 +84,42 @@ void main() {
   testWidgets('StreamInlineLink underlines the label while hovered', (tester) async {
     await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
 
-    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
-    addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: tester.getCenter(find.text('See all')));
     await tester.pump();
 
     expect(_labelStyle(tester).decoration, TextDecoration.underline);
+  });
+
+  testWidgets('StreamInlineLink stays underlined through a mouse click while hovered', (tester) async {
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
+
+    final center = tester.getCenter(find.text('See all'));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: center);
+    await tester.pump();
+    await mouse.down(center);
+    await tester.pump(const Duration(milliseconds: 200));
+    final whilePressed = _labelStyle(tester).decoration;
+    await mouse.up();
+    await tester.pump();
+
+    expect([whilePressed, _labelStyle(tester).decoration], [TextDecoration.underline, TextDecoration.underline]);
+  });
+
+  testWidgets('StreamInlineLink drops the underline when the mouse leaves', (tester) async {
+    await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('See all')));
+    await tester.pump();
+    await mouse.moveTo(Offset.zero);
+    await tester.pump();
+
+    expect(_labelStyle(tester).decoration, TextDecoration.none);
   });
 
   testWidgets('StreamInlineLink underlines the label while focused', (tester) async {
@@ -167,27 +195,20 @@ void main() {
     expect(_labelStyle(tester).color, orange);
   });
 
-  testWidgets('StreamInlineLink falls back to the theme color in states its own style leaves unset', (tester) async {
-    const purple = Color(0xFF7A00E6);
-    const orange = Color(0xFFFF8A00);
+  testWidgets('StreamInlineLink keeps the link color when its text style has no value at rest', (tester) async {
     await tester.pumpWidget(
       _wrap(
-        StreamInlineLinkTheme(
-          data: const StreamInlineLinkThemeData(
-            style: StreamInlineLinkStyle(foregroundColor: WidgetStatePropertyAll(purple)),
+        StreamInlineLink(
+          label: const Text('See all'),
+          style: const StreamInlineLinkStyle(
+            textStyle: WidgetStateProperty.fromMap({WidgetState.pressed: TextStyle(fontSize: 20)}),
           ),
-          child: StreamInlineLink(
-            label: const Text('See all'),
-            style: const StreamInlineLinkStyle(
-              foregroundColor: WidgetStateProperty.fromMap({WidgetState.pressed: orange}),
-            ),
-            onPressed: () {},
-          ),
+          onPressed: () {},
         ),
       ),
     );
 
-    expect(_labelStyle(tester).color, purple);
+    expect(_labelStyle(tester).color, _colorSchemeOf(tester).textLink);
   });
 
   testWidgets('StreamInlineLink takes the label color from foregroundColor, not from the text style', (tester) async {

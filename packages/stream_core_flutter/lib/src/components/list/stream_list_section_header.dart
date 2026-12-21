@@ -109,14 +109,14 @@ class DefaultStreamListSectionHeader extends StatelessWidget {
     final effectiveBackgroundColor = theme.backgroundColor ?? defaults.backgroundColor;
     final effectiveTitleTextStyle = defaults.titleTextStyle.merge(theme.titleTextStyle);
     final effectivePadding = theme.padding ?? defaults.padding;
-    final effectiveActionSpacing = theme.actionSpacing ?? defaults.actionSpacing;
+    final effectiveSpacing = theme.spacing ?? defaults.spacing;
 
     return ColoredBox(
       color: effectiveBackgroundColor,
       child: Padding(
         padding: effectivePadding,
         child: Row(
-          spacing: effectiveActionSpacing,
+          spacing: effectiveSpacing,
           children: [
             Expanded(
               child: Semantics(
@@ -155,5 +155,5 @@ class _StreamListSectionHeaderThemeDefaults extends StreamListSectionHeaderTheme
   EdgeInsetsGeometry get padding => .symmetric(horizontal: _spacing.md, vertical: _spacing.xs);
 
   @override
-  double get actionSpacing => _spacing.xs;
+  double get spacing => _spacing.xs;
 }

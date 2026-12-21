@@ -127,8 +127,9 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
   void didUpdateWidget(DefaultStreamInlineLink oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_enabled) _pressed = false;
-    // A new focus node rebuilds the FocusableActionDetector (it is keyed on the
-    // node), which reports hover and focus afresh, so drop the old highlights.
+    // A new focus node rebuilds the FocusableActionDetector and the mouse
+    // region in it (they are keyed on the node). A removed region never reports
+    // the mouse leaving, so drop the old hover and focus.
     if (oldWidget.props.focusNode != props.focusNode) {
       _hovered = false;
       _focused = false;
@@ -144,7 +145,7 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
 
   @override
   Widget build(BuildContext context) {
-    final widgetStyle = props.style;
+    final style = props.style;
     final themeStyle = context.streamInlineLinkTheme.style;
     final defaults = _StreamInlineLinkStyleDefaults(context);
 
@@ -155,15 +156,11 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
       if (_enabled && _pressed) .pressed,
     };
 
-    final foregroundColor =
-        widgetStyle?.foregroundColor?.resolve(states) ??
-        themeStyle?.foregroundColor?.resolve(states) ??
-        defaults.foregroundColor.resolve(states);
-    final textStyle =
-        widgetStyle?.textStyle?.resolve(states) ??
-        themeStyle?.textStyle?.resolve(states) ??
-        defaults.textStyle.resolve(states);
-    final effectiveTextStyle = textStyle?.copyWith(color: foregroundColor, decorationColor: foregroundColor);
+    final effectiveForegroundColor = style?.foregroundColor ?? themeStyle?.foregroundColor ?? defaults.foregroundColor;
+    final effectiveTextStyle = style?.textStyle ?? themeStyle?.textStyle ?? defaults.textStyle;
+
+    final foregroundColor = effectiveForegroundColor.resolve(states);
+    final textStyle = effectiveTextStyle.resolve(states) ?? const TextStyle();
 
     return Semantics(
       link: true,
@@ -175,22 +172,27 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
         focusNode: props.focusNode,
         autofocus: props.autofocus,
         mouseCursor: _enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        onShowHoverHighlight: (value) => setState(() => _hovered = value),
         onShowFocusHighlight: (value) => setState(() => _focused = value),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _activate()),
           // Enter maps to this intent instead of ActivateIntent on the web.
           ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => _activate()),
         },
-        child: GestureDetector(
-          onTap: props.onPressed,
-          onTapDown: _enabled ? (_) => _setPressed(true) : null,
-          onTapUp: _enabled ? (_) => _setPressed(false) : null,
-          onTapCancel: _enabled ? () => _setPressed(false) : null,
-          excludeFromSemantics: true,
-          child: DefaultTextStyle.merge(
-            style: effectiveTextStyle,
-            child: props.label,
+        // Hover follows the mouse whether or not the app shows hover
+        // highlights, as the underline is how the link answers it.
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            onTap: props.onPressed,
+            onTapDown: _enabled ? (_) => _setPressed(true) : null,
+            onTapUp: _enabled ? (_) => _setPressed(false) : null,
+            onTapCancel: _enabled ? () => _setPressed(false) : null,
+            excludeFromSemantics: true,
+            child: DefaultTextStyle.merge(
+              style: textStyle.copyWith(color: foregroundColor, decorationColor: foregroundColor),
+              child: props.label,
+            ),
           ),
         ),
       ),

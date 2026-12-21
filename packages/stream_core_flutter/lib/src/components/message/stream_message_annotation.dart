@@ -260,7 +260,7 @@ class DefaultStreamMessageAnnotation extends StatelessWidget {
         data: .new(
           style: .new(
             foregroundColor: .fromMap({
-              WidgetState.disabled: null,
+              WidgetState.disabled: context.streamColorScheme.textDisabled,
               WidgetState.any: effectiveTrailingTextColor,
             }),
             textStyle: .fromMap({

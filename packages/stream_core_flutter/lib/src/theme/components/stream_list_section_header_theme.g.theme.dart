@@ -33,7 +33,7 @@ mixin _$StreamListSectionHeaderThemeData {
       backgroundColor: Color.lerp(a.backgroundColor, b.backgroundColor, t),
       titleTextStyle: TextStyle.lerp(a.titleTextStyle, b.titleTextStyle, t),
       padding: EdgeInsetsGeometry.lerp(a.padding, b.padding, t),
-      actionSpacing: lerpDouble$(a.actionSpacing, b.actionSpacing, t),
+      spacing: lerpDouble$(a.spacing, b.spacing, t),
     );
   }
 
@@ -41,7 +41,7 @@ mixin _$StreamListSectionHeaderThemeData {
     Color? backgroundColor,
     TextStyle? titleTextStyle,
     EdgeInsetsGeometry? padding,
-    double? actionSpacing,
+    double? spacing,
   }) {
     final _this = (this as StreamListSectionHeaderThemeData);
 
@@ -49,7 +49,7 @@ mixin _$StreamListSectionHeaderThemeData {
       backgroundColor: backgroundColor ?? _this.backgroundColor,
       titleTextStyle: titleTextStyle ?? _this.titleTextStyle,
       padding: padding ?? _this.padding,
-      actionSpacing: actionSpacing ?? _this.actionSpacing,
+      spacing: spacing ?? _this.spacing,
     );
   }
 
@@ -72,7 +72,7 @@ mixin _$StreamListSectionHeaderThemeData {
           _this.titleTextStyle?.merge(other.titleTextStyle) ??
           other.titleTextStyle,
       padding: other.padding,
-      actionSpacing: other.actionSpacing,
+      spacing: other.spacing,
     );
   }
 
@@ -92,7 +92,7 @@ mixin _$StreamListSectionHeaderThemeData {
     return _other.backgroundColor == _this.backgroundColor &&
         _other.titleTextStyle == _this.titleTextStyle &&
         _other.padding == _this.padding &&
-        _other.actionSpacing == _this.actionSpacing;
+        _other.spacing == _this.spacing;
   }
 
   @override
@@ -104,7 +104,7 @@ mixin _$StreamListSectionHeaderThemeData {
       _this.backgroundColor,
       _this.titleTextStyle,
       _this.padding,
-      _this.actionSpacing,
+      _this.spacing,
     );
   }
 }
