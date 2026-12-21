@@ -141,6 +141,24 @@ void main() {
     expect(focusNode.hasFocus, isTrue);
   });
 
+  testWidgets('StreamSearchInput mirrors the search icon and clear button in RTL', (tester) async {
+    final controller = TextEditingController(text: 'mateo');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _wrap(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: SizedBox(width: 284, child: StreamSearchInput(controller: controller)),
+        ),
+      ),
+    );
+
+    final field = tester.getRect(find.byType(StreamSearchInput));
+    final clearButton = tester.getRect(find.byType(StreamButton));
+    expect(clearButton.left, field.left);
+    expect(tester.getCenter(find.byIcon(_iconsOf(tester).search)).dx, greaterThan(field.center.dx));
+  });
+
   testWidgets('StreamComponentFactory replaces the default search input', (tester) async {
     await tester.pumpWidget(
       _wrap(

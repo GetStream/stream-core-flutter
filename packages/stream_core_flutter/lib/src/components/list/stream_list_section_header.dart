@@ -152,7 +152,7 @@ class _StreamListSectionHeaderThemeDefaults extends StreamListSectionHeaderTheme
   TextStyle get titleTextStyle => _textTheme.captionEmphasis.copyWith(color: _colorScheme.textSecondary);
 
   @override
-  EdgeInsetsGeometry get padding => EdgeInsets.symmetric(horizontal: _spacing.md, vertical: _spacing.xs);
+  EdgeInsetsGeometry get padding => .symmetric(horizontal: _spacing.md, vertical: _spacing.xs);
 
   @override
   double get actionSpacing => _spacing.xs;

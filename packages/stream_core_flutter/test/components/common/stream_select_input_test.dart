@@ -86,6 +86,21 @@ void main() {
     expect(find.byIcon(StreamIconData.caretDown), findsOneWidget);
   });
 
+  testWidgets('puts the leading widget on the right and the caret on the left in RTL', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: StreamSelectInput(leading: const Icon(Icons.language), valueText: 'English', onPressed: () {}),
+        ),
+      ),
+    );
+
+    final field = tester.getRect(find.byType(StreamSelectInput));
+    expect(tester.getCenter(find.byIcon(Icons.language)).dx, greaterThan(field.center.dx));
+    expect(tester.getCenter(find.byIcon(StreamIconData.caretDown)).dx, lessThan(field.center.dx));
+  });
+
   testWidgets('error state uses the error border', (tester) async {
     await tester.pumpWidget(
       _wrap(StreamSelectInput(valueText: 'Mic', helperState: StreamHelperState.error, onPressed: () {})),

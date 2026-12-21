@@ -217,7 +217,7 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
         final hasCustomPadding = theme.style?.contentPadding != null || props.style?.contentPadding != null;
         final style = switch (showsClear || hasCustomPadding) {
           true => effectiveStyle,
-          false => effectiveStyle.copyWith(contentPadding: EdgeInsetsDirectional.symmetric(horizontal: spacing.md)),
+          false => effectiveStyle.copyWith(contentPadding: .symmetric(horizontal: spacing.md)),
         };
 
         return StreamTextInput(
@@ -242,7 +242,7 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
               width: _clearButtonSize - _borderWidth,
               height: _clearButtonSize - 2 * _borderWidth,
               child: OverflowBox(
-                alignment: AlignmentDirectional.centerStart,
+                alignment: .centerStart,
                 maxWidth: _clearButtonSize,
                 maxHeight: _clearButtonSize,
                 child: StreamButton.icon(
@@ -250,7 +250,7 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
                   style: .secondary,
                   type: .ghost,
                   size: .large,
-                  themeStyle: const StreamButtonThemeStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                  themeStyle: const StreamButtonThemeStyle(tapTargetSize: .shrinkWrap),
                   tooltip: localizations.clearButtonTooltip,
                   onPressed: _clear,
                 ),
@@ -275,8 +275,8 @@ class _StreamSearchInputThemeDefaults extends StreamSearchInputThemeData {
 
   @override
   StreamTextInputStyle get style => StreamTextInputStyle(
-    borderRadius: BorderRadius.all(_radius.max),
-    contentPadding: EdgeInsetsDirectional.only(start: _spacing.md),
+    borderRadius: .all(_radius.max),
+    contentPadding: .directional(start: _spacing.md),
     constraints: BoxConstraints(minHeight: StreamButtonSize.large.value),
   );
 }
