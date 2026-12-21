@@ -147,9 +147,7 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         StreamInlineLinkTheme(
-          data: const StreamInlineLinkThemeData(
-            style: StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 20))),
-          ),
+          data: const StreamInlineLinkThemeData(textStyle: TextStyle(fontSize: 20)),
           child: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
         ),
       ),
@@ -163,9 +161,7 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         StreamInlineLinkTheme(
-          data: const StreamInlineLinkThemeData(
-            style: StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(color: purple))),
-          ),
+          data: const StreamInlineLinkThemeData(textStyle: TextStyle(color: purple)),
           child: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
         ),
       ),
@@ -180,12 +176,10 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         StreamInlineLinkTheme(
-          data: const StreamInlineLinkThemeData(
-            style: StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(color: purple))),
-          ),
+          data: const StreamInlineLinkThemeData(textStyle: TextStyle(color: purple)),
           child: StreamInlineLink(
             label: const Text('See all'),
-            style: const StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(color: orange))),
+            textStyle: const TextStyle(color: orange),
             onPressed: () {},
           ),
         ),
@@ -195,28 +189,12 @@ void main() {
     expect(_labelStyle(tester).color, orange);
   });
 
-  testWidgets('StreamInlineLink keeps the link color when its text style has no value at rest', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        StreamInlineLink(
-          label: const Text('See all'),
-          style: const StreamInlineLinkStyle(
-            textStyle: WidgetStateProperty.fromMap({WidgetState.pressed: TextStyle(fontSize: 20)}),
-          ),
-          onPressed: () {},
-        ),
-      ),
-    );
-
-    expect(_labelStyle(tester).color, _colorSchemeOf(tester).textLink);
-  });
-
   testWidgets('StreamInlineLink keeps the default size when its style sets only a color', (tester) async {
     await tester.pumpWidget(
       _wrap(
         StreamInlineLink(
           label: const Text('See all'),
-          style: const StreamInlineLinkStyle(textStyle: WidgetStatePropertyAll(TextStyle(color: Color(0xFFFF0000)))),
+          textStyle: const TextStyle(color: Color(0xFFFF0000)),
           onPressed: () {},
         ),
       ),
@@ -224,6 +202,37 @@ void main() {
 
     final textTheme = StreamTheme.of(tester.element(find.byType(StreamInlineLink))).textTheme;
     expect(_labelStyle(tester).fontSize, textTheme.captionLinkEmphasis.fontSize);
+  });
+
+  testWidgets('StreamInlineLink underlines a pressed label whatever its text style', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        StreamInlineLink(
+          label: const Text('See all'),
+          textStyle: const TextStyle(decoration: TextDecoration.none),
+          onPressed: () {},
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(tester.getCenter(find.text('See all')));
+    addTearDown(gesture.up);
+    await tester.pump();
+
+    expect(_labelStyle(tester).decoration, TextDecoration.underline);
+  });
+
+  testWidgets('StreamInlineLink draws a disabled label in the disabled color whatever its text style', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        StreamInlineLink(
+          label: const Text('See all'),
+          textStyle: const TextStyle(color: Color(0xFFFF0000)),
+        ),
+      ),
+    );
+
+    expect(_labelStyle(tester).color, _colorSchemeOf(tester).textDisabled);
   });
 
   testWidgets('StreamComponentFactory replaces the default inline link', (tester) async {

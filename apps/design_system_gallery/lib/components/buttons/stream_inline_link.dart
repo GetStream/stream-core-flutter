@@ -50,9 +50,7 @@ Widget buildStreamInlineLinkPlayground(BuildContext context) {
   return Center(
     child: StreamInlineLink(
       label: Text(label),
-      style: StreamInlineLinkStyle(
-        textStyle: _linkTextStyle(textStyle: textStyle, color: color),
-      ),
+      textStyle: textStyle?.copyWith(color: color) ?? TextStyle(color: color),
       onPressed: enabled ? () => _showTapped(context, label) : null,
     ),
   );
@@ -90,16 +88,6 @@ enum _LinkTextStyle {
     body => textTheme.bodyEmphasis,
     metadata => textTheme.metadataEmphasis,
   };
-}
-
-// Builds a text style to merge over the default. Leaving the color out while
-// disabled keeps the default disabled color.
-WidgetStateProperty<TextStyle?>? _linkTextStyle({TextStyle? textStyle, Color? color}) {
-  if (textStyle == null && color == null) return null;
-  return WidgetStateProperty.fromMap({
-    WidgetState.disabled: textStyle,
-    WidgetState.any: (textStyle ?? const TextStyle()).copyWith(color: color),
-  });
 }
 
 // =============================================================================
@@ -155,7 +143,7 @@ Widget buildStreamInlineLinkShowcase(BuildContext context) {
               alignment: AlignmentDirectional.centerStart,
               child: StreamInlineLink(
                 label: const Text('Retry'),
-                style: StreamInlineLinkStyle(textStyle: _linkTextStyle(color: colorScheme.accentError)),
+                textStyle: TextStyle(color: colorScheme.accentError),
                 onPressed: () => _showTapped(context, 'Retry'),
               ),
             ),

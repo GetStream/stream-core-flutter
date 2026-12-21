@@ -5,8 +5,7 @@
 - Added `StreamSearchInput` and `StreamSearchInputTheme`, a search field with a clear button.
 - Added `StreamListSectionHeader` and `StreamListSectionHeaderTheme`, a header for a group of list items with an
   optional action.
-- Added `StreamInlineLink`, `StreamInlineLinkTheme` and `StreamInlineLinkStyle`, tappable link text that fits in a line
-  of text or a header.
+- Added `StreamInlineLink` and `StreamInlineLinkTheme`, tappable link text that fits in a line of text or a header.
 
 ### 🐛 Bug Fixes
 

@@ -35,13 +35,13 @@ class StreamInlineLink extends StatelessWidget {
     VoidCallback? onPressed,
     FocusNode? focusNode,
     bool autofocus = false,
-    StreamInlineLinkStyle? style,
+    TextStyle? textStyle,
   }) : props = .new(
          label: label,
          onPressed: onPressed,
          focusNode: focusNode,
          autofocus: autofocus,
-         style: style,
+         textStyle: textStyle,
        );
 
   /// The properties that configure this inline link.
@@ -72,7 +72,7 @@ final class StreamInlineLinkProps {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
-    this.style,
+    this.textStyle,
   });
 
   /// The text of the link.
@@ -91,10 +91,11 @@ final class StreamInlineLinkProps {
   /// Whether the link takes the focus when it is first shown.
   final bool autofocus;
 
-  /// The style of this link.
+  /// The text style of this link, merged over [StreamInlineLinkThemeData.textStyle].
   ///
-  /// Its text style is merged over [StreamInlineLinkThemeData.style], which is merged over the design system default.
-  final StreamInlineLinkStyle? style;
+  /// Whatever it sets, the link is underlined while hovered, focused or pressed, and drawn in
+  /// [StreamColorScheme.textDisabled] while disabled.
+  final TextStyle? textStyle;
 }
 
 /// The default implementation of [StreamInlineLink].
@@ -145,21 +146,17 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
 
   @override
   Widget build(BuildContext context) {
-    final style = props.style;
-    final themeStyle = context.streamInlineLinkTheme.style;
-    final defaults = _StreamInlineLinkStyleDefaults(context);
+    final colorScheme = context.streamColorScheme;
 
-    final states = <WidgetState>{
-      if (!_enabled) .disabled,
-      if (_enabled && _hovered) .hovered,
-      if (_enabled && _focused) .focused,
-      if (_enabled && _pressed) .pressed,
+    final theme = context.streamInlineLinkTheme;
+    final defaults = _StreamInlineLinkThemeDefaults(context);
+
+    final effectiveTextStyle = defaults.textStyle.merge(theme.textStyle).merge(props.textStyle);
+    final linkTextStyle = switch (_enabled) {
+      false => effectiveTextStyle.copyWith(color: colorScheme.textDisabled),
+      true when _hovered || _focused || _pressed => effectiveTextStyle.copyWith(decoration: .underline),
+      true => effectiveTextStyle,
     };
-
-    final effectiveTextStyle = defaults.textStyle
-        .resolve(states)
-        .merge(themeStyle?.textStyle?.resolve(states))
-        .merge(style?.textStyle?.resolve(states));
 
     return Semantics(
       link: true,
@@ -189,7 +186,7 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
             onTapCancel: _enabled ? () => _setPressed(false) : null,
             excludeFromSemantics: true,
             child: DefaultTextStyle.merge(
-              style: effectiveTextStyle,
+              style: linkTextStyle,
               child: props.label,
             ),
           ),
@@ -199,9 +196,9 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
   }
 }
 
-// Default style values for [StreamInlineLink].
-class _StreamInlineLinkStyleDefaults extends StreamInlineLinkStyle {
-  _StreamInlineLinkStyleDefaults(this._context);
+// Default theme values for [StreamInlineLink].
+class _StreamInlineLinkThemeDefaults extends StreamInlineLinkThemeData {
+  _StreamInlineLinkThemeDefaults(this._context);
 
   final BuildContext _context;
 
@@ -209,13 +206,5 @@ class _StreamInlineLinkStyleDefaults extends StreamInlineLinkStyle {
   late final StreamTextTheme _textTheme = _context.streamTextTheme;
 
   @override
-  WidgetStateProperty<TextStyle> get textStyle {
-    final link = _textTheme.captionLinkEmphasis.copyWith(color: _colorScheme.textLink, decoration: .none);
-
-    return .fromMap({
-      WidgetState.disabled: link.copyWith(color: _colorScheme.textDisabled),
-      WidgetState.hovered | WidgetState.focused | WidgetState.pressed: link.copyWith(decoration: .underline),
-      WidgetState.any: link,
-    });
-  }
+  TextStyle get textStyle => _textTheme.captionLinkEmphasis.copyWith(color: _colorScheme.textLink, decoration: .none);
 }

@@ -30,14 +30,14 @@ mixin _$StreamInlineLinkThemeData {
     }
 
     return StreamInlineLinkThemeData(
-      style: StreamInlineLinkStyle.lerp(a.style, b.style, t),
+      textStyle: TextStyle.lerp(a.textStyle, b.textStyle, t),
     );
   }
 
-  StreamInlineLinkThemeData copyWith({StreamInlineLinkStyle? style}) {
+  StreamInlineLinkThemeData copyWith({TextStyle? textStyle}) {
     final _this = (this as StreamInlineLinkThemeData);
 
-    return StreamInlineLinkThemeData(style: style ?? _this.style);
+    return StreamInlineLinkThemeData(textStyle: textStyle ?? _this.textStyle);
   }
 
   StreamInlineLinkThemeData merge(StreamInlineLinkThemeData? other) {
@@ -51,7 +51,9 @@ mixin _$StreamInlineLinkThemeData {
       return other;
     }
 
-    return copyWith(style: _this.style?.merge(other.style) ?? other.style);
+    return copyWith(
+      textStyle: _this.textStyle?.merge(other.textStyle) ?? other.textStyle,
+    );
   }
 
   @override
@@ -67,86 +69,12 @@ mixin _$StreamInlineLinkThemeData {
     final _this = (this as StreamInlineLinkThemeData);
     final _other = (other as StreamInlineLinkThemeData);
 
-    return _other.style == _this.style;
-  }
-
-  @override
-  int get hashCode {
-    final _this = (this as StreamInlineLinkThemeData);
-
-    return Object.hash(runtimeType, _this.style);
-  }
-}
-
-mixin _$StreamInlineLinkStyle {
-  bool get canMerge => true;
-
-  static StreamInlineLinkStyle? lerp(
-    StreamInlineLinkStyle? a,
-    StreamInlineLinkStyle? b,
-    double t,
-  ) {
-    if (identical(a, b)) {
-      return a;
-    }
-
-    if (a == null) {
-      return t == 1.0 ? b : null;
-    }
-
-    if (b == null) {
-      return t == 0.0 ? a : null;
-    }
-
-    return StreamInlineLinkStyle(
-      textStyle: WidgetStateProperty.lerp<TextStyle?>(
-        a.textStyle,
-        b.textStyle,
-        t,
-        TextStyle.lerp,
-      ),
-    );
-  }
-
-  StreamInlineLinkStyle copyWith({WidgetStateProperty<TextStyle?>? textStyle}) {
-    final _this = (this as StreamInlineLinkStyle);
-
-    return StreamInlineLinkStyle(textStyle: textStyle ?? _this.textStyle);
-  }
-
-  StreamInlineLinkStyle merge(StreamInlineLinkStyle? other) {
-    final _this = (this as StreamInlineLinkStyle);
-
-    if (other == null || identical(_this, other)) {
-      return _this;
-    }
-
-    if (!other.canMerge) {
-      return other;
-    }
-
-    return copyWith(textStyle: other.textStyle);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-
-    if (other.runtimeType != runtimeType) {
-      return false;
-    }
-
-    final _this = (this as StreamInlineLinkStyle);
-    final _other = (other as StreamInlineLinkStyle);
-
     return _other.textStyle == _this.textStyle;
   }
 
   @override
   int get hashCode {
-    final _this = (this as StreamInlineLinkStyle);
+    final _this = (this as StreamInlineLinkThemeData);
 
     return Object.hash(runtimeType, _this.textStyle);
   }
