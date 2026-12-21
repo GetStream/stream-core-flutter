@@ -77,7 +77,7 @@ class StreamSearchInputThemeData with _$StreamSearchInputThemeData {
   ///
   /// Defaults to fully rounded corners, a minimum height of 48, and [StreamSpacing.md] of padding before the text and,
   /// while the clear button is hidden, after it. Properties left null here come from [StreamTextInputTheme]. Vertical
-  /// padding, or a border wider than 1px, makes the field taller while the clear button shows.
+  /// padding makes the field taller while the clear button shows.
   final StreamTextInputStyle? style;
 
   /// Linearly interpolate between two [StreamSearchInputThemeData] objects.

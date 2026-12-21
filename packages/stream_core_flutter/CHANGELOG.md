@@ -8,6 +8,11 @@
 - Added `StreamInlineLink`, `StreamInlineLinkTheme` and `StreamInlineLinkStyle`, tappable link text that fits in a line
   of text or a header.
 
+### 🐛 Bug Fixes
+
+- `StreamTextInput` draws its border over the field instead of inside its padding, so its content sits where the
+  design places it.
+
 ## 0.5.6
 
 ### ✨ Features

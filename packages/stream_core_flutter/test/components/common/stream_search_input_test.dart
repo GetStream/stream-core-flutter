@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_core_flutter/core.dart';
@@ -135,11 +136,11 @@ void main() {
     await tester.enterText(find.byType(TextField), 'mateo');
     await tester.pump();
 
-    await tester.tap(find.byIcon(_iconsOf(tester).xCircle));
+    await tester.tap(find.byIcon(_iconsOf(tester).xCircle), kind: PointerDeviceKind.mouse);
     await tester.pump();
 
     expect(focusNode.hasFocus, isTrue);
-  });
+  }, variant: TargetPlatformVariant.all());
 
   testWidgets('StreamSearchInput mirrors the search icon and clear button in RTL', (tester) async {
     final controller = TextEditingController(text: 'mateo');

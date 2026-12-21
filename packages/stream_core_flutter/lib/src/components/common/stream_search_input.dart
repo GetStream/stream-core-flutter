@@ -167,30 +167,19 @@ class DefaultStreamSearchInput extends StatefulWidget {
 }
 
 class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
-  static final _clearButtonSize = StreamButtonSize.large.value;
-
-  // The clear button overlaps the field's default 1px border.
-  static const _borderWidth = 1.0;
-
   TextEditingController? _controller;
-  FocusNode? _focusNode;
 
   StreamSearchInputProps get props => widget.props;
 
   TextEditingController get _effectiveController => props.controller ?? (_controller ??= TextEditingController());
 
-  FocusNode get _effectiveFocusNode => props.focusNode ?? (_focusNode ??= FocusNode());
-
   void _clear() {
     _effectiveController.clear();
-    // The clear button goes away with the text, so the field takes its focus.
-    _effectiveFocusNode.requestFocus();
     props.onChanged?.call('');
   }
 
   @override
   void dispose() {
-    _focusNode?.dispose();
     _controller?.dispose();
     super.dispose();
   }
@@ -222,7 +211,7 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
 
         return StreamTextInput(
           controller: _effectiveController,
-          focusNode: _effectiveFocusNode,
+          focusNode: props.focusNode,
           enabled: props.enabled,
           autofocus: props.autofocus,
           readOnly: props.readOnly,
@@ -236,24 +225,16 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
           style: style,
           leading: Icon(icons.search),
           trailing: switch (showsClear) {
-            // Overlaps the field's border so the button sits flush with the
-            // field's edge without making the field taller.
-            true => SizedBox(
-              width: _clearButtonSize - _borderWidth,
-              height: _clearButtonSize - 2 * _borderWidth,
-              child: OverflowBox(
-                alignment: .centerStart,
-                maxWidth: _clearButtonSize,
-                maxHeight: _clearButtonSize,
-                child: StreamButton.icon(
-                  icon: Icon(icons.xCircle),
-                  style: .secondary,
-                  type: .ghost,
-                  size: .large,
-                  themeStyle: const StreamButtonThemeStyle(tapTargetSize: .shrinkWrap),
-                  tooltip: localizations.clearButtonTooltip,
-                  onPressed: _clear,
-                ),
+            // Inside the field's tap region, so clearing keeps the focus on the field.
+            true => TextFieldTapRegion(
+              child: StreamButton.icon(
+                icon: Icon(icons.xCircle),
+                style: .secondary,
+                type: .ghost,
+                size: .large,
+                themeStyle: const StreamButtonThemeStyle(tapTargetSize: .shrinkWrap),
+                tooltip: localizations.clearButtonTooltip,
+                onPressed: _clear,
               ),
             ),
             false => null,
