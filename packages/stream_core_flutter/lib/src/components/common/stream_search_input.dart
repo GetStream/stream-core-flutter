@@ -244,8 +244,6 @@ class _DefaultStreamSearchInputState extends State<DefaultStreamSearchInput> {
   }
 }
 
-// Drops the end side of the padding: the right in left-to-right, the left in
-// right-to-left.
 EdgeInsets _withoutEnd(EdgeInsetsGeometry padding, TextDirection textDirection) {
   final resolved = padding.resolve(textDirection);
   return switch (textDirection) {
@@ -267,6 +265,6 @@ class _StreamSearchInputThemeDefaults extends StreamSearchInputThemeData {
   StreamTextInputStyle get style => StreamTextInputStyle(
     borderRadius: .all(_radius.max),
     contentPadding: .symmetric(horizontal: _spacing.md),
-    constraints: BoxConstraints(minHeight: StreamButtonSize.large.value),
+    constraints: const BoxConstraints(minHeight: 48),
   );
 }

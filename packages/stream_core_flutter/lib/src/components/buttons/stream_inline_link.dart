@@ -128,9 +128,8 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
   void didUpdateWidget(DefaultStreamInlineLink oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_enabled) _pressed = false;
-    // A new focus node rebuilds the FocusableActionDetector and the mouse
-    // region in it (they are keyed on the node). A removed region never reports
-    // the mouse leaving, so drop the old hover and focus.
+    // A new focus node recreates the keyed detector, and its removed mouse
+    // region never reports the mouse leaving.
     if (oldWidget.props.focusNode != props.focusNode) {
       _hovered = false;
       _focused = false;

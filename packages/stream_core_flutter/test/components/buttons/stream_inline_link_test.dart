@@ -235,6 +235,51 @@ void main() {
     expect(_labelStyle(tester).color, _colorSchemeOf(tester).textDisabled);
   });
 
+  testWidgets('StreamInlineLink drops the underline when disabled while pressed', (tester) async {
+    Widget link({required bool enabled}) {
+      return _wrap(StreamInlineLink(label: const Text('See all'), onPressed: enabled ? () {} : null));
+    }
+
+    await tester.pumpWidget(link(enabled: true));
+    final gesture = await tester.startGesture(tester.getCenter(find.text('See all')));
+    addTearDown(gesture.up);
+    await tester.pump();
+
+    await tester.pumpWidget(link(enabled: false));
+    await tester.pumpWidget(link(enabled: true));
+
+    expect(_labelStyle(tester).decoration, TextDecoration.none);
+  });
+
+  testWidgets('StreamInlineLink drops the hover underline when it moves away with a new focus node', (tester) async {
+    final first = FocusNode();
+    final second = FocusNode();
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    Widget link(FocusNode focusNode, AlignmentGeometry alignment) {
+      return MaterialApp(
+        theme: ThemeData(extensions: [StreamTheme()]),
+        home: Scaffold(
+          body: Align(
+            alignment: alignment,
+            child: StreamInlineLink(label: const Text('See all'), focusNode: focusNode, onPressed: () {}),
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(link(first, AlignmentDirectional.topStart));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('See all')));
+    await tester.pump();
+
+    await tester.pumpWidget(link(second, AlignmentDirectional.bottomEnd));
+    await tester.pump();
+
+    expect(_labelStyle(tester).decoration, TextDecoration.none);
+  });
+
   testWidgets('StreamComponentFactory replaces the default inline link', (tester) async {
     await tester.pumpWidget(
       _wrap(

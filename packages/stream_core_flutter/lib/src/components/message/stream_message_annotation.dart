@@ -47,7 +47,7 @@ import '../message_layout/stream_message_layout.dart';
 /// and the label both lead to the same destination.
 ///
 /// When neither is provided, the row is hit-transparent and will not
-/// steal taps from widgets beneath it (e.g., in a [Stack] or overlay).
+/// steal taps from widgets beneath it, such as in a [Stack] or overlay.
 /// For a tappable trailing link while the rest of the row does nothing,
 /// leave [onTap]/[onLongPress] null and pass a [StreamInlineLink] as
 /// [trailing]; it takes the trailing text style and color.
@@ -184,11 +184,11 @@ class StreamMessageAnnotationProps {
   final Widget? separator;
 
   /// The trailing widget, typically a [StreamInlineLink] or a secondary label
-  /// (e.g., a timestamp).
+  /// such as a timestamp.
   ///
   /// Styled by [StreamMessageAnnotationStyle.trailingTextStyle] and
-  /// [StreamMessageAnnotationStyle.trailingTextColor]. A [StreamInlineLink]
-  /// here uses them too.
+  /// [StreamMessageAnnotationStyle.trailingTextColor], a [StreamInlineLink]
+  /// included.
   final Widget? trailing;
 
   /// Called when the annotation row is tapped.

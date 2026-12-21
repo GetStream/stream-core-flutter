@@ -9,8 +9,7 @@
 
 ### 🐛 Bug Fixes
 
-- `StreamTextInput` draws its border over the field instead of inside its padding, so its content sits where the
-  design places it.
+- `StreamTextInput` no longer adds its border width to the content padding.
 
 ## 0.5.6
 

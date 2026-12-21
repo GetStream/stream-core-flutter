@@ -138,7 +138,7 @@ Widget buildStreamInlineLinkShowcase(BuildContext context) {
           ),
           _Section(
             label: 'CUSTOM COLOR',
-            caption: 'A text style with only a color keeps the rest of the default, underline included',
+            caption: 'A text style with only a color keeps the rest of the default, including the underline on hover',
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: StreamInlineLink(

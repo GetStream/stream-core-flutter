@@ -4,6 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_core_flutter/core.dart';
 
 void main() {
+  final filled = TextEditingController(text: 'Mateo');
+  final filledDisabled = TextEditingController(text: 'Mateo');
+  tearDownAll(() {
+    filled.dispose();
+    filledDisabled.dispose();
+  });
+
   group('StreamSearchInput Golden Tests', () {
     for (final brightness in Brightness.values) {
       goldenTest(
@@ -20,7 +27,7 @@ void main() {
             GoldenTestScenario(
               name: 'filled',
               child: _buildInTheme(
-                (context) => StreamSearchInput(controller: TextEditingController(text: 'Mateo')),
+                (context) => StreamSearchInput(controller: filled),
                 brightness: brightness,
               ),
             ),
@@ -32,7 +39,7 @@ void main() {
               name: 'filled, disabled',
               child: _buildInTheme(
                 (context) => StreamSearchInput(
-                  controller: TextEditingController(text: 'Mateo'),
+                  controller: filledDisabled,
                   enabled: false,
                 ),
                 brightness: brightness,
