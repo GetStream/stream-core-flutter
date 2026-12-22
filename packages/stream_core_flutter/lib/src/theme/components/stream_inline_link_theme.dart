@@ -73,8 +73,9 @@ class StreamInlineLinkThemeData with _$StreamInlineLinkThemeData {
   /// The text style of the links, merged over the default.
   ///
   /// Defaults to [StreamTextTheme.captionLinkEmphasis] in [StreamColorScheme.textLink]. A style that sets only some
-  /// properties, such as a color, keeps the default for the rest. The links are still underlined while hovered,
-  /// focused or pressed, and drawn in [StreamColorScheme.textDisabled] while disabled.
+  /// properties, such as a color, keeps the default for the rest. The links are still underlined while hovered, in
+  /// their text color unless the style sets a decoration color, and drawn in [StreamColorScheme.textDisabled] while
+  /// disabled.
   final TextStyle? textStyle;
 
   /// Linearly interpolate between two [StreamInlineLinkThemeData] objects.

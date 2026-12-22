@@ -11,6 +11,9 @@ import '../../theme/stream_theme_extensions.dart';
 /// Unlike a button, it takes only the height of its text, so it fits inside a line of text or a compact header. It
 /// responds to taps, the keyboard and screen readers, and is disabled while `onPressed` is null.
 ///
+/// The label is [StreamTextTheme.captionLinkEmphasis] by default; pass [StreamTextTheme.captionLink] as the text style
+/// for a regular weight.
+///
 /// {@tool snippet}
 ///
 /// A link that opens the rest of a list:
@@ -93,8 +96,8 @@ final class StreamInlineLinkProps {
 
   /// The text style of this link, merged over [StreamInlineLinkThemeData.textStyle].
   ///
-  /// Whatever it sets, the link is underlined while hovered, and drawn in
-  /// [StreamColorScheme.textDisabled] while disabled.
+  /// Whatever it sets, the link is underlined while hovered, in its text color unless the style sets a decoration
+  /// color, and drawn in [StreamColorScheme.textDisabled] while disabled.
   final TextStyle? textStyle;
 }
 
@@ -144,7 +147,7 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
       false => effectiveTextStyle.copyWith(color: colorScheme.textDisabled),
       true when _hovered => effectiveTextStyle.copyWith(
         decoration: .underline,
-        decorationColor: effectiveTextStyle.color,
+        decorationColor: effectiveTextStyle.decorationColor ?? effectiveTextStyle.color,
       ),
       true => effectiveTextStyle,
     };

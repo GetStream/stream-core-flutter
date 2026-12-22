@@ -71,7 +71,7 @@ void main() {
     expect(_labelStyle(tester).color, _colorSchemeOf(tester).textDisabled);
   });
 
-  testWidgets('StreamInlineLink does not change while pressed', (tester) async {
+  testWidgets('StreamInlineLink does not underline the label while pressed', (tester) async {
     await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
 
     final gesture = await tester.startGesture(tester.getCenter(find.text('See all')));
@@ -92,7 +92,7 @@ void main() {
     expect(_labelStyle(tester).decoration, TextDecoration.underline);
   });
 
-  testWidgets('StreamInlineLink underlines in its own color', (tester) async {
+  testWidgets('StreamInlineLink draws the hover underline in the link color, not an inherited one', (tester) async {
     await tester.pumpWidget(
       _wrap(
         DefaultTextStyle(
@@ -108,6 +108,25 @@ void main() {
     await tester.pump();
 
     expect(_labelStyle(tester).decorationColor, _colorSchemeOf(tester).textLink);
+  });
+
+  testWidgets('StreamInlineLink draws the hover underline in the decoration color of its style', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        StreamInlineLink(
+          label: const Text('See all'),
+          textStyle: const TextStyle(decorationColor: Color(0xFFFF0000)),
+          onPressed: () {},
+        ),
+      ),
+    );
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('See all')));
+    await tester.pump();
+
+    expect(_labelStyle(tester).decorationColor, const Color(0xFFFF0000));
   });
 
   testWidgets('StreamInlineLink stays underlined through a mouse click while hovered', (tester) async {
