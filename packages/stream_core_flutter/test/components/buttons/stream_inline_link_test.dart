@@ -92,6 +92,24 @@ void main() {
     expect(_labelStyle(tester).decoration, TextDecoration.underline);
   });
 
+  testWidgets('StreamInlineLink underlines in its own color', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        DefaultTextStyle(
+          style: const TextStyle(decorationColor: Color(0xFF000000)),
+          child: StreamInlineLink(label: const Text('See all'), onPressed: () {}),
+        ),
+      ),
+    );
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('See all')));
+    await tester.pump();
+
+    expect(_labelStyle(tester).decorationColor, _colorSchemeOf(tester).textLink);
+  });
+
   testWidgets('StreamInlineLink stays underlined through a mouse click while hovered', (tester) async {
     await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
 

@@ -142,7 +142,10 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
     final effectiveTextStyle = defaults.textStyle.merge(theme.textStyle).merge(props.textStyle);
     final linkTextStyle = switch (_enabled) {
       false => effectiveTextStyle.copyWith(color: colorScheme.textDisabled),
-      true when _hovered => effectiveTextStyle.copyWith(decoration: .underline),
+      true when _hovered => effectiveTextStyle.copyWith(
+        decoration: .underline,
+        decorationColor: effectiveTextStyle.color,
+      ),
       true => effectiveTextStyle,
     };
 

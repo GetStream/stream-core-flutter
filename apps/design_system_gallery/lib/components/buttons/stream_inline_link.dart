@@ -41,7 +41,7 @@ Widget buildStreamInlineLinkPlayground(BuildContext context) {
     options: _LinkTextStyle.values,
     initialOption: _LinkTextStyle.standard,
     labelBuilder: (option) => option.label,
-    description: 'Merges a text style over the default, which still underlines while hovered, focused or pressed.',
+    description: 'Merges a text style over the default, which still underlines while hovered.',
   );
 
   final color = linkColor.resolve(colorScheme);
