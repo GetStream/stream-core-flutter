@@ -56,13 +56,12 @@ Widget buildStreamMessageAnnotationPlayground(BuildContext context) {
     description: 'The text shown inside the trailing slot.',
   );
 
-  final trailingAsLink = context.knobs.boolean(
-    label: 'Trailing as Link',
-    initialValue: true,
-    description:
-        'Color the trailing text with the theme link color '
-        '(instead of the default primary text color). Skipped for the preview '
-        'presentation, where the link color would lose contrast against the scrim.',
+  final trailingKind = context.knobs.object.dropdown<_TrailingKind>(
+    label: 'Trailing Kind',
+    options: _TrailingKind.values,
+    initialOption: _TrailingKind.inlineLink,
+    labelBuilder: (option) => option.label,
+    description: 'Whether the trailing text is plain, makes the whole row tappable, or is its own StreamInlineLink.',
   );
 
   final spacing = context.knobs.double.slider(
@@ -98,7 +97,18 @@ Widget buildStreamMessageAnnotationPlayground(BuildContext context) {
         'scrim, so the label, icon and trailing switch to textOnAccent.',
   );
 
-  final isActionable = showTrailing && trailingAsLink;
+  final asLink = showTrailing && trailingKind != _TrailingKind.text;
+
+  void showTapped() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Tapped'),
+          duration: Duration(seconds: 1),
+        ),
+      );
+  }
 
   return _PresentationBackdrop(
     presentation: presentation,
@@ -106,22 +116,15 @@ Widget buildStreamMessageAnnotationPlayground(BuildContext context) {
       child: StreamMessageLayout(
         data: StreamMessageLayoutData(presentation: presentation),
         child: StreamMessageAnnotation(
-          onTap: isActionable
-              ? () {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      const SnackBar(
-                        content: Text('Tapped'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                }
-              : null,
+          onTap: showTrailing && trailingKind == _TrailingKind.rowTap ? showTapped : null,
           leading: showLeading ? Icon(leadingIcon.resolve(icons)) : null,
           label: Text(label),
           separator: showSeparator ? StreamMessageAnnotation.separator : null,
-          trailing: showTrailing ? Text(trailingText) : null,
+          trailing: switch ((showTrailing, trailingKind)) {
+            (false, _) => null,
+            (true, _TrailingKind.inlineLink) => StreamInlineLink(label: Text(trailingText), onPressed: showTapped),
+            (true, _) => Text(trailingText),
+          },
           style: StreamMessageAnnotationStyle(
             spacing: StreamMessageLayoutProperty.all(spacing),
             padding: StreamMessageLayoutProperty.all(
@@ -130,12 +133,22 @@ Widget buildStreamMessageAnnotationPlayground(BuildContext context) {
                 horizontal: horizontalPadding,
               ),
             ),
-            trailingTextColor: trailingAsLink ? _linkColor(colorScheme.textLink) : null,
+            trailingTextColor: asLink ? _linkColor(colorScheme.textLink) : null,
           ),
         ),
       ),
     ),
   );
+}
+
+enum _TrailingKind {
+  text('Text'),
+  rowTap('Row tap'),
+  inlineLink('Inline link');
+
+  const _TrailingKind(this.label);
+
+  final String label;
 }
 
 // =============================================================================
@@ -259,18 +272,17 @@ class _AnnotationTypesSection extends StatelessWidget {
           ),
         ),
         _ExampleCard(
-          label: 'Trailing-only gesture',
+          label: 'Trailing link',
           subtitle:
-              'For a narrower tap target, wrap the trailing widget in its '
-              'own GestureDetector and leave onTap null.',
+              'For a narrower tap target, pass a StreamInlineLink as trailing and leave onTap null. '
+              'The link takes the trailing style and is a link for screen readers.',
           child: StreamMessageAnnotation(
             leading: const Icon(Icons.translate),
             label: const Text('Translated'),
             separator: StreamMessageAnnotation.separator,
-            trailing: GestureDetector(
-              onTap: () {},
-              behavior: HitTestBehavior.opaque,
-              child: const Text('Show original'),
+            trailing: StreamInlineLink(
+              label: const Text('Show original'),
+              onPressed: () => _showTapped(context, 'Show original'),
             ),
             style: StreamMessageAnnotationStyle.from(
               trailingTextColor: colorScheme.textLink,
@@ -709,4 +721,16 @@ class _ExampleCard extends StatelessWidget {
       ),
     );
   }
+}
+
+// Shows which link was tapped, so taps are visible in the gallery.
+void _showTapped(BuildContext context, String label) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text('Tapped "$label"'),
+        duration: const Duration(seconds: 1),
+      ),
+    );
 }

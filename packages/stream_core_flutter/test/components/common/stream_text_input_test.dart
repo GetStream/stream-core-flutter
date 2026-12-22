@@ -513,4 +513,21 @@ void main() {
       expect(received?.semanticLabel, 'Label');
     });
   });
+
+  testWidgets('StreamTextInput keeps its content padding whatever the border width', (tester) async {
+    await tester.pumpWidget(
+      _withStreamTheme(
+        SizedBox(
+          width: 300,
+          child: StreamTextInput(
+            leading: const Icon(Icons.search),
+            style: const StreamTextInputStyle(contentPadding: EdgeInsets.all(12), border: BorderSide(width: 4)),
+          ),
+        ),
+      ),
+    );
+
+    final field = tester.getRect(find.byType(StreamTextInput));
+    expect(tester.getTopLeft(find.byIcon(Icons.search)).dx - field.left, 12);
+  });
 }

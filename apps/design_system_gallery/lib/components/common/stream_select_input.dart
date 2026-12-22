@@ -49,8 +49,19 @@ Widget buildStreamSelectInputPlayground(BuildContext context) {
   final valueText = context.knobs.stringOrNull(
     label: 'Value Text',
     initialValue: 'English',
-    description: 'The current selection. Clear or empty it to show the hint.',
+    description: 'The starting selection. Clear it to show the hint; tap the field to pick another.',
   );
+
+  final options = context.knobs
+      .string(
+        label: 'Options',
+        initialValue: _languages.join(', '),
+        description: 'The menu options, separated by commas. Empty disables the field, as there is nothing to pick.',
+      )
+      .split(',')
+      .map((option) => option.trim())
+      .where((option) => option.isNotEmpty)
+      .toList();
 
   final hintText = context.knobs.string(
     label: 'Hint Text',
@@ -61,11 +72,6 @@ Widget buildStreamSelectInputPlayground(BuildContext context) {
   final showLeading = context.knobs.boolean(
     label: 'Show Leading Icon',
     description: 'Whether to show an icon before the value.',
-  );
-
-  final isOpen = context.knobs.boolean(
-    label: 'Is Open',
-    description: 'Whether the menu is open: active border and caret up.',
   );
 
   final helperText = context.knobs.stringOrNull(
@@ -90,16 +96,22 @@ Widget buildStreamSelectInputPlayground(BuildContext context) {
       padding: EdgeInsets.all(spacing.lg),
       child: SizedBox(
         width: 320,
-        child: StreamSelectInput(
-          style: style.style,
-          labelText: labelText,
-          valueText: valueText,
-          hintText: hintText,
-          leading: showLeading ? Icon(icons.language) : null,
-          isOpen: isOpen,
-          helperText: helperText,
-          helperState: helperState,
-          onPressed: isDisabled ? null : () {},
+        child: _LanguageSelect(
+          // A new value or new options from the knobs start the selection over.
+          key: ValueKey((valueText, options.join(','))),
+          initialValue: valueText,
+          options: options,
+          builder: (context, controller, value) => StreamSelectInput(
+            style: style.style,
+            labelText: labelText,
+            valueText: value,
+            hintText: hintText,
+            leading: showLeading ? Icon(icons.language) : null,
+            isOpen: controller.isOpen,
+            helperText: helperText,
+            helperState: helperState,
+            onPressed: isDisabled || options.isEmpty ? null : controller.toggle,
+          ),
         ),
       ),
     ),
@@ -149,7 +161,7 @@ Widget buildStreamSelectInputShowcase(BuildContext context) {
           ],
           const _Section(
             label: 'WITH A MENU',
-            caption: 'The field opens a menu; isOpen follows whether it is showing',
+            caption: 'Opens a field-wide StreamAdaptiveMenuAnchor, or a sheet on phones; isOpen tracks the menu',
             children: [_MenuDemo()],
           ),
           SizedBox(height: spacing.xl),
@@ -158,7 +170,7 @@ Widget buildStreamSelectInputShowcase(BuildContext context) {
             caption: 'The horizontal padding, radius and text styles match StreamTextInput, so the two line up',
             children: [
               StreamTextInput(labelText: 'Name', hintText: 'Your name'),
-              StreamSelectInput(labelText: 'Language', hintText: 'Choose a language', onPressed: () {}),
+              const _MenuDemo(),
             ],
           ),
         ],
@@ -167,35 +179,18 @@ Widget buildStreamSelectInputShowcase(BuildContext context) {
   );
 }
 
-class _MenuDemo extends StatefulWidget {
+class _MenuDemo extends StatelessWidget {
   const _MenuDemo();
 
   @override
-  State<_MenuDemo> createState() => _MenuDemoState();
-}
-
-class _MenuDemoState extends State<_MenuDemo> {
-  String? _selected;
-  var _open = false;
-
-  @override
   Widget build(BuildContext context) {
-    return MenuAnchor(
-      onOpen: () => setState(() => _open = true),
-      onClose: () => setState(() => _open = false),
-      menuChildren: [
-        for (final language in _languages)
-          MenuItemButton(
-            onPressed: () => setState(() => _selected = language),
-            child: Text(language),
-          ),
-      ],
-      builder: (context, controller, child) => StreamSelectInput(
+    return _LanguageSelect(
+      builder: (context, controller, value) => StreamSelectInput(
         labelText: 'Language',
         hintText: 'Choose a language',
-        valueText: _selected,
-        isOpen: _open,
-        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+        valueText: value,
+        isOpen: controller.isOpen,
+        onPressed: controller.toggle,
       ),
     );
   }
@@ -204,6 +199,46 @@ class _MenuDemoState extends State<_MenuDemo> {
 // =============================================================================
 // Shared Widgets
 // =============================================================================
+
+// Opens the languages from the field the builder returns, and keeps the one
+// picked.
+class _LanguageSelect extends StatefulWidget {
+  const _LanguageSelect({super.key, this.initialValue, this.options = _languages, required this.builder});
+
+  final String? initialValue;
+  final List<String> options;
+  final Widget Function(BuildContext context, StreamAdaptiveMenuController controller, String? value) builder;
+
+  @override
+  State<_LanguageSelect> createState() => _LanguageSelectState();
+}
+
+class _LanguageSelectState extends State<_LanguageSelect> {
+  late var _selected = widget.initialValue;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamAdaptiveMenuAnchor(
+      title: 'Language',
+      // A field is a wide anchor, and a narrow menu under it reads as
+      // belonging to something else.
+      matchAnchorWidth: true,
+      sections: [
+        StreamMenuSection(
+          entries: [
+            for (final language in widget.options)
+              StreamMenuEntry(
+                label: language,
+                selected: language == _selected,
+                onSelected: () => setState(() => _selected = language),
+              ),
+          ],
+        ),
+      ],
+      builder: (context, controller, child) => widget.builder(context, controller, _selected),
+    );
+  }
+}
 
 class _Section extends StatelessWidget {
   const _Section({required this.label, required this.caption, required this.children});

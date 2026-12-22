@@ -15,6 +15,7 @@ import '../components/badge/stream_retry_badge.dart';
 import '../components/banner/stream_banner.dart';
 import '../components/buttons/stream_button.dart';
 import '../components/buttons/stream_emoji_button.dart';
+import '../components/buttons/stream_inline_link.dart';
 import '../components/buttons/stream_jump_to_unread_button.dart';
 import '../components/buttons/stream_split_button.dart';
 import '../components/common/stream_checkbox.dart';
@@ -22,6 +23,7 @@ import '../components/common/stream_empty_state.dart';
 import '../components/common/stream_loading_spinner.dart';
 import '../components/common/stream_network_image.dart';
 import '../components/common/stream_progress_bar.dart';
+import '../components/common/stream_search_input.dart';
 import '../components/common/stream_select_input.dart';
 import '../components/common/stream_skeleton_loading.dart';
 import '../components/common/stream_text_input.dart';
@@ -41,6 +43,7 @@ import '../components/dialog/stream_modal_dialog.dart';
 import '../components/dialog/stream_modal_header.dart';
 import '../components/dialog/stream_modal_window.dart';
 import '../components/inline_notification/stream_inline_notification.dart';
+import '../components/list/stream_list_section_header.dart';
 import '../components/list/stream_list_tile.dart';
 import '../components/media_viewer/stream_media_viewer.dart';
 import '../components/message/stream_message_annotation.dart';
@@ -216,7 +219,9 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     StreamComponentBuilder<StreamEmptyStateProps>? emptyState,
     StreamComponentBuilder<StreamErrorBadgeProps>? errorBadge,
     StreamComponentBuilder<StreamFileTypeIconProps>? fileTypeIcon,
+    StreamComponentBuilder<StreamInlineLinkProps>? inlineLink,
     StreamComponentBuilder<StreamInlineNotificationProps>? inlineNotification,
+    StreamComponentBuilder<StreamListSectionHeaderProps>? listSectionHeader,
     StreamComponentBuilder<StreamListTileProps>? listTile,
     StreamComponentBuilder<StreamLoadingSpinnerProps>? loadingSpinner,
     StreamComponentBuilder<StreamMediaViewerProps>? mediaViewer,
@@ -244,6 +249,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     StreamComponentBuilder<StreamReactionPickerProps>? reactionPicker,
     StreamComponentBuilder<StreamReactionsProps>? reactions,
     StreamComponentBuilder<StreamRetryBadgeProps>? retryBadge,
+    StreamComponentBuilder<StreamSearchInputProps>? searchInput,
     StreamComponentBuilder<StreamSelectInputProps>? selectInput,
     StreamComponentBuilder<StreamSheetHeaderProps>? sheetHeader,
     StreamComponentBuilder<StreamSkeletonLoadingProps>? skeletonLoading,
@@ -284,7 +290,9 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
       emptyState: emptyState,
       errorBadge: errorBadge,
       fileTypeIcon: fileTypeIcon,
+      inlineLink: inlineLink,
       inlineNotification: inlineNotification,
+      listSectionHeader: listSectionHeader,
       listTile: listTile,
       loadingSpinner: loadingSpinner,
       mediaViewer: mediaViewer,
@@ -312,6 +320,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
       reactionPicker: reactionPicker,
       reactions: reactions,
       retryBadge: retryBadge,
+      searchInput: searchInput,
       selectInput: selectInput,
       sheetHeader: sheetHeader,
       skeletonLoading: skeletonLoading,
@@ -353,7 +362,9 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     required this.emptyState,
     required this.errorBadge,
     required this.fileTypeIcon,
+    required this.inlineLink,
     required this.inlineNotification,
+    required this.listSectionHeader,
     required this.listTile,
     required this.loadingSpinner,
     required this.mediaViewer,
@@ -381,6 +392,7 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
     required this.reactionPicker,
     required this.reactions,
     required this.retryBadge,
+    required this.searchInput,
     required this.selectInput,
     required this.sheetHeader,
     required this.skeletonLoading,
@@ -531,10 +543,20 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
   /// When null, [StreamFileTypeIcon] uses [DefaultStreamFileTypeIcon].
   final StreamComponentBuilder<StreamFileTypeIconProps>? fileTypeIcon;
 
+  /// Custom builder for inline link widgets.
+  ///
+  /// When null, [StreamInlineLink] uses [DefaultStreamInlineLink].
+  final StreamComponentBuilder<StreamInlineLinkProps>? inlineLink;
+
   /// Custom builder for inline notification widgets.
   ///
   /// When null, [StreamInlineNotification] uses [DefaultStreamInlineNotification].
   final StreamComponentBuilder<StreamInlineNotificationProps>? inlineNotification;
+
+  /// Custom builder for list section header widgets.
+  ///
+  /// When null, [StreamListSectionHeader] uses [DefaultStreamListSectionHeader].
+  final StreamComponentBuilder<StreamListSectionHeaderProps>? listSectionHeader;
 
   /// Custom builder for list tile widgets.
   ///
@@ -682,6 +704,11 @@ class StreamComponentBuilders with _$StreamComponentBuilders {
   ///
   /// When null, [StreamRetryBadge] uses [DefaultStreamRetryBadge].
   final StreamComponentBuilder<StreamRetryBadgeProps>? retryBadge;
+
+  /// Custom builder for search input widgets.
+  ///
+  /// When null, [StreamSearchInput] uses [DefaultStreamSearchInput].
+  final StreamComponentBuilder<StreamSearchInputProps>? searchInput;
 
   /// Custom builder for select input widgets.
   ///

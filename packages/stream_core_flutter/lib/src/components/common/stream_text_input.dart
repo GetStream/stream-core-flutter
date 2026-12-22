@@ -562,6 +562,11 @@ class _DefaultStreamTextInputState extends State<DefaultStreamTextInput> {
               constraints: effectiveConstraints,
               decoration: ShapeDecoration(
                 color: effectiveFillColor,
+                shape: RoundedSuperellipseBorder(borderRadius: effectiveBorderRadius),
+              ),
+              // Painted over the content rather than around it, so the border
+              // takes no room from the padding.
+              foregroundDecoration: ShapeDecoration(
                 shape: RoundedSuperellipseBorder(
                   side: effectiveBorder,
                   borderRadius: effectiveBorderRadius,

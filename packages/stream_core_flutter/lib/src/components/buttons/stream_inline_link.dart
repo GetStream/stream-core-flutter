@@ -1,0 +1,200 @@
+import 'package:flutter/widgets.dart';
+
+import '../../factory/stream_component_factory.dart';
+import '../../theme/components/stream_inline_link_theme.dart';
+import '../../theme/semantics/stream_color_scheme.dart';
+import '../../theme/semantics/stream_text_theme.dart';
+import '../../theme/stream_theme_extensions.dart';
+
+/// A short piece of link text that runs an action when tapped.
+///
+/// Unlike a button, it takes only the height of its text, so it fits inside a line of text or a compact header. It
+/// responds to taps, the keyboard and screen readers, and is disabled while `onPressed` is null.
+///
+/// The label is [StreamTextTheme.captionLinkEmphasis] by default; pass [StreamTextTheme.captionLink] as the text style
+/// for a regular weight.
+///
+/// {@tool snippet}
+///
+/// A link that opens the rest of a list:
+///
+/// ```dart
+/// StreamInlineLink(
+///   label: const Text('See all'),
+///   onPressed: showAll,
+/// )
+/// ```
+/// {@end-tool}
+///
+/// See also:
+///
+///  * [StreamInlineLinkTheme], for customizing the appearance.
+///  * [StreamButton], for an action that stands on its own.
+class StreamInlineLink extends StatelessWidget {
+  /// Creates an inline link.
+  StreamInlineLink({
+    super.key,
+    required Widget label,
+    VoidCallback? onPressed,
+    FocusNode? focusNode,
+    bool autofocus = false,
+    TextStyle? textStyle,
+  }) : props = .new(
+         label: label,
+         onPressed: onPressed,
+         focusNode: focusNode,
+         autofocus: autofocus,
+         textStyle: textStyle,
+       );
+
+  /// The properties that configure this inline link.
+  final StreamInlineLinkProps props;
+
+  @override
+  Widget build(BuildContext context) {
+    final builder = StreamComponentFactory.of(context).inlineLink;
+    if (builder != null) return builder(context, props);
+    return DefaultStreamInlineLink(props: props);
+  }
+}
+
+/// Properties for configuring a [StreamInlineLink].
+///
+/// This class holds all the configuration options for an inline link,
+/// allowing them to be passed through the [StreamComponentFactory].
+///
+/// See also:
+///
+///  * [StreamInlineLink], which uses these properties.
+///  * [DefaultStreamInlineLink], the default implementation.
+@immutable
+final class StreamInlineLinkProps {
+  /// Creates properties for an inline link.
+  const StreamInlineLinkProps({
+    required this.label,
+    this.onPressed,
+    this.focusNode,
+    this.autofocus = false,
+    this.textStyle,
+  });
+
+  /// The text of the link.
+  ///
+  /// Typically a [Text]; the link provides its text style.
+  final Widget label;
+
+  /// Called when the link is tapped or activated with the keyboard.
+  ///
+  /// When null, the link is disabled.
+  final VoidCallback? onPressed;
+
+  /// The focus node of the link, or null to use one of its own.
+  final FocusNode? focusNode;
+
+  /// Whether the link takes the focus when it is first shown.
+  final bool autofocus;
+
+  /// The text style of this link, merged over [StreamInlineLinkThemeData.textStyle].
+  ///
+  /// Whatever it sets, the link is underlined while hovered, in its text color unless the style sets a decoration
+  /// color, and drawn in [StreamColorScheme.textDisabled] while disabled.
+  final TextStyle? textStyle;
+}
+
+/// The default implementation of [StreamInlineLink].
+///
+/// See also:
+///
+///  * [StreamInlineLink], the public API widget.
+///  * [StreamInlineLinkProps], which configures this widget.
+class DefaultStreamInlineLink extends StatefulWidget {
+  /// Creates a default inline link with the given [props].
+  const DefaultStreamInlineLink({super.key, required this.props});
+
+  /// The properties that configure this inline link.
+  final StreamInlineLinkProps props;
+
+  @override
+  State<DefaultStreamInlineLink> createState() => _DefaultStreamInlineLinkState();
+}
+
+class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
+  var _hovered = false;
+
+  StreamInlineLinkProps get props => widget.props;
+
+  bool get _enabled => props.onPressed != null;
+
+  @override
+  void didUpdateWidget(DefaultStreamInlineLink oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new focus node recreates the keyed detector, and its removed mouse
+    // region never reports the mouse leaving.
+    if (oldWidget.props.focusNode != props.focusNode) _hovered = false;
+  }
+
+  void _activate() => props.onPressed?.call();
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.streamColorScheme;
+
+    final theme = context.streamInlineLinkTheme;
+    final defaults = _StreamInlineLinkThemeDefaults(context);
+
+    final effectiveTextStyle = defaults.textStyle.merge(theme.textStyle).merge(props.textStyle);
+    final linkTextStyle = switch (_enabled) {
+      false => effectiveTextStyle.copyWith(color: colorScheme.textDisabled),
+      true when _hovered => effectiveTextStyle.copyWith(
+        decoration: .underline,
+        decorationColor: effectiveTextStyle.decorationColor ?? effectiveTextStyle.color,
+      ),
+      true => effectiveTextStyle,
+    };
+
+    return Semantics(
+      link: true,
+      enabled: _enabled,
+      onTap: props.onPressed,
+      child: FocusableActionDetector(
+        key: ObjectKey(props.focusNode),
+        enabled: _enabled,
+        focusNode: props.focusNode,
+        autofocus: props.autofocus,
+        mouseCursor: _enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _activate()),
+          // Enter maps to this intent instead of ActivateIntent on the web.
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => _activate()),
+        },
+        // Tracks hover itself, as the detector reports it only while the app
+        // shows hover highlights.
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            onTap: props.onPressed,
+            excludeFromSemantics: true,
+            child: DefaultTextStyle.merge(
+              style: linkTextStyle,
+              child: props.label,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Default theme values for [StreamInlineLink].
+class _StreamInlineLinkThemeDefaults extends StreamInlineLinkThemeData {
+  _StreamInlineLinkThemeDefaults(this._context);
+
+  final BuildContext _context;
+
+  late final StreamColorScheme _colorScheme = _context.streamColorScheme;
+  late final StreamTextTheme _textTheme = _context.streamTextTheme;
+
+  @override
+  TextStyle get textStyle => _textTheme.captionLinkEmphasis.copyWith(color: _colorScheme.textLink, decoration: .none);
+}
