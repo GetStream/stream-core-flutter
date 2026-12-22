@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_core_flutter/chat.dart';
@@ -16,11 +17,12 @@ void main() {
     expect(_styleOf(tester, 'View').fontSize, textTheme.metadataDefault.fontSize);
   });
 
-  testWidgets('a trailing inline link underlines while pressed', (tester) async {
+  testWidgets('a trailing inline link underlines while hovered', (tester) async {
     await tester.pumpWidget(_wrap(_annotation()));
 
-    final gesture = await tester.startGesture(tester.getCenter(find.text('View')));
-    addTearDown(gesture.up);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('View')));
     await tester.pump();
 
     expect(_styleOf(tester, 'View').decoration, TextDecoration.underline);

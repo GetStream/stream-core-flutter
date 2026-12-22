@@ -93,7 +93,7 @@ final class StreamInlineLinkProps {
 
   /// The text style of this link, merged over [StreamInlineLinkThemeData.textStyle].
   ///
-  /// Whatever it sets, the link is underlined while hovered, focused or pressed, and drawn in
+  /// Whatever it sets, the link is underlined while hovered, and drawn in
   /// [StreamColorScheme.textDisabled] while disabled.
   final TextStyle? textStyle;
 }
@@ -117,8 +117,6 @@ class DefaultStreamInlineLink extends StatefulWidget {
 
 class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
   var _hovered = false;
-  var _focused = false;
-  var _pressed = false;
 
   StreamInlineLinkProps get props => widget.props;
 
@@ -127,21 +125,12 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
   @override
   void didUpdateWidget(DefaultStreamInlineLink oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_enabled) _pressed = false;
     // A new focus node recreates the keyed detector, and its removed mouse
     // region never reports the mouse leaving.
-    if (oldWidget.props.focusNode != props.focusNode) {
-      _hovered = false;
-      _focused = false;
-    }
+    if (oldWidget.props.focusNode != props.focusNode) _hovered = false;
   }
 
   void _activate() => props.onPressed?.call();
-
-  void _setPressed(bool value) {
-    if (_pressed == value) return;
-    setState(() => _pressed = value);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +142,7 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
     final effectiveTextStyle = defaults.textStyle.merge(theme.textStyle).merge(props.textStyle);
     final linkTextStyle = switch (_enabled) {
       false => effectiveTextStyle.copyWith(color: colorScheme.textDisabled),
-      true when _hovered || _focused || _pressed => effectiveTextStyle.copyWith(decoration: .underline),
+      true when _hovered => effectiveTextStyle.copyWith(decoration: .underline),
       true => effectiveTextStyle,
     };
 
@@ -167,7 +156,6 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
         focusNode: props.focusNode,
         autofocus: props.autofocus,
         mouseCursor: _enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        onShowFocusHighlight: (value) => setState(() => _focused = value),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _activate()),
           // Enter maps to this intent instead of ActivateIntent on the web.
@@ -180,9 +168,6 @@ class _DefaultStreamInlineLinkState extends State<DefaultStreamInlineLink> {
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(
             onTap: props.onPressed,
-            onTapDown: _enabled ? (_) => _setPressed(true) : null,
-            onTapUp: _enabled ? (_) => _setPressed(false) : null,
-            onTapCancel: _enabled ? () => _setPressed(false) : null,
             excludeFromSemantics: true,
             child: DefaultTextStyle.merge(
               style: linkTextStyle,

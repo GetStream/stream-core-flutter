@@ -71,14 +71,14 @@ void main() {
     expect(_labelStyle(tester).color, _colorSchemeOf(tester).textDisabled);
   });
 
-  testWidgets('StreamInlineLink underlines the label while pressed', (tester) async {
+  testWidgets('StreamInlineLink does not change while pressed', (tester) async {
     await tester.pumpWidget(_wrap(StreamInlineLink(label: const Text('See all'), onPressed: () {})));
 
     final gesture = await tester.startGesture(tester.getCenter(find.text('See all')));
     addTearDown(gesture.up);
     await tester.pump();
 
-    expect(_labelStyle(tester).decoration, TextDecoration.underline);
+    expect(_labelStyle(tester).decoration, TextDecoration.none);
   });
 
   testWidgets('StreamInlineLink underlines the label while hovered', (tester) async {
@@ -122,7 +122,7 @@ void main() {
     expect(_labelStyle(tester).decoration, TextDecoration.none);
   });
 
-  testWidgets('StreamInlineLink underlines the label while focused', (tester) async {
+  testWidgets('StreamInlineLink does not underline the label while focused', (tester) async {
     final focusNode = FocusNode();
     addTearDown(focusNode.dispose);
     await tester.pumpWidget(
@@ -134,7 +134,7 @@ void main() {
     focusNode.requestFocus();
     await tester.pump();
 
-    expect(_labelStyle(tester).decoration, TextDecoration.underline);
+    expect(_labelStyle(tester).decoration, TextDecoration.none);
   });
 
   testWidgets('StreamInlineLink does not underline the label at rest', (tester) async {
@@ -204,7 +204,7 @@ void main() {
     expect(_labelStyle(tester).fontSize, textTheme.captionLinkEmphasis.fontSize);
   });
 
-  testWidgets('StreamInlineLink underlines a pressed label whatever its text style', (tester) async {
+  testWidgets('StreamInlineLink underlines a hovered label whatever its text style', (tester) async {
     await tester.pumpWidget(
       _wrap(
         StreamInlineLink(
@@ -215,8 +215,9 @@ void main() {
       ),
     );
 
-    final gesture = await tester.startGesture(tester.getCenter(find.text('See all')));
-    addTearDown(gesture.up);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('See all')));
     await tester.pump();
 
     expect(_labelStyle(tester).decoration, TextDecoration.underline);
@@ -233,22 +234,6 @@ void main() {
     );
 
     expect(_labelStyle(tester).color, _colorSchemeOf(tester).textDisabled);
-  });
-
-  testWidgets('StreamInlineLink forgets a press interrupted by being disabled', (tester) async {
-    Widget link({required bool enabled}) {
-      return _wrap(StreamInlineLink(label: const Text('See all'), onPressed: enabled ? () {} : null));
-    }
-
-    await tester.pumpWidget(link(enabled: true));
-    final gesture = await tester.startGesture(tester.getCenter(find.text('See all')));
-    addTearDown(gesture.up);
-    await tester.pump();
-
-    await tester.pumpWidget(link(enabled: false));
-    await tester.pumpWidget(link(enabled: true));
-
-    expect(_labelStyle(tester).decoration, TextDecoration.none);
   });
 
   testWidgets('StreamInlineLink drops the hover underline when it moves away with a new focus node', (tester) async {

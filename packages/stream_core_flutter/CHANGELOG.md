@@ -9,7 +9,7 @@
 
 ### 🐛 Bug Fixes
 
-- `StreamTextInput` no longer adds its border width to the content padding.
+- `StreamTextInput` is 2px shorter by default and its content sits 1px closer to the edge, matching the design.
 
 ## 0.5.6
 
