@@ -53,7 +53,7 @@ void main() {
     'a floating StreamButton': StreamTheme(
       colorScheme: colorScheme,
       buttonTheme: StreamButtonThemeData(
-        primary: StreamButtonTypeStyle(solid: StreamButtonThemeStyle.from(shadowColor: themeShadowColor)),
+        primary: StreamButtonTypeStyle(solid: .from(shadowColor: themeShadowColor)),
       ),
     ),
     'a floating StreamAvatar': StreamTheme(

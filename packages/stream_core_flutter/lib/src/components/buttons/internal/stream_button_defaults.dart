@@ -105,7 +105,7 @@ mixin _SharedButtonDefaults on StreamButtonThemeStyle {
   }
 
   @override
-  WidgetStateProperty<Color> get shadowColor => WidgetStatePropertyAll(colorScheme.shadowColor);
+  WidgetStateProperty<Color> get shadowColor => .all(colorScheme.shadowColor);
 }
 
 // -- Primary defaults -------------------------------------------------------
