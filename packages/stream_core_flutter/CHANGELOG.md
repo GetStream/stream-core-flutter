@@ -19,8 +19,8 @@
 
 ### 🔄 Changed
 
-- Elevated components now use `StreamColorScheme.shadowColor` instead of the app's Material shadow color, which
-  lightens the default light-mode shadow from solid black to black at 45%. Set it to customize every shadow at once.
+- Elevated components now use `StreamColorScheme.shadowColor` instead of the app's Material shadow color. The default
+  light-mode shadow goes from solid black to black at 45%. Set `StreamColorScheme.shadowColor` to keep a custom color.
 
 ## 0.5.6
 

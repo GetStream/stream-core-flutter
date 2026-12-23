@@ -126,8 +126,8 @@ void main() {
         ),
       );
 
-      final elevations = tester.widgetList<PhysicalShape>(find.byType(PhysicalShape)).map((shape) => shape.elevation);
-      expect(elevations, everyElement(11));
+      final shapes = tester.widgetList<PhysicalShape>(find.byType(PhysicalShape));
+      expect({for (final shape in shapes) shape.elevation}, {11.0});
     });
   }
 }

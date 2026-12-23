@@ -145,7 +145,7 @@ class StreamAvatarGroupProps {
   /// Whether each individual avatar is in a floating state, rendering with a drop shadow.
   ///
   /// Defaults to false. The elevation used is [StreamAvatarThemeData.floatingElevation],
-  /// falling back to `3`.
+  /// falling back to `6`.
   final bool isFloating;
 
   /// Screen-reader label for the avatar group.

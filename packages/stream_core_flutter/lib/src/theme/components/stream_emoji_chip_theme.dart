@@ -166,7 +166,7 @@ class StreamEmojiChipThemeStyle with _$StreamEmojiChipThemeStyle {
   /// Only visible when [elevation] is above zero. A transparent color hides
   /// the shadow.
   ///
-  /// Falls back to [StreamColorScheme.shadowColor].
+  /// If null, falls back to [StreamColorScheme.shadowColor].
   final WidgetStateProperty<Color?>? shadowColor;
 
   /// The display size of the emoji/icon in logical pixels.
