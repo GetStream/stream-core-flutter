@@ -1362,10 +1362,10 @@ Two things to expect when elevating a component:
   `strokeAlignOutside` on the Material's own `shape` gets clipped. Draw the border
   in a `DecoratedBox` **outside** the `Material` instead. `StreamAvatar` shows the
   shape.
-- The shadow colour resolves to `ThemeData.shadowColor` from the **host** app, since
-  this package contributes a `ThemeExtension` rather than building its own
-  `ThemeData`. Pass an explicit `shadowColor` when a component must not drift with
-  the embedding app's theme.
+- Pass `colorScheme.shadowColor` as the `shadowColor`. Without it, `Material` takes the
+  shadow color from the **host** app's theme, since this package contributes a
+  `ThemeExtension` rather than building its own `ThemeData`. That color defaults to solid
+  black, which is darker than the design in light mode.
 
 ### Component factory
 

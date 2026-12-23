@@ -587,6 +587,7 @@ class _FloatingChrome extends StatelessWidget {
         child: Material(
           color: pillColor,
           elevation: elevation,
+          shadowColor: context.streamColorScheme.shadowColor,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: borderRadius,

@@ -119,6 +119,8 @@ class StreamColorScheme with _$StreamColorScheme {
     Color? backgroundHover,
     Color? backgroundPressed,
     Color? backgroundSelected,
+    // Shadow
+    Color? shadowColor,
     // System
     Color? systemText,
     Color? systemScrollbar,
@@ -202,6 +204,9 @@ class StreamColorScheme with _$StreamColorScheme {
     backgroundHover ??= light_tokens.StreamTokens.backgroundUtilityHover;
     backgroundPressed ??= light_tokens.StreamTokens.backgroundUtilityPressed;
     backgroundSelected ??= light_tokens.StreamTokens.backgroundUtilitySelected;
+
+    // Shadow
+    shadowColor ??= light_tokens.StreamTokens.shadowColor;
 
     // System
     systemText ??= light_tokens.StreamTokens.systemText;
@@ -296,6 +301,7 @@ class StreamColorScheme with _$StreamColorScheme {
       backgroundHover: backgroundHover,
       backgroundPressed: backgroundPressed,
       backgroundSelected: backgroundSelected,
+      shadowColor: shadowColor,
       systemText: systemText,
       systemScrollbar: systemScrollbar,
       avatarPalette: avatarPalette,
@@ -374,6 +380,8 @@ class StreamColorScheme with _$StreamColorScheme {
     Color? backgroundHover,
     Color? backgroundPressed,
     Color? backgroundSelected,
+    // Shadow
+    Color? shadowColor,
     // System
     Color? systemText,
     Color? systemScrollbar,
@@ -457,6 +465,9 @@ class StreamColorScheme with _$StreamColorScheme {
     backgroundHover ??= dark_tokens.StreamTokens.backgroundUtilityHover;
     backgroundPressed ??= dark_tokens.StreamTokens.backgroundUtilityPressed;
     backgroundSelected ??= dark_tokens.StreamTokens.backgroundUtilitySelected;
+
+    // Shadow
+    shadowColor ??= dark_tokens.StreamTokens.shadowColor;
 
     // System
     systemText ??= dark_tokens.StreamTokens.systemText;
@@ -550,6 +561,7 @@ class StreamColorScheme with _$StreamColorScheme {
       backgroundHover: backgroundHover,
       backgroundPressed: backgroundPressed,
       backgroundSelected: backgroundSelected,
+      shadowColor: shadowColor,
       systemText: systemText,
       systemScrollbar: systemScrollbar,
       avatarPalette: avatarPalette,
@@ -653,6 +665,8 @@ class StreamColorScheme with _$StreamColorScheme {
     required this.backgroundHover,
     required this.backgroundPressed,
     required this.backgroundSelected,
+    // Shadow
+    required this.shadowColor,
     // System
     required this.systemText,
     required this.systemScrollbar,
@@ -896,6 +910,14 @@ class StreamColorScheme with _$StreamColorScheme {
 
   /// The selected state border color.
   final Color borderSelected;
+
+  // ---- Shadow colors ----
+
+  /// Shadow color for elevated surfaces, such as [Material].
+  ///
+  /// For shadows drawn from an elevation level and one color. Do not combine it
+  /// with `StreamBoxShadow`, whose values already include their own opacity.
+  final Color shadowColor;
 
   // ---- System colors ----
 

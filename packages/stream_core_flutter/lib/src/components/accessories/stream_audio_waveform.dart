@@ -216,6 +216,7 @@ class StreamAudioWaveformSliderThumb extends StatelessWidget {
       color: color,
       shape: .circle,
       elevation: elevation,
+      shadowColor: context.streamColorScheme.shadowColor,
       child: SizedBox.square(
         dimension: size,
         child: DecoratedBox(

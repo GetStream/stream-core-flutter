@@ -271,6 +271,7 @@ class DefaultStreamSnackbar extends StatelessWidget {
         child: Material(
           shape: effectiveShape,
           elevation: effectiveElevation,
+          shadowColor: context.streamColorScheme.shadowColor,
           color: effectiveBackgroundColor,
           child: Padding(
             padding: effectivePadding,

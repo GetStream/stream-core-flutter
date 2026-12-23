@@ -199,6 +199,7 @@ class DefaultStreamReactionPicker extends StatelessWidget {
     return Material(
       shape: shape,
       elevation: effectiveElevation,
+      shadowColor: context.streamColorScheme.shadowColor,
       clipBehavior: .antiAlias,
       color: effectiveBackgroundColor,
       child: Row(

@@ -237,6 +237,7 @@ class DefaultStreamAvatar extends StatelessWidget {
           shape: const CircleBorder(),
           color: effectiveBackgroundColor,
           elevation: effectiveElevation,
+          shadowColor: context.streamColorScheme.shadowColor,
           clipBehavior: .antiAlias,
           child: Center(
             // Need to disable text scaling here so that the text doesn't

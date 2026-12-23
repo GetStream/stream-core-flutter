@@ -33,4 +33,12 @@ void main() {
       expect(colorScheme.backgroundErrorSubtle, error);
     });
   }
+
+  test('StreamColorScheme.light defaults the shadow color to black at 45%', () {
+    expect(StreamColorScheme.light().shadowColor, const Color(0x73000000));
+  });
+
+  test('StreamColorScheme.dark defaults the shadow color to solid black', () {
+    expect(StreamColorScheme.dark().shadowColor, const Color(0xFF000000));
+  });
 }

@@ -101,6 +101,7 @@ class StreamContextMenu extends StatelessWidget {
     return IntrinsicWidth(
       child: Material(
         elevation: effectiveElevation,
+        shadowColor: context.streamColorScheme.shadowColor,
         shape: effectiveShape,
         clipBehavior: clipBehavior,
         color: effectiveBackgroundColor,

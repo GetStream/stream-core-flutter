@@ -58,7 +58,7 @@ void main() {
     final surface = _surface(tester);
     expect(surface.backgroundColor, context.streamColorScheme.backgroundElevation1);
     expect(surface.elevation, context.streamElevation.level4);
-    expect(surface.shadowColor, Theme.of(context).colorScheme.shadow);
+    expect(surface.shadowColor, context.streamColorScheme.shadowColor);
     expect(surface.insetPadding, EdgeInsets.all(context.streamSpacing.xxl));
     expect(
       surface.shape,
@@ -159,10 +159,11 @@ void main() {
     });
 
     testWidgets('casts a shadow whatever the app dialog theme says (useMaterial3: $useMaterial3)', (tester) async {
+      final streamTheme = StreamTheme();
       final theme = ThemeData(
         useMaterial3: useMaterial3,
         dialogTheme: const DialogThemeData(shadowColor: Colors.transparent),
-        extensions: [StreamTheme()],
+        extensions: [streamTheme],
       );
       await tester.pumpWidget(
         MaterialApp(
@@ -174,7 +175,7 @@ void main() {
       final painted = tester.widget<PhysicalShape>(
         find.descendant(of: find.byType(Dialog), matching: find.byType(PhysicalShape)).first,
       );
-      expect(painted.shadowColor, theme.colorScheme.shadow);
+      expect(painted.shadowColor, streamTheme.colorScheme.shadowColor);
     });
   }
 

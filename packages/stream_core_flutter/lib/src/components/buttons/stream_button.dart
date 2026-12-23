@@ -393,6 +393,7 @@ class _DefaultStreamButtonState extends State<DefaultStreamButton> {
           textStyle: themeStyle.textStyle,
           iconSize: themeStyle.iconSize,
           elevation: themeStyle.elevation,
+          shadowColor: WidgetStatePropertyAll(context.streamColorScheme.shadowColor),
           backgroundColor: themeStyle.backgroundColor,
           foregroundColor: themeStyle.foregroundColor,
           iconColor: themeStyle.foregroundColor,

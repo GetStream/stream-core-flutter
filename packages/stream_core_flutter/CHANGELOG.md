@@ -6,6 +6,12 @@
 - Added `StreamListSectionHeader` and `StreamListSectionHeaderTheme`, a header for a group of list items with an
   optional action.
 - Added `StreamInlineLink` and `StreamInlineLinkTheme`, tappable link text that fits in a line of text or a header.
+- Added `StreamColorScheme.shadowColor`, the color of the shadow under elevated components.
+
+### 🔄 Changed
+
+- Elevated components now use `StreamColorScheme.shadowColor` instead of the app's Material shadow color, which
+  lightens the default light-mode shadow from solid black to black at 45%. Set `shadowColor` to customize it.
 
 ### 🐛 Bug Fixes
 
