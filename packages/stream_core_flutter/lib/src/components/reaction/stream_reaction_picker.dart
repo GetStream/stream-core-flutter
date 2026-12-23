@@ -168,6 +168,7 @@ class DefaultStreamReactionPicker extends StatelessWidget {
     final effectiveSide = theme.side ?? defaults.side;
     final effectiveShape = theme.shape ?? defaults.shape;
     final effectiveElevation = theme.elevation ?? defaults.elevation;
+    final effectiveShadowColor = theme.shadowColor ?? defaults.shadowColor;
     final effectiveSpacing = theme.spacing ?? defaults.spacing;
     final effectiveBackgroundColor = theme.backgroundColor ?? defaults.backgroundColor;
 
@@ -199,7 +200,7 @@ class DefaultStreamReactionPicker extends StatelessWidget {
     return Material(
       shape: shape,
       elevation: effectiveElevation,
-      shadowColor: context.streamColorScheme.shadowColor,
+      shadowColor: effectiveShadowColor,
       clipBehavior: .antiAlias,
       color: effectiveBackgroundColor,
       child: Row(
@@ -233,6 +234,9 @@ class _StreamReactionPickerThemeDefaults extends StreamReactionPickerThemeData {
 
   @override
   double get elevation => 3;
+
+  @override
+  Color get shadowColor => _colorScheme.shadowColor;
 
   @override
   double get spacing => _spacing.xxxs;

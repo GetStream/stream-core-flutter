@@ -181,6 +181,7 @@ class StreamButtonThemeStyle with _$StreamButtonThemeStyle {
     this.borderColor,
     this.overlayColor,
     this.elevation,
+    this.shadowColor,
     this.iconSize,
     this.textStyle,
     this.shape,
@@ -226,6 +227,7 @@ class StreamButtonThemeStyle with _$StreamButtonThemeStyle {
     Color? hoveredOverlayColor,
     Color? pressedOverlayColor,
     double? elevation,
+    Color? shadowColor,
     double? iconSize,
     TextStyle? textStyle,
     OutlinedBorder? shape,
@@ -242,6 +244,7 @@ class StreamButtonThemeStyle with _$StreamButtonThemeStyle {
       borderColor: WidgetStateUtils.resolveWith(borderColor, null, disabledBorderColor),
       overlayColor: WidgetStateUtils.resolveOverlay(overlayColor, hoveredOverlayColor, pressedOverlayColor),
       elevation: WidgetStateUtils.allOrNull(elevation),
+      shadowColor: WidgetStateUtils.allOrNull(shadowColor),
       iconSize: WidgetStateUtils.allOrNull(iconSize),
       textStyle: WidgetStateUtils.allOrNull(textStyle),
       shape: WidgetStateUtils.allOrNull(shape),
@@ -279,6 +282,11 @@ class StreamButtonThemeStyle with _$StreamButtonThemeStyle {
   ///
   /// Controls the shadow depth. Typically non-zero only for floating buttons.
   final WidgetStateProperty<double?>? elevation;
+
+  /// The color of the shadow the button casts at [elevation].
+  ///
+  /// If null, defaults to [StreamColorScheme.shadowColor].
+  final WidgetStateProperty<Color?>? shadowColor;
 
   /// The size of icons inside the button.
   ///

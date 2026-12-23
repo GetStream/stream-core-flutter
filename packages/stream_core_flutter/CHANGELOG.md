@@ -7,15 +7,20 @@
   optional action.
 - Added `StreamInlineLink` and `StreamInlineLinkTheme`, tappable link text that fits in a line of text or a header.
 - Added `StreamColorScheme.shadowColor`, the color of the shadow under elevated components.
-
-### 🔄 Changed
-
-- Elevated components now use `StreamColorScheme.shadowColor` instead of the app's Material shadow color, which
-  lightens the default light-mode shadow from solid black to black at 45%. Set `shadowColor` to customize it.
+- Added `shadowColor` to the button, avatar, bottom nav bar, snackbar, context menu, reaction picker and playback
+  speed toggle themes, to override `StreamColorScheme.shadowColor` for one component.
 
 ### 🐛 Bug Fixes
 
 - `StreamTextInput` is 2px shorter by default and its content sits 1px closer to the edge, matching the design.
+- Fixed `StreamPlaybackSpeedToggleStyle.elevation` not drawing a shadow.
+- Fixed `StreamAvatarGroup` and `StreamAvatarStack` ignoring the `floatingElevation` of a surrounding
+  `StreamAvatarTheme`.
+
+### 🔄 Changed
+
+- Elevated components now use `StreamColorScheme.shadowColor` instead of the app's Material shadow color, which
+  lightens the default light-mode shadow from solid black to black at 45%. Set it to customize every shadow at once.
 
 ## 0.5.6
 

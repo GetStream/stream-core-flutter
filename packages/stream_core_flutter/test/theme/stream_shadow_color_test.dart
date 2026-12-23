@@ -4,6 +4,9 @@ import 'package:stream_core_flutter/chat.dart';
 
 void main() {
   const shadowColor = Color(0xFF123456);
+  const themeShadowColor = Color(0xFF654321);
+
+  final colorScheme = StreamColorScheme.light(shadowColor: shadowColor);
 
   final components = <String, Widget Function()>{
     'a floating StreamButton': () => StreamButton(isFloating: true, onPressed: () {}, child: const Text('Send')),
@@ -31,23 +34,108 @@ void main() {
       onDismissPressed: () {},
     ),
     'StreamAudioWaveformSliderThumb': () => const StreamAudioWaveformSliderThumb(),
+    'an elevated StreamPlaybackSpeedToggle': () => StreamPlaybackSpeedToggle(
+      value: .x1,
+      onChanged: (_) {},
+      style: .from(elevation: 3),
+    ),
   };
 
   for (final MapEntry(key: name, value: build) in components.entries) {
     testWidgets('$name casts its shadow in StreamColorScheme.shadowColor', (tester) async {
-      await _pumpWithShadowColor(tester, shadowColor, build());
+      await _pumpWithTheme(tester, StreamTheme(colorScheme: colorScheme), build());
 
       expect(_castShadowColors(tester), {shadowColor});
     });
   }
+
+  final themes = <String, StreamTheme>{
+    'a floating StreamButton': StreamTheme(
+      colorScheme: colorScheme,
+      buttonTheme: StreamButtonThemeData(
+        primary: StreamButtonTypeStyle(solid: StreamButtonThemeStyle.from(shadowColor: themeShadowColor)),
+      ),
+    ),
+    'a floating StreamAvatar': StreamTheme(
+      colorScheme: colorScheme,
+      avatarTheme: const StreamAvatarThemeData(shadowColor: themeShadowColor),
+    ),
+    'a floating StreamBottomNavBar': StreamTheme(
+      colorScheme: colorScheme,
+      bottomNavBarTheme: const StreamBottomNavBarThemeData(
+        style: StreamBottomNavBarStyle(shadowColor: themeShadowColor),
+      ),
+    ),
+    'StreamSnackbar': StreamTheme(
+      colorScheme: colorScheme,
+      snackbarTheme: const StreamSnackbarThemeData(style: StreamSnackbarStyle(shadowColor: themeShadowColor)),
+    ),
+    'StreamContextMenu': StreamTheme(
+      colorScheme: colorScheme,
+      contextMenuTheme: const StreamContextMenuThemeData(
+        style: StreamContextMenuStyle(shadowColor: themeShadowColor),
+      ),
+    ),
+    'StreamReactionPicker': StreamTheme(
+      colorScheme: colorScheme,
+      reactionPickerTheme: const StreamReactionPickerThemeData(shadowColor: themeShadowColor),
+    ),
+    'an elevated StreamPlaybackSpeedToggle': StreamTheme(
+      colorScheme: colorScheme,
+      playbackSpeedToggleTheme: StreamPlaybackSpeedToggleThemeData(style: .from(shadowColor: themeShadowColor)),
+    ),
+  };
+
+  for (final MapEntry(key: name, value: theme) in themes.entries) {
+    testWidgets('$name prefers the shadow color of its theme', (tester) async {
+      await _pumpWithTheme(tester, theme, components[name]!());
+
+      expect(_castShadowColors(tester), {themeShadowColor});
+    });
+  }
+
+  final avatars = [
+    for (final name in ['A', 'B']) StreamAvatar(placeholder: (_) => Text(name)),
+  ];
+  final avatarCollections = <String, Widget Function()>{
+    'StreamAvatarGroup': () => StreamAvatarGroup(isFloating: true, children: avatars),
+    'StreamAvatarStack': () => StreamAvatarStack(isFloating: true, children: avatars),
+  };
+
+  for (final MapEntry(key: name, value: build) in avatarCollections.entries) {
+    testWidgets('a floating $name uses the shadow color of a surrounding StreamAvatarTheme', (tester) async {
+      await _pumpWithTheme(
+        tester,
+        StreamTheme(colorScheme: colorScheme),
+        StreamAvatarTheme(
+          data: const StreamAvatarThemeData(shadowColor: themeShadowColor),
+          child: build(),
+        ),
+      );
+
+      expect(_castShadowColors(tester), {themeShadowColor});
+    });
+
+    testWidgets('a floating $name uses the elevation of a surrounding StreamAvatarTheme', (tester) async {
+      await _pumpWithTheme(
+        tester,
+        StreamTheme(colorScheme: colorScheme),
+        StreamAvatarTheme(
+          data: const StreamAvatarThemeData(floatingElevation: 11),
+          child: build(),
+        ),
+      );
+
+      final elevations = tester.widgetList<PhysicalShape>(find.byType(PhysicalShape)).map((shape) => shape.elevation);
+      expect(elevations, everyElement(11));
+    });
+  }
 }
 
-Future<void> _pumpWithShadowColor(WidgetTester tester, Color shadowColor, Widget child) {
+Future<void> _pumpWithTheme(WidgetTester tester, StreamTheme theme, Widget child) {
   return tester.pumpWidget(
     MaterialApp(
-      theme: ThemeData(
-        extensions: [StreamTheme(colorScheme: StreamColorScheme.light(shadowColor: shadowColor))],
-      ),
+      theme: ThemeData(extensions: [theme]),
       home: Center(child: child),
     ),
   );

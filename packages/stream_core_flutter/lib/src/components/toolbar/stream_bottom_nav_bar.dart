@@ -358,6 +358,7 @@ class _DefaultStreamBottomNavBarState extends State<DefaultStreamBottomNavBar> w
     final effectiveBorderColor = style?.borderColor ?? defaults.borderColor;
     final effectiveBorderRadius = style?.borderRadius ?? defaults.borderRadius;
     final effectiveElevation = style?.floatingElevation ?? defaults.floatingElevation;
+    final effectiveShadowColor = style?.shadowColor ?? defaults.shadowColor;
 
     final tiles = StreamBadgeNotificationTheme(
       data: const StreamBadgeNotificationThemeData(size: StreamBadgeNotificationSize.xs),
@@ -393,6 +394,7 @@ class _DefaultStreamBottomNavBarState extends State<DefaultStreamBottomNavBar> w
           borderColor: effectiveBorderColor,
           borderRadius: effectiveBorderRadius,
           elevation: effectiveElevation,
+          shadowColor: effectiveShadowColor,
           child: tiles,
         ),
       },
@@ -523,6 +525,7 @@ class _FloatingChrome extends StatelessWidget {
     required this.borderColor,
     required this.borderRadius,
     required this.elevation,
+    required this.shadowColor,
     required this.child,
   });
 
@@ -531,6 +534,7 @@ class _FloatingChrome extends StatelessWidget {
   final Color borderColor;
   final BorderRadiusGeometry borderRadius;
   final double elevation;
+  final Color shadowColor;
   final Widget child;
 
   LinearGradient _buildGradient({
@@ -587,7 +591,7 @@ class _FloatingChrome extends StatelessWidget {
         child: Material(
           color: pillColor,
           elevation: elevation,
-          shadowColor: context.streamColorScheme.shadowColor,
+          shadowColor: shadowColor,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: borderRadius,
@@ -617,6 +621,9 @@ class _StreamBottomNavBarStyleDefaults extends StreamBottomNavBarStyle {
 
   @override
   double get floatingElevation => _elevation.level3;
+
+  @override
+  Color get shadowColor => _colorScheme.shadowColor;
 
   @override
   Color get backgroundColor => _colorScheme.backgroundElevation1;

@@ -140,6 +140,7 @@ class StreamAvatarThemeData with _$StreamAvatarThemeData {
     this.border,
     this.isFloating,
     this.floatingElevation,
+    this.shadowColor,
   });
 
   /// The default size for avatars.
@@ -176,6 +177,11 @@ class StreamAvatarThemeData with _$StreamAvatarThemeData {
   /// Used when [StreamAvatar.isFloating] (or [isFloating]) is true.
   /// Falls back to the default elevation of `6`.
   final double? floatingElevation;
+
+  /// The color of the shadow the avatar casts at [floatingElevation].
+  ///
+  /// Falls back to [StreamColorScheme.shadowColor].
+  final Color? shadowColor;
 
   /// Linearly interpolate between two [StreamAvatarThemeData] objects.
   static StreamAvatarThemeData? lerp(

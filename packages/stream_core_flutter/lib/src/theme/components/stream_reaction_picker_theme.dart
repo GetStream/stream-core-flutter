@@ -99,6 +99,7 @@ class StreamReactionPickerThemeData with _$StreamReactionPickerThemeData {
     this.backgroundColor,
     this.padding,
     this.elevation,
+    this.shadowColor,
     this.spacing,
     this.shape,
     this.side,
@@ -112,6 +113,11 @@ class StreamReactionPickerThemeData with _$StreamReactionPickerThemeData {
 
   /// The elevation of the reaction picker container.
   final double? elevation;
+
+  /// The color of the shadow the reaction picker casts at [elevation].
+  ///
+  /// Falls back to [StreamColorScheme.shadowColor].
+  final Color? shadowColor;
 
   /// The gap between adjacent reaction items in the picker.
   final double? spacing;

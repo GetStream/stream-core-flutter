@@ -94,6 +94,7 @@ class StreamContextMenu extends StatelessWidget {
 
     final effectiveBackgroundColor = themeStyle?.backgroundColor ?? defaults.backgroundColor;
     final effectiveElevation = elevation ?? themeStyle?.elevation ?? defaults.elevation;
+    final effectiveShadowColor = themeStyle?.shadowColor ?? defaults.shadowColor;
     final effectivePadding = themeStyle?.padding ?? defaults.padding;
     final effectiveSide = themeStyle?.side ?? defaults.side;
     final effectiveShape = (themeStyle?.shape ?? defaults.shape).copyWith(side: effectiveSide);
@@ -101,7 +102,7 @@ class StreamContextMenu extends StatelessWidget {
     return IntrinsicWidth(
       child: Material(
         elevation: effectiveElevation,
-        shadowColor: context.streamColorScheme.shadowColor,
+        shadowColor: effectiveShadowColor,
         shape: effectiveShape,
         clipBehavior: clipBehavior,
         color: effectiveBackgroundColor,
@@ -185,6 +186,9 @@ class _ContextMenuStyleDefaults extends StreamContextMenuStyle {
 
   @override
   double get elevation => 3;
+
+  @override
+  Color get shadowColor => _colorScheme.shadowColor;
 
   @override
   OutlinedBorder get shape => RoundedRectangleBorder(borderRadius: .all(_radius.lg));
