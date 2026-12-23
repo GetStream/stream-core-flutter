@@ -1348,7 +1348,7 @@ reads visibly different from the elevated component next to it.
 
 `StreamBoxShadow` stays for the cases Material genuinely cannot reach:
 
-- text shadows (`TextStyle.shadows`), as in `StreamBadgeCount`;
+- text shadows (`TextStyle.shadows`);
 - custom painting, where there is no `Material` to elevate;
 - a surface that must stay translucent — `Material` treats a transparent colour as
   a transparent occluder and the shadow shows through.

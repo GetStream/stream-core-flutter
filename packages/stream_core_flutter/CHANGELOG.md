@@ -9,6 +9,7 @@
 - Added `StreamColorScheme.shadowColor`, the color of the shadow under elevated components.
 - Added `shadowColor` to the button, avatar, bottom nav bar, snackbar, context menu, reaction picker and playback
   speed toggle themes, to override `StreamColorScheme.shadowColor` for one component.
+- Added `elevation` and `shadowColor` to `StreamBadgeCountThemeData`.
 
 ### 🐛 Bug Fixes
 
@@ -16,11 +17,14 @@
 - Fixed `StreamPlaybackSpeedToggleStyle.elevation` not drawing a shadow.
 - Fixed `StreamAvatarGroup` and `StreamAvatarStack` ignoring the `floatingElevation` of a surrounding
   `StreamAvatarTheme`.
+- Fixed the count badge of `StreamAvatarGroup` ignoring a surrounding `StreamBadgeCountTheme`.
 
 ### 🔄 Changed
 
 - Elevated components now use `StreamColorScheme.shadowColor` instead of the app's Material shadow color. The default
   light-mode shadow goes from solid black to black at 45%. Set `StreamColorScheme.shadowColor` to keep a custom color.
+- `StreamBadgeCount` now takes its shadow from `StreamElevation.level2` and `StreamColorScheme.shadowColor` instead of
+  `StreamBoxShadow.elevation2`.
 
 ## 0.5.6
 

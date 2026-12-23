@@ -20,6 +20,7 @@ void main() {
       onTap: (_) {},
       style: const StreamBottomNavBarStyle(surfaceStyle: .floating),
     ),
+    'StreamBadgeCount': () => StreamBadgeCount(label: '5'),
     'StreamSnackbar': () => StreamSnackbar(message: const Text('Message sent')),
     'StreamContextMenu': () => const StreamContextMenu(children: [Text('Reply')]),
     'StreamReactionPicker': () => StreamReactionPicker(items: const []),
@@ -65,6 +66,10 @@ void main() {
       bottomNavBarTheme: const StreamBottomNavBarThemeData(
         style: StreamBottomNavBarStyle(shadowColor: themeShadowColor),
       ),
+    ),
+    'StreamBadgeCount': StreamTheme(
+      colorScheme: colorScheme,
+      badgeCountTheme: const StreamBadgeCountThemeData(shadowColor: themeShadowColor),
     ),
     'StreamSnackbar': StreamTheme(
       colorScheme: colorScheme,

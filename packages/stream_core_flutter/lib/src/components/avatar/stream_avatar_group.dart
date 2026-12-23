@@ -178,6 +178,7 @@ class DefaultStreamAvatarGroup extends StatelessWidget {
     if (props.children.isEmpty) return const SizedBox.shrink();
 
     final avatarTheme = context.streamAvatarTheme;
+    final badgeCountTheme = context.streamBadgeCountTheme;
     final colorScheme = context.streamColorScheme;
 
     final effectiveSize = props.size ?? StreamAvatarGroupSize.lg;
@@ -206,7 +207,7 @@ class DefaultStreamAvatarGroup extends StatelessWidget {
             shadowColor: avatarTheme.shadowColor,
           ),
           child: StreamBadgeCountTheme(
-            data: StreamBadgeCountThemeData(size: badgeCountSize),
+            data: badgeCountTheme.copyWith(size: badgeCountSize),
             child: Builder(
               builder: (context) => switch (props.children.length) {
                 1 => _buildForOne(context, props.children),
