@@ -213,6 +213,7 @@ mixin _$StreamColorScheme {
       borderWarning: Color.lerp(a.borderWarning, b.borderWarning, t)!,
       borderSuccess: Color.lerp(a.borderSuccess, b.borderSuccess, t)!,
       borderSelected: Color.lerp(a.borderSelected, b.borderSelected, t)!,
+      shadowColor: Color.lerp(a.shadowColor, b.shadowColor, t)!,
       systemText: Color.lerp(a.systemText, b.systemText, t)!,
       systemScrollbar: Color.lerp(a.systemScrollbar, b.systemScrollbar, t)!,
       avatarPalette: t < 0.5 ? a.avatarPalette : b.avatarPalette,
@@ -283,6 +284,7 @@ mixin _$StreamColorScheme {
     Color? borderWarning,
     Color? borderSuccess,
     Color? borderSelected,
+    Color? shadowColor,
     Color? systemText,
     Color? systemScrollbar,
     List<StreamAvatarColorPair>? avatarPalette,
@@ -364,6 +366,7 @@ mixin _$StreamColorScheme {
       borderWarning: borderWarning ?? _this.borderWarning,
       borderSuccess: borderSuccess ?? _this.borderSuccess,
       borderSelected: borderSelected ?? _this.borderSelected,
+      shadowColor: shadowColor ?? _this.shadowColor,
       systemText: systemText ?? _this.systemText,
       systemScrollbar: systemScrollbar ?? _this.systemScrollbar,
       avatarPalette: avatarPalette ?? _this.avatarPalette,
@@ -445,6 +448,7 @@ mixin _$StreamColorScheme {
       borderWarning: other.borderWarning,
       borderSuccess: other.borderSuccess,
       borderSelected: other.borderSelected,
+      shadowColor: other.shadowColor,
       systemText: other.systemText,
       systemScrollbar: other.systemScrollbar,
       avatarPalette: other.avatarPalette,
@@ -528,6 +532,7 @@ mixin _$StreamColorScheme {
         _other.borderWarning == _this.borderWarning &&
         _other.borderSuccess == _this.borderSuccess &&
         _other.borderSelected == _this.borderSelected &&
+        _other.shadowColor == _this.shadowColor &&
         _other.systemText == _this.systemText &&
         _other.systemScrollbar == _this.systemScrollbar &&
         _other.avatarPalette == _this.avatarPalette;
@@ -602,6 +607,7 @@ mixin _$StreamColorScheme {
       _this.borderWarning,
       _this.borderSuccess,
       _this.borderSelected,
+      _this.shadowColor,
       _this.systemText,
       _this.systemScrollbar,
       _this.avatarPalette,

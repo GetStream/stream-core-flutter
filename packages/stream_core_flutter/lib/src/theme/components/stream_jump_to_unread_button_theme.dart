@@ -148,7 +148,7 @@ class StreamJumpToUnreadButtonThemeData with _$StreamJumpToUnreadButtonThemeData
 
   /// The shadow color used with [elevation].
   ///
-  /// Falls back to the Material default.
+  /// Falls back to [StreamColorScheme.shadowColor].
   final Color? shadowColor;
 
   /// The padding between the pill border and the inner content.

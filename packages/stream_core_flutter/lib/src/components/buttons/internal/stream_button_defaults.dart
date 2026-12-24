@@ -103,6 +103,9 @@ mixin _SharedButtonDefaults on StreamButtonThemeStyle {
       return elevations.level3;
     });
   }
+
+  @override
+  WidgetStateProperty<Color> get shadowColor => .all(colorScheme.shadowColor);
 }
 
 // -- Primary defaults -------------------------------------------------------

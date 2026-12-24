@@ -1331,8 +1331,8 @@ into Material's `ThemeData.extensions`. New component themes follow the
 ### Elevation and shadows
 
 **Prefer Material `elevation` over a hand-painted `BoxShadow`.** A component that
-needs a drop shadow exposes `elevation` (a `double`, in dp) on its theme data and
-renders through `Material` — not `boxShadow` on a `BoxDecoration`.
+needs a drop shadow exposes `elevation` (a `double`, in dp) and `shadowColor` on its
+theme data and renders through `Material` — not `boxShadow` on a `BoxDecoration`.
 
 The design system specifies each elevation token as both a shadow and a Material
 level, so the dp value is the authoritative representation for Flutter. Take it
@@ -1348,7 +1348,7 @@ reads visibly different from the elevated component next to it.
 
 `StreamBoxShadow` stays for the cases Material genuinely cannot reach:
 
-- text shadows (`TextStyle.shadows`), as in `StreamBadgeCount`;
+- text shadows (`TextStyle.shadows`);
 - custom painting, where there is no `Material` to elevate;
 - a surface that must stay translucent — `Material` treats a transparent colour as
   a transparent occluder and the shadow shows through.
@@ -1362,10 +1362,10 @@ Two things to expect when elevating a component:
   `strokeAlignOutside` on the Material's own `shape` gets clipped. Draw the border
   in a `DecoratedBox` **outside** the `Material` instead. `StreamAvatar` shows the
   shape.
-- The shadow colour resolves to `ThemeData.shadowColor` from the **host** app, since
-  this package contributes a `ThemeExtension` rather than building its own
-  `ThemeData`. Pass an explicit `shadowColor` when a component must not drift with
-  the embedding app's theme.
+- `Material` takes its shadow color from the **host** app's theme, since this package
+  contributes a `ThemeExtension` rather than building its own `ThemeData`. That color
+  defaults to solid black, which is darker than the design in light mode. Fall back to
+  `colorScheme.shadowColor` in the component's own defaults instead.
 
 ### Component factory
 

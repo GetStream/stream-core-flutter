@@ -133,6 +133,12 @@ mixin _$StreamPlaybackSpeedToggleStyle {
         t,
         lerpDouble$,
       ),
+      shadowColor: WidgetStateProperty.lerp<Color?>(
+        a.shadowColor,
+        b.shadowColor,
+        t,
+        Color.lerp,
+      ),
       textStyle: WidgetStateProperty.lerp<TextStyle?>(
         a.textStyle,
         b.textStyle,
@@ -153,6 +159,7 @@ mixin _$StreamPlaybackSpeedToggleStyle {
     WidgetStateProperty<Color?>? borderColor,
     WidgetStateProperty<Color?>? overlayColor,
     WidgetStateProperty<double?>? elevation,
+    WidgetStateProperty<Color?>? shadowColor,
     WidgetStateProperty<TextStyle?>? textStyle,
     OutlinedBorder? shape,
     EdgeInsetsGeometry? padding,
@@ -168,6 +175,7 @@ mixin _$StreamPlaybackSpeedToggleStyle {
       borderColor: borderColor ?? _this.borderColor,
       overlayColor: overlayColor ?? _this.overlayColor,
       elevation: elevation ?? _this.elevation,
+      shadowColor: shadowColor ?? _this.shadowColor,
       textStyle: textStyle ?? _this.textStyle,
       shape: shape ?? _this.shape,
       padding: padding ?? _this.padding,
@@ -194,6 +202,7 @@ mixin _$StreamPlaybackSpeedToggleStyle {
       borderColor: other.borderColor,
       overlayColor: other.overlayColor,
       elevation: other.elevation,
+      shadowColor: other.shadowColor,
       textStyle: other.textStyle,
       shape: other.shape,
       padding: other.padding,
@@ -221,6 +230,7 @@ mixin _$StreamPlaybackSpeedToggleStyle {
         _other.borderColor == _this.borderColor &&
         _other.overlayColor == _this.overlayColor &&
         _other.elevation == _this.elevation &&
+        _other.shadowColor == _this.shadowColor &&
         _other.textStyle == _this.textStyle &&
         _other.shape == _this.shape &&
         _other.padding == _this.padding &&
@@ -240,6 +250,7 @@ mixin _$StreamPlaybackSpeedToggleStyle {
       _this.borderColor,
       _this.overlayColor,
       _this.elevation,
+      _this.shadowColor,
       _this.textStyle,
       _this.shape,
       _this.padding,

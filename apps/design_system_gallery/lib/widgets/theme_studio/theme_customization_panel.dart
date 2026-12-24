@@ -95,6 +95,8 @@ class _ThemeCustomizationPanelState extends State<ThemeCustomizationPanel> {
                     SizedBox(height: spacing.md),
                     _buildBorderUtilitySection(context),
                     SizedBox(height: spacing.md),
+                    _buildShadowColorSection(context),
+                    SizedBox(height: spacing.md),
                     _buildSystemColorsSection(context),
                     SizedBox(height: spacing.md),
                     _buildAvatarPaletteSection(context),
@@ -711,6 +713,26 @@ class _ThemeCustomizationPanelState extends State<ThemeCustomizationPanel> {
             isDefault: !config.borderSelectedIsCustom,
             onColorChanged: config.setBorderSelected,
             onReset: config.resetBorderSelected,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShadowColorSection(BuildContext context) {
+    final config = context.watch<ThemeConfiguration>();
+    return SectionCard(
+      title: 'Shadow Color',
+      subtitle: 'shadowColor',
+      icon: Icons.layers,
+      child: Column(
+        children: [
+          ColorPickerTile(
+            label: 'shadowColor',
+            color: config.shadowColor,
+            isDefault: !config.shadowColorIsCustom,
+            onColorChanged: config.setShadowColor,
+            onReset: config.resetShadowColor,
           ),
         ],
       ),

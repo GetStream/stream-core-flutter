@@ -145,7 +145,7 @@ class StreamAvatarGroupProps {
   /// Whether each individual avatar is in a floating state, rendering with a drop shadow.
   ///
   /// Defaults to false. The elevation used is [StreamAvatarThemeData.floatingElevation],
-  /// falling back to `3`.
+  /// falling back to `6`.
   final bool isFloating;
 
   /// Screen-reader label for the avatar group.
@@ -177,6 +177,8 @@ class DefaultStreamAvatarGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     if (props.children.isEmpty) return const SizedBox.shrink();
 
+    final avatarTheme = context.streamAvatarTheme;
+    final badgeCountTheme = context.streamBadgeCountTheme;
     final colorScheme = context.streamColorScheme;
 
     final effectiveSize = props.size ?? StreamAvatarGroupSize.lg;
@@ -193,7 +195,7 @@ class DefaultStreamAvatarGroup extends StatelessWidget {
       // escape the avatar when the textScaleFactor is large.
       child: MediaQuery.withNoTextScaling(
         child: StreamAvatarTheme(
-          data: StreamAvatarThemeData(
+          data: avatarTheme.copyWith(
             size: avatarSize,
             border: Border.all(
               width: avatarBorderWidth,
@@ -203,7 +205,7 @@ class DefaultStreamAvatarGroup extends StatelessWidget {
             isFloating: props.isFloating,
           ),
           child: StreamBadgeCountTheme(
-            data: StreamBadgeCountThemeData(size: badgeCountSize),
+            data: badgeCountTheme.copyWith(size: badgeCountSize),
             child: Builder(
               builder: (context) => switch (props.children.length) {
                 1 => _buildForOne(context, props.children),

@@ -40,6 +40,7 @@ mixin _$StreamAvatarThemeData {
         b.floatingElevation,
         t,
       ),
+      shadowColor: Color.lerp(a.shadowColor, b.shadowColor, t),
     );
   }
 
@@ -50,6 +51,7 @@ mixin _$StreamAvatarThemeData {
     BoxBorder? border,
     bool? isFloating,
     double? floatingElevation,
+    Color? shadowColor,
   }) {
     final _this = (this as StreamAvatarThemeData);
 
@@ -60,6 +62,7 @@ mixin _$StreamAvatarThemeData {
       border: border ?? _this.border,
       isFloating: isFloating ?? _this.isFloating,
       floatingElevation: floatingElevation ?? _this.floatingElevation,
+      shadowColor: shadowColor ?? _this.shadowColor,
     );
   }
 
@@ -81,6 +84,7 @@ mixin _$StreamAvatarThemeData {
       border: other.border,
       isFloating: other.isFloating,
       floatingElevation: other.floatingElevation,
+      shadowColor: other.shadowColor,
     );
   }
 
@@ -102,7 +106,8 @@ mixin _$StreamAvatarThemeData {
         _other.foregroundColor == _this.foregroundColor &&
         _other.border == _this.border &&
         _other.isFloating == _this.isFloating &&
-        _other.floatingElevation == _this.floatingElevation;
+        _other.floatingElevation == _this.floatingElevation &&
+        _other.shadowColor == _this.shadowColor;
   }
 
   @override
@@ -117,6 +122,7 @@ mixin _$StreamAvatarThemeData {
       _this.border,
       _this.isFloating,
       _this.floatingElevation,
+      _this.shadowColor,
     );
   }
 }

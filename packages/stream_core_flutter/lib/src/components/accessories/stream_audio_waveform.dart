@@ -212,10 +212,13 @@ class StreamAudioWaveformSliderThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = context.streamColorScheme;
+
     return PhysicalModel(
       color: color,
       shape: .circle,
       elevation: elevation,
+      shadowColor: colorScheme.shadowColor,
       child: SizedBox.square(
         dimension: size,
         child: DecoratedBox(

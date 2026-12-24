@@ -269,6 +269,7 @@ class StreamTokens {
   static const accentSuccessSubtle = Color(0xFF003A25);
   static const accentWarningSubtle = Color(0xFF5F1A05);
   static const accentErrorSubtle = Color(0xFF68052B);
+  static const shadowColor = Color(0xFF000000);
   static const brand50 = Color(0xFF091A3B);
   static const brand100 = Color(0xFF142F63);
   static const brand150 = Color(0xFF19418D);

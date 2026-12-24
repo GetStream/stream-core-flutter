@@ -108,6 +108,7 @@ mixin _$StreamSnackbarStyle {
                 : b.side
           : BorderSide.lerp(a.side!, b.side!, t),
       elevation: lerpDouble$(a.elevation, b.elevation, t),
+      shadowColor: Color.lerp(a.shadowColor, b.shadowColor, t),
       padding: EdgeInsetsGeometry.lerp(a.padding, b.padding, t),
       margin: EdgeInsetsGeometry.lerp(a.margin, b.margin, t),
       constraints: BoxConstraints.lerp(a.constraints, b.constraints, t),
@@ -124,6 +125,7 @@ mixin _$StreamSnackbarStyle {
     OutlinedBorder? shape,
     BorderSide? side,
     double? elevation,
+    Color? shadowColor,
     EdgeInsetsGeometry? padding,
     EdgeInsetsGeometry? margin,
     BoxConstraints? constraints,
@@ -140,6 +142,7 @@ mixin _$StreamSnackbarStyle {
       shape: shape ?? _this.shape,
       side: side ?? _this.side,
       elevation: elevation ?? _this.elevation,
+      shadowColor: shadowColor ?? _this.shadowColor,
       padding: padding ?? _this.padding,
       margin: margin ?? _this.margin,
       constraints: constraints ?? _this.constraints,
@@ -171,6 +174,7 @@ mixin _$StreamSnackbarStyle {
           ? _this.side
           : BorderSide.merge(_this.side!, other.side!),
       elevation: other.elevation,
+      shadowColor: other.shadowColor,
       padding: other.padding,
       margin: other.margin,
       constraints: other.constraints,
@@ -200,6 +204,7 @@ mixin _$StreamSnackbarStyle {
         _other.shape == _this.shape &&
         _other.side == _this.side &&
         _other.elevation == _this.elevation &&
+        _other.shadowColor == _this.shadowColor &&
         _other.padding == _this.padding &&
         _other.margin == _this.margin &&
         _other.constraints == _this.constraints &&
@@ -220,6 +225,7 @@ mixin _$StreamSnackbarStyle {
       _this.shape,
       _this.side,
       _this.elevation,
+      _this.shadowColor,
       _this.padding,
       _this.margin,
       _this.constraints,

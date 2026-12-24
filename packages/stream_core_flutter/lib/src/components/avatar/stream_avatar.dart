@@ -216,6 +216,7 @@ class DefaultStreamAvatar extends StatelessWidget {
     final effectiveElevation = effectiveIsFloating
         ? (avatarTheme.floatingElevation ?? defaults.floatingElevation)
         : context.streamElevation.none;
+    final effectiveShadowColor = avatarTheme.shadowColor ?? defaults.shadowColor;
     final effectiveBorder = avatarTheme.border ?? defaults.border;
 
     // Avatars are circular, so the border is always uniform — use any side.
@@ -237,6 +238,7 @@ class DefaultStreamAvatar extends StatelessWidget {
           shape: const CircleBorder(),
           color: effectiveBackgroundColor,
           elevation: effectiveElevation,
+          shadowColor: effectiveShadowColor,
           clipBehavior: .antiAlias,
           child: Center(
             // Need to disable text scaling here so that the text doesn't
@@ -321,6 +323,9 @@ class _StreamAvatarThemeDefaults extends StreamAvatarThemeData {
 
   @override
   double get floatingElevation => _elevation.level3;
+
+  @override
+  Color get shadowColor => _colorScheme.shadowColor;
 
   @override
   StreamAvatarSize get size => StreamAvatarSize.lg;

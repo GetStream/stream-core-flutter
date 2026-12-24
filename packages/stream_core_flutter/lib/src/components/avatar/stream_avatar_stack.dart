@@ -176,7 +176,7 @@ class StreamAvatarStackProps {
   /// Whether each individual avatar is in a floating state, rendering with a drop shadow.
   ///
   /// Defaults to false. The elevation used is [StreamAvatarThemeData.floatingElevation],
-  /// falling back to `3`.
+  /// falling back to `6`.
   final bool isFloating;
 
   /// Screen-reader label for the avatar stack.
@@ -208,6 +208,7 @@ class DefaultStreamAvatarStack extends StatelessWidget {
   Widget build(BuildContext context) {
     if (props.children.isEmpty) return const SizedBox.shrink();
 
+    final avatarTheme = context.streamAvatarTheme;
     final colorScheme = context.streamColorScheme;
 
     final effectiveSize = props.size ?? StreamAvatarStackSize.sm;
@@ -223,7 +224,7 @@ class DefaultStreamAvatarStack extends StatelessWidget {
 
     var stack = MediaQuery.withNoTextScaling(
       child: StreamAvatarTheme(
-        data: StreamAvatarThemeData(
+        data: avatarTheme.copyWith(
           size: avatarSize,
           border: Border.all(
             width: avatarBorderWidth,
