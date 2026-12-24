@@ -432,6 +432,33 @@ void main() {
       },
     );
   });
+
+  testWidgets('StreamSheetHeader title and subtitle fit at a text scale of 3', (tester) async {
+    await tester.pumpWidget(
+      _withStreamTheme(
+        MediaQuery.withClampedTextScaling(
+          minScaleFactor: 3,
+          child: Scaffold(
+            body: StreamSheetHeader(title: const Text('Title'), subtitle: const Text('Subtitle')),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StreamSheetHeader keeps a long title and subtitle on one line each', (tester) async {
+    await tester.pumpWidget(
+      _withStreamTheme(
+        Scaffold(
+          body: StreamSheetHeader(title: Text('Title ' * 40), subtitle: Text('Subtitle ' * 40)),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
 }
 
 class _StreamSheetLauncher extends StatelessWidget {

@@ -9,6 +9,7 @@ import '../../theme/semantics/stream_text_theme.dart';
 import '../../theme/stream_floating_fade.dart';
 import '../../theme/stream_surface_style.dart';
 import '../../theme/stream_theme_extensions.dart';
+import 'internal/stream_toolbar_title.dart';
 import 'stream_toolbar.dart';
 import 'stream_toolbar_scope.dart';
 
@@ -147,6 +148,12 @@ class StreamBottomAppBarProps {
   /// Typically a [Text] widget — for example, a page counter like `1 of 9`.
   /// Its text style is resolved from [StreamBottomAppBarStyle.titleTextStyle]
   /// (defaults to `textTheme.headingSm` on `colorScheme.textPrimary`).
+  ///
+  /// Text stays on one line by default and ends in an ellipsis when it doesn't
+  /// fit. It grows with the user's text size, up to 1.34 times the style's size.
+  /// To allow more lines, consider setting [Text.maxLines]; the bar keeps its
+  /// height, so the title and [subtitle] must fit in it together, even at the
+  /// largest text size.
   final Widget? title;
 
   /// Additional content displayed below the [title].
@@ -155,6 +162,8 @@ class StreamBottomAppBarProps {
   /// page counter. Its text style is resolved from
   /// [StreamBottomAppBarStyle.subtitleTextStyle] (defaults to
   /// `textTheme.captionDefault` on `colorScheme.textSecondary`).
+  ///
+  /// Text follows the same line limit and text size limit as the [title].
   final Widget? subtitle;
 
   /// A widget to display after the [title].
@@ -204,8 +213,6 @@ class DefaultStreamBottomAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.streamSpacing;
-
     final bottomAppBarTheme = context.streamBottomAppBarTheme;
 
     final style = bottomAppBarTheme.style?.merge(props.style) ?? props.style;
@@ -242,36 +249,17 @@ class DefaultStreamBottomAppBar extends StatelessWidget {
       );
     }
 
-    Widget? titleWidget;
-    if (props.title case final title?) {
-      titleWidget = AnimatedDefaultTextStyle(
-        style: effectiveTitleTextStyle,
-        textAlign: TextAlign.center,
-        duration: kThemeChangeDuration,
-        child: title,
-      );
-    }
-
-    Widget? subtitleWidget;
-    if (props.subtitle case final subtitle?) {
-      subtitleWidget = AnimatedDefaultTextStyle(
-        style: effectiveSubtitleTextStyle,
-        textAlign: TextAlign.center,
-        duration: kThemeChangeDuration,
-        child: subtitle,
-      );
-    }
-
     Widget? middle;
-    if (titleWidget != null || subtitleWidget != null) {
+    if (props.title != null || props.subtitle != null) {
       // Title and subtitle read as a single announcement. The bottom bar
       // is a secondary toolbar — it doesn't claim the route's accessible
       // name or expose itself as a heading.
       middle = MergeSemantics(
-        child: Column(
-          mainAxisSize: .min,
-          spacing: spacing.xxs,
-          children: [?titleWidget, ?subtitleWidget],
+        child: StreamToolbarTitle(
+          title: props.title,
+          subtitle: props.subtitle,
+          titleTextStyle: effectiveTitleTextStyle,
+          subtitleTextStyle: effectiveSubtitleTextStyle,
         ),
       );
     }

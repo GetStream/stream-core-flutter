@@ -10,6 +10,8 @@
 ### 🐛 Bug Fixes
 
 - `StreamTextInput` is 2px shorter by default and its content sits 1px closer to the edge, matching the design.
+- Fixed long or enlarged titles and subtitles overflowing `StreamAppBar`, `StreamSheetHeader` and `StreamBottomAppBar`.
+  Each now stays on one line and grows up to 1.34x; set `maxLines` on the `Text` to allow more lines.
 
 ## 0.5.6
 

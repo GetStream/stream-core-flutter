@@ -189,6 +189,48 @@ void main() {
         ],
       ),
     );
+
+    goldenTest(
+      'renders large and long text',
+      fileName: 'stream_app_bar_text',
+      builder: () => GoldenTestGroup(
+        scenarioConstraints: const BoxConstraints(maxWidth: _kBarWidth),
+        children: [
+          GoldenTestScenario.withTextScaleFactor(
+            name: 'large text',
+            textScaler: const TextScaler.linear(2),
+            child: _buildAppBarInTheme(
+              StreamAppBar(
+                automaticallyImplyLeading: false,
+                title: const Text('Group chat'),
+                subtitle: const Text('12 members'),
+              ),
+            ),
+          ),
+          GoldenTestScenario(
+            name: 'long text',
+            child: _buildAppBarInTheme(
+              StreamAppBar(
+                automaticallyImplyLeading: false,
+                title: const Text('Weekend trip to the mountains with everyone from work'),
+                subtitle: const Text('Mateo, Hannah, Ethan, Olivia, Noah, Sofia, Liam and 12 others'),
+              ),
+            ),
+          ),
+          GoldenTestScenario.withTextScaleFactor(
+            name: 'large and long text',
+            textScaler: const TextScaler.linear(2),
+            child: _buildAppBarInTheme(
+              StreamAppBar(
+                automaticallyImplyLeading: false,
+                title: const Text('Weekend trip to the mountains with everyone from work'),
+                subtitle: const Text('Mateo, Hannah, Ethan, Olivia, Noah, Sofia, Liam and 12 others'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   });
 }
 
