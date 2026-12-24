@@ -15,8 +15,8 @@
 
 - `StreamTextInput` is 2px shorter by default and its content sits 1px closer to the edge, matching the design.
 - Fixed `StreamPlaybackSpeedToggleStyle.elevation` not drawing a shadow.
-- Fixed `StreamAvatarGroup` and `StreamAvatarStack` ignoring the `floatingElevation` of a surrounding
-  `StreamAvatarTheme`.
+- Fixed `StreamAvatarGroup` and `StreamAvatarStack` ignoring the colors and `floatingElevation` of a
+  surrounding `StreamAvatarTheme`.
 - Fixed the count badge of `StreamAvatarGroup` ignoring a surrounding `StreamBadgeCountTheme`.
 
 ### 🔄 Changed

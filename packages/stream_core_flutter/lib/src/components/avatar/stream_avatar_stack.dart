@@ -224,7 +224,7 @@ class DefaultStreamAvatarStack extends StatelessWidget {
 
     var stack = MediaQuery.withNoTextScaling(
       child: StreamAvatarTheme(
-        data: StreamAvatarThemeData(
+        data: avatarTheme.copyWith(
           size: avatarSize,
           border: Border.all(
             width: avatarBorderWidth,
@@ -232,8 +232,6 @@ class DefaultStreamAvatarStack extends StatelessWidget {
             strokeAlign: BorderSide.strokeAlignOutside,
           ),
           isFloating: props.isFloating,
-          floatingElevation: avatarTheme.floatingElevation,
-          shadowColor: avatarTheme.shadowColor,
         ),
         child: StreamRow(
           spacing: -diameter * props.overlap,

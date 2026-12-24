@@ -195,7 +195,7 @@ class DefaultStreamAvatarGroup extends StatelessWidget {
       // escape the avatar when the textScaleFactor is large.
       child: MediaQuery.withNoTextScaling(
         child: StreamAvatarTheme(
-          data: StreamAvatarThemeData(
+          data: avatarTheme.copyWith(
             size: avatarSize,
             border: Border.all(
               width: avatarBorderWidth,
@@ -203,8 +203,6 @@ class DefaultStreamAvatarGroup extends StatelessWidget {
               strokeAlign: BorderSide.strokeAlignOutside,
             ),
             isFloating: props.isFloating,
-            floatingElevation: avatarTheme.floatingElevation,
-            shadowColor: avatarTheme.shadowColor,
           ),
           child: StreamBadgeCountTheme(
             data: badgeCountTheme.copyWith(size: badgeCountSize),
