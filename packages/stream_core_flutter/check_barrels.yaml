@@ -31,4 +31,5 @@ internal_dirs:
   - lib/src/cache/internal
   - lib/src/components/buttons/internal
   - lib/src/components/dialog/internal
+  - lib/src/components/toolbar/internal
   - lib/src/utils

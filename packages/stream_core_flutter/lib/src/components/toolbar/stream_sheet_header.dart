@@ -11,6 +11,7 @@ import '../buttons/stream_button.dart';
 import '../dialog/stream_modal_dialog.dart';
 import '../dialog/stream_modal_header.dart';
 import '../sheet/stream_sheet.dart';
+import 'internal/stream_toolbar_title.dart';
 import 'stream_toolbar.dart';
 
 /// A header for bottom sheets and full-screen modals in the Stream design
@@ -171,15 +172,22 @@ class StreamSheetHeaderProps {
   /// The primary content of the header.
   ///
   /// Typically a [Text] widget. Its text style is resolved from
-  /// [StreamSheetHeaderThemeData.titleTextStyle] (defaults to
+  /// [StreamSheetHeaderStyle.titleTextStyle] (defaults to
   /// `textTheme.headingSm` on `colorScheme.textPrimary`).
+  ///
+  /// Text stays on one line by default and ends in an ellipsis when it doesn't
+  /// fit. It grows with the user's text size, up to 1.34 times the style's size.
+  /// To allow more lines, consider setting [Text.maxLines]; the header keeps its
+  /// height, so the title and [subtitle] must still fit in it together.
   final Widget? title;
 
   /// Additional content displayed below the [title].
   ///
   /// Typically a [Text] widget. Its text style is resolved from
-  /// [StreamSheetHeaderThemeData.subtitleTextStyle] (defaults to
+  /// [StreamSheetHeaderStyle.subtitleTextStyle] (defaults to
   /// `textTheme.captionDefault` on `colorScheme.textSecondary`).
+  ///
+  /// Text follows the same line limit and text size limit as the [title].
   final Widget? subtitle;
 
   /// A widget to display after the [title].
@@ -239,7 +247,6 @@ class DefaultStreamSheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icons = context.streamIcons;
-    final spacing = context.streamSpacing;
 
     final style = context.streamSheetHeaderTheme.style?.merge(props.style) ?? props.style;
     final defaults = _StreamSheetHeaderStyleDefaults(context);
@@ -342,35 +349,16 @@ class DefaultStreamSheetHeader extends StatelessWidget {
       );
     }
 
-    Widget? titleWidget;
-    if (props.title case final title?) {
-      titleWidget = AnimatedDefaultTextStyle(
-        style: effectiveTitleTextStyle,
-        textAlign: TextAlign.center,
-        duration: kThemeChangeDuration,
-        child: title,
-      );
-    }
-
-    Widget? subtitleWidget;
-    if (props.subtitle case final subtitle?) {
-      subtitleWidget = AnimatedDefaultTextStyle(
-        style: effectiveSubtitleTextStyle,
-        textAlign: TextAlign.center,
-        duration: kThemeChangeDuration,
-        child: subtitle,
-      );
-    }
-
     Widget? middle;
-    if (titleWidget != null || subtitleWidget != null) {
+    if (props.title != null || props.subtitle != null) {
       // Title and subtitle read as a single announcement; when not
       // excluded, the node is also marked as a heading and used as the
       // sheet's accessible name on platforms that announce one.
-      Widget child = Column(
-        mainAxisSize: .min,
-        spacing: spacing.xxs,
-        children: [?titleWidget, ?subtitleWidget],
+      Widget child = StreamToolbarTitle(
+        title: props.title,
+        subtitle: props.subtitle,
+        titleTextStyle: effectiveTitleTextStyle,
+        subtitleTextStyle: effectiveSubtitleTextStyle,
       );
 
       if (!props.excludeHeaderSemantics) {
