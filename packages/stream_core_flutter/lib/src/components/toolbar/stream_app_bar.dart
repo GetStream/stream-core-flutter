@@ -169,7 +169,8 @@ class StreamAppBarProps {
   /// Text stays on one line by default and ends in an ellipsis when it doesn't
   /// fit. It grows with the user's text size, up to 1.34 times the style's size.
   /// To allow more lines, consider setting [Text.maxLines]; the bar keeps its
-  /// height, so the title and [subtitle] must still fit in it together.
+  /// height, so the title and [subtitle] must fit in it together, even at the
+  /// largest text size.
   final Widget? title;
 
   /// Additional content displayed below the [title].
@@ -220,10 +221,9 @@ class StreamAppBarProps {
 /// [StreamComponentFactory].
 ///
 /// The bar uses [StreamToolbar] internally so the title is centred in
-/// the bar's full width (rather than the leftover space between leading and
-/// trailing), and only shifts when it would overlap a slot — keeping the
-/// title visually centred even when leading and trailing have different
-/// widths.
+/// the bar's full width, rather than the leftover space between leading and
+/// trailing. It stays centred when they have different widths, and narrows
+/// instead of overlapping them.
 ///
 /// See also:
 ///

@@ -178,7 +178,8 @@ class StreamSheetHeaderProps {
   /// Text stays on one line by default and ends in an ellipsis when it doesn't
   /// fit. It grows with the user's text size, up to 1.34 times the style's size.
   /// To allow more lines, consider setting [Text.maxLines]; the header keeps its
-  /// height, so the title and [subtitle] must still fit in it together.
+  /// height, so the title and [subtitle] must fit in it together, even at the
+  /// largest text size.
   final Widget? title;
 
   /// Additional content displayed below the [title].
