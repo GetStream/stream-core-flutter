@@ -4,7 +4,7 @@ An SDK API is for years, not just for the one PR you are working on. A signature
 committed today is one we have to keep supporting until we ship a major version bump.
 This guide is about choosing shapes that let an API grow in a minor release.
 
-It applies to every Stream Flutter SDK (core, chat, video, feeds). The other
+It applies to every Stream Flutter SDK (core, chat, video, feeds, agents). The other
 repositories carry a copy, which the `sync_style_guides` workflow in
 stream-core-flutter keeps up to date; edit it there, never in a copy. On the shape of
 public API it takes precedence over a repository's own style guide; raise a
