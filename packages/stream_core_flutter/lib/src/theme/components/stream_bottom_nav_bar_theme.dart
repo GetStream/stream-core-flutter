@@ -137,6 +137,7 @@ class StreamBottomNavBarStyle with _$StreamBottomNavBarStyle {
   const StreamBottomNavBarStyle({
     this.surfaceStyle,
     this.floatingElevation,
+    this.shadowColor,
     this.backgroundColor,
     this.floatingBackgroundColor,
     this.selectedItemColor,
@@ -156,6 +157,11 @@ class StreamBottomNavBarStyle with _$StreamBottomNavBarStyle {
 
   /// The elevation of the floating pill.
   final double? floatingElevation;
+
+  /// The color of the shadow the floating pill casts at [floatingElevation].
+  ///
+  /// Falls back to [StreamColorScheme.shadowColor].
+  final Color? shadowColor;
 
   /// The background color of the docked bar and of the floating pill.
   final Color? backgroundColor;

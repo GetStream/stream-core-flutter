@@ -6,10 +6,25 @@
 - Added `StreamListSectionHeader` and `StreamListSectionHeaderTheme`, a header for a group of list items with an
   optional action.
 - Added `StreamInlineLink` and `StreamInlineLinkTheme`, tappable link text that fits in a line of text or a header.
+- Added `StreamColorScheme.shadowColor`, the color of the shadow under elevated components.
+- Added `shadowColor` to the button, avatar, bottom nav bar, snackbar, context menu, reaction picker and playback
+  speed toggle themes, to override `StreamColorScheme.shadowColor` for one component.
+- Added `elevation` and `shadowColor` to `StreamBadgeCountThemeData`.
 
 ### 🐛 Bug Fixes
 
 - `StreamTextInput` is 2px shorter by default and its content sits 1px closer to the edge, matching the design.
+- Fixed `StreamPlaybackSpeedToggleStyle.elevation` not drawing a shadow.
+- Fixed `StreamAvatarGroup` and `StreamAvatarStack` ignoring the colors and `floatingElevation` of a
+  surrounding `StreamAvatarTheme`.
+- Fixed the count badge of `StreamAvatarGroup` ignoring a surrounding `StreamBadgeCountTheme`.
+
+### 🔄 Changed
+
+- Elevated components now use `StreamColorScheme.shadowColor` instead of the app's Material shadow color. The default
+  light-mode shadow goes from solid black to black at 45%. Set `StreamColorScheme.shadowColor` to keep a custom color.
+- `StreamBadgeCount` now takes its shadow from `StreamElevation.level2` and `StreamColorScheme.shadowColor` instead of
+  `StreamBoxShadow.elevation2`.
 
 ## 0.5.6
 

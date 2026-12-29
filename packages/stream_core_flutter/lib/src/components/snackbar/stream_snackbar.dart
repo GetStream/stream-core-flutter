@@ -249,6 +249,7 @@ class DefaultStreamSnackbar extends StatelessWidget {
     final effectiveBackgroundColor = style?.backgroundColor ?? defaults.backgroundColor;
     final effectiveForegroundColor = style?.foregroundColor ?? defaults.foregroundColor;
     final effectiveElevation = style?.elevation ?? defaults.elevation;
+    final effectiveShadowColor = style?.shadowColor ?? defaults.shadowColor;
 
     final effectiveSide = style?.side ?? defaults.side;
     final effectiveShape = (style?.shape ?? defaults.shape).copyWith(side: effectiveSide);
@@ -271,6 +272,7 @@ class DefaultStreamSnackbar extends StatelessWidget {
         child: Material(
           shape: effectiveShape,
           elevation: effectiveElevation,
+          shadowColor: effectiveShadowColor,
           color: effectiveBackgroundColor,
           child: Padding(
             padding: effectivePadding,
@@ -384,6 +386,9 @@ class _StreamSnackbarDefaults extends StreamSnackbarStyle {
 
   @override
   double get elevation => 3;
+
+  @override
+  Color get shadowColor => _colorScheme.shadowColor;
 
   @override
   TextStyle get textStyle => _textTheme.captionDefault;

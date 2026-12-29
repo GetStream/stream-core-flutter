@@ -101,6 +101,7 @@ mixin _$StreamContextMenuStyle {
     return StreamContextMenuStyle(
       backgroundColor: Color.lerp(a.backgroundColor, b.backgroundColor, t),
       elevation: lerpDouble$(a.elevation, b.elevation, t),
+      shadowColor: Color.lerp(a.shadowColor, b.shadowColor, t),
       shape: OutlinedBorder.lerp(a.shape, b.shape, t),
       side: a.side == null || b.side == null
           ? t < 0.5
@@ -114,6 +115,7 @@ mixin _$StreamContextMenuStyle {
   StreamContextMenuStyle copyWith({
     Color? backgroundColor,
     double? elevation,
+    Color? shadowColor,
     OutlinedBorder? shape,
     BorderSide? side,
     EdgeInsetsGeometry? padding,
@@ -123,6 +125,7 @@ mixin _$StreamContextMenuStyle {
     return StreamContextMenuStyle(
       backgroundColor: backgroundColor ?? _this.backgroundColor,
       elevation: elevation ?? _this.elevation,
+      shadowColor: shadowColor ?? _this.shadowColor,
       shape: shape ?? _this.shape,
       side: side ?? _this.side,
       padding: padding ?? _this.padding,
@@ -143,6 +146,7 @@ mixin _$StreamContextMenuStyle {
     return copyWith(
       backgroundColor: other.backgroundColor,
       elevation: other.elevation,
+      shadowColor: other.shadowColor,
       shape: other.shape,
       side: _this.side == null
           ? other.side
@@ -168,6 +172,7 @@ mixin _$StreamContextMenuStyle {
 
     return _other.backgroundColor == _this.backgroundColor &&
         _other.elevation == _this.elevation &&
+        _other.shadowColor == _this.shadowColor &&
         _other.shape == _this.shape &&
         _other.side == _this.side &&
         _other.padding == _this.padding;
@@ -181,6 +186,7 @@ mixin _$StreamContextMenuStyle {
       runtimeType,
       _this.backgroundColor,
       _this.elevation,
+      _this.shadowColor,
       _this.shape,
       _this.side,
       _this.padding,

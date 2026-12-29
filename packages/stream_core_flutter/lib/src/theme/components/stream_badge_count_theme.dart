@@ -124,6 +124,8 @@ class StreamBadgeCountThemeData with _$StreamBadgeCountThemeData {
     this.textColor,
     this.backgroundColor,
     this.borderColor,
+    this.elevation,
+    this.shadowColor,
   });
 
   /// The default size for badge counts.
@@ -147,6 +149,16 @@ class StreamBadgeCountThemeData with _$StreamBadgeCountThemeData {
   /// A thin outline around the badge that helps separate it from the
   /// underlying content.
   final Color? borderColor;
+
+  /// The elevation of the badge, which sets the size of its shadow.
+  ///
+  /// Falls back to [StreamElevation.level2].
+  final double? elevation;
+
+  /// The color of the shadow the badge casts at [elevation].
+  ///
+  /// Falls back to [StreamColorScheme.shadowColor].
+  final Color? shadowColor;
 
   /// Linearly interpolate between two [StreamBadgeCountThemeData] objects.
   static StreamBadgeCountThemeData? lerp(

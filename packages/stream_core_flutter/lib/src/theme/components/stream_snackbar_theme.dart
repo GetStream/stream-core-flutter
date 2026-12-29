@@ -95,6 +95,7 @@ class StreamSnackbarStyle with _$StreamSnackbarStyle {
     this.shape,
     this.side,
     this.elevation,
+    this.shadowColor,
     this.padding,
     this.margin,
     this.constraints,
@@ -127,6 +128,11 @@ class StreamSnackbarStyle with _$StreamSnackbarStyle {
   /// Higher values increase the size and intensity of the snackbar's drop
   /// shadow.
   final double? elevation;
+
+  /// The color of the shadow the snackbar casts at [elevation].
+  ///
+  /// Falls back to [StreamColorScheme.shadowColor].
+  final Color? shadowColor;
 
   /// Padding between the pill border and the inner content.
   final EdgeInsetsGeometry? padding;

@@ -34,6 +34,8 @@ mixin _$StreamBadgeCountThemeData {
       textColor: Color.lerp(a.textColor, b.textColor, t),
       backgroundColor: Color.lerp(a.backgroundColor, b.backgroundColor, t),
       borderColor: Color.lerp(a.borderColor, b.borderColor, t),
+      elevation: lerpDouble$(a.elevation, b.elevation, t),
+      shadowColor: Color.lerp(a.shadowColor, b.shadowColor, t),
     );
   }
 
@@ -42,6 +44,8 @@ mixin _$StreamBadgeCountThemeData {
     Color? textColor,
     Color? backgroundColor,
     Color? borderColor,
+    double? elevation,
+    Color? shadowColor,
   }) {
     final _this = (this as StreamBadgeCountThemeData);
 
@@ -50,6 +54,8 @@ mixin _$StreamBadgeCountThemeData {
       textColor: textColor ?? _this.textColor,
       backgroundColor: backgroundColor ?? _this.backgroundColor,
       borderColor: borderColor ?? _this.borderColor,
+      elevation: elevation ?? _this.elevation,
+      shadowColor: shadowColor ?? _this.shadowColor,
     );
   }
 
@@ -69,6 +75,8 @@ mixin _$StreamBadgeCountThemeData {
       textColor: other.textColor,
       backgroundColor: other.backgroundColor,
       borderColor: other.borderColor,
+      elevation: other.elevation,
+      shadowColor: other.shadowColor,
     );
   }
 
@@ -88,7 +96,9 @@ mixin _$StreamBadgeCountThemeData {
     return _other.size == _this.size &&
         _other.textColor == _this.textColor &&
         _other.backgroundColor == _this.backgroundColor &&
-        _other.borderColor == _this.borderColor;
+        _other.borderColor == _this.borderColor &&
+        _other.elevation == _this.elevation &&
+        _other.shadowColor == _this.shadowColor;
   }
 
   @override
@@ -101,6 +111,8 @@ mixin _$StreamBadgeCountThemeData {
       _this.textColor,
       _this.backgroundColor,
       _this.borderColor,
+      _this.elevation,
+      _this.shadowColor,
     );
   }
 }

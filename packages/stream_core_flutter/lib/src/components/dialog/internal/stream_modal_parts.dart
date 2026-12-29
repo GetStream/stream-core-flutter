@@ -143,7 +143,7 @@ class _StreamModalDialogThemeDefaults extends StreamModalDialogThemeData {
   double get elevation => _context.streamElevation.level4;
 
   @override
-  Color get shadowColor => Theme.of(_context).colorScheme.shadow;
+  Color get shadowColor => _colorScheme.shadowColor;
 
   @override
   ShapeBorder get shape => RoundedRectangleBorder(

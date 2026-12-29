@@ -89,6 +89,7 @@ class StreamPlaybackSpeedToggleStyle with _$StreamPlaybackSpeedToggleStyle {
     this.borderColor,
     this.overlayColor,
     this.elevation,
+    this.shadowColor,
     this.textStyle,
     this.shape,
     this.padding,
@@ -113,6 +114,7 @@ class StreamPlaybackSpeedToggleStyle with _$StreamPlaybackSpeedToggleStyle {
     Color? hoveredOverlayColor,
     Color? pressedOverlayColor,
     double? elevation,
+    Color? shadowColor,
     TextStyle? textStyle,
     OutlinedBorder? shape,
     EdgeInsetsGeometry? padding,
@@ -126,6 +128,7 @@ class StreamPlaybackSpeedToggleStyle with _$StreamPlaybackSpeedToggleStyle {
       borderColor: WidgetStateUtils.resolveWith(borderColor, null, disabledBorderColor),
       overlayColor: WidgetStateUtils.resolveOverlay(overlayColor, hoveredOverlayColor, pressedOverlayColor),
       elevation: WidgetStateUtils.allOrNull(elevation),
+      shadowColor: WidgetStateUtils.allOrNull(shadowColor),
       textStyle: WidgetStateUtils.allOrNull(textStyle),
       shape: shape,
       padding: padding,
@@ -159,6 +162,11 @@ class StreamPlaybackSpeedToggleStyle with _$StreamPlaybackSpeedToggleStyle {
   ///
   /// Controls the shadow depth. Typically zero for this component.
   final WidgetStateProperty<double?>? elevation;
+
+  /// The color of the shadow the toggle casts at [elevation].
+  ///
+  /// If null, defaults to [StreamColorScheme.shadowColor].
+  final WidgetStateProperty<Color?>? shadowColor;
 
   /// The text style for the speed label.
   final WidgetStateProperty<TextStyle?>? textStyle;

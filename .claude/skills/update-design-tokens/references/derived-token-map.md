@@ -4,9 +4,9 @@
 
 | | |
 | --- | --- |
-| upstream commit | `76bbd69c18deed80e2df34a465c0dae7483fb3f9` |
-| upstream PR | [design-system-tokens#80](https://github.com/GetStream/design-system-tokens/pull/80) |
-| date | 2026-11-03 |
+| upstream commit | `4c5dc213a61a67841ec0946cd8b70b9a944bee0e` |
+| upstream PR | [design-system-tokens#92](https://github.com/GetStream/design-system-tokens/pull/92) |
+| date | 2026-12-23 |
 
 **Update this on every sync.** Nothing in the repo records which upstream state the
 vendored tokens correspond to, and unlike a token's readers it cannot be recovered
@@ -14,7 +14,7 @@ by grepping — you would have to bisect upstream comparing values. One line her
 turns the next sync into a mechanical diff:
 
 ```bash
-python3 <skill>/scripts/flatten_tokens.py --diff 76bbd69 origin/main tokens/core/semantics/light.json
+python3 <skill>/scripts/flatten_tokens.py --diff 4c5dc21 origin/main tokens/core/semantics/light.json
 ```
 
 Read it as *"every semantic change up to here has been triaged"*, not *"the vendored
@@ -88,5 +88,7 @@ Chat semantics are also vendored into `internal/tokens/` with a `chat` prefix
 
 Reference ref: `origin/master` in stream-chat-flutter.
 
-No manually-traced rows yet. Add them as they come up, in the same shape as the
-video table.
+| upstream token | resolves to | implemented in | component |
+| --- | --- | --- | --- |
+| `message-bubble/text/transcribing-base-{incoming,outgoing}` | raw values, the bubble text color at 40% | not implemented | — |
+| `message-bubble/text/transcribing-highlight-{incoming,outgoing}` | `{message-bubble.text.incoming}`, `{message-bubble.text.outgoing}` | not implemented | — |

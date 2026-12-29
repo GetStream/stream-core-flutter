@@ -104,4 +104,29 @@ void main() {
       handle.dispose();
     });
   });
+
+  testWidgets('StreamAvatarStack gives its avatars the colors of a surrounding StreamAvatarTheme', (tester) async {
+    await tester.pumpWidget(
+      _withStreamTheme(
+        StreamAvatarTheme(
+          data: const StreamAvatarThemeData(backgroundColor: Colors.green, foregroundColor: Colors.yellow),
+          child: StreamAvatarStack(
+            children: [
+              for (final name in ['A', 'B', 'C']) StreamAvatar(placeholder: (_) => Text(name)),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    for (final name in ['A', 'B', 'C']) {
+      final avatar = find.widgetWithText(StreamAvatar, name);
+      final surface = tester.widget<Material>(
+        find.descendant(of: avatar, matching: find.byType(Material)),
+      );
+
+      expect(surface.color, Colors.green);
+      expect(DefaultTextStyle.of(tester.element(find.text(name))).style.color, Colors.yellow);
+    }
+  });
 }

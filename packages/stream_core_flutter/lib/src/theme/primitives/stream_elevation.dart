@@ -32,6 +32,7 @@ part 'stream_elevation.g.theme.dart';
 /// ```dart
 /// Material(
 ///   elevation: context.streamElevation.level3,
+///   shadowColor: context.streamColorScheme.shadowColor,
 ///   child: child,
 /// );
 /// ```
