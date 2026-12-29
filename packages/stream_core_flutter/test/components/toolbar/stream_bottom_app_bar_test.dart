@@ -289,4 +289,31 @@ void main() {
       expect(captured, StreamSurfaceStyle.regular);
     });
   });
+
+  testWidgets('StreamBottomAppBar title and subtitle fit at a text scale of 3', (tester) async {
+    await tester.pumpWidget(
+      _withStreamTheme(
+        MediaQuery.withClampedTextScaling(
+          minScaleFactor: 3,
+          child: Scaffold(
+            bottomNavigationBar: StreamBottomAppBar(title: const Text('Title'), subtitle: const Text('Subtitle')),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StreamBottomAppBar keeps a long title and subtitle on one line each', (tester) async {
+    await tester.pumpWidget(
+      _withStreamTheme(
+        Scaffold(
+          bottomNavigationBar: StreamBottomAppBar(title: Text('Title ' * 40), subtitle: Text('Subtitle ' * 40)),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
 }

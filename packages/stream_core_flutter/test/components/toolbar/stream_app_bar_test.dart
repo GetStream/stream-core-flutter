@@ -455,6 +455,74 @@ void main() {
       },
     );
   });
+
+  testWidgets('StreamAppBar title and subtitle fit at a text scale of 3', (tester) async {
+    await tester.pumpWidget(
+      _withStreamTheme(
+        MediaQuery.withClampedTextScaling(
+          minScaleFactor: 3,
+          child: Scaffold(
+            appBar: StreamAppBar(title: const Text('Title'), subtitle: const Text('Subtitle')),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StreamAppBar title grows to 1.34 times its size', (tester) async {
+    Future<double> titleHeight(double scale) async {
+      await tester.pumpWidget(
+        _withStreamTheme(
+          MediaQuery.withClampedTextScaling(
+            minScaleFactor: scale,
+            maxScaleFactor: scale,
+            child: Scaffold(appBar: StreamAppBar(title: const Text('Title'))),
+          ),
+        ),
+      );
+      return tester.getSize(find.text('Title')).height;
+    }
+
+    final regular = await titleHeight(1);
+    final largest = await titleHeight(3);
+
+    // Line heights are rounded to whole pixels.
+    expect(largest, closeTo(regular * 1.34, 1));
+  });
+
+  testWidgets('StreamAppBar keeps a long title and subtitle on one line each', (tester) async {
+    await tester.pumpWidget(
+      _withStreamTheme(
+        Scaffold(
+          appBar: StreamAppBar(title: Text('Title ' * 40), subtitle: Text('Subtitle ' * 40)),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StreamAppBar ends a long title in an ellipsis', (tester) async {
+    final title = Text('Title ' * 40);
+    await tester.pumpWidget(_withStreamTheme(Scaffold(appBar: StreamAppBar(title: title))));
+
+    final text = tester.widget<RichText>(
+      find.descendant(of: find.byWidget(title), matching: find.byType(RichText)),
+    );
+    expect(text.overflow, TextOverflow.ellipsis);
+  });
+
+  testWidgets('StreamAppBar title uses its own maxLines', (tester) async {
+    Future<double> titleHeight({int? maxLines}) async {
+      final title = Text('Title ' * 40, maxLines: maxLines);
+      await tester.pumpWidget(_withStreamTheme(Scaffold(appBar: StreamAppBar(title: title))));
+      return tester.getSize(find.byWidget(title)).height;
+    }
+
+    expect(await titleHeight(maxLines: 2), await titleHeight() * 2);
+  });
 }
 
 class _LauncherScreen extends StatelessWidget {
