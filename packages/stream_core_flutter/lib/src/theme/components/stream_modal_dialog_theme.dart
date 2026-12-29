@@ -138,7 +138,7 @@ class StreamModalDialogThemeData with _$StreamModalDialogThemeData {
 
   /// The color of the shadow the dialog's surface casts at [elevation].
   ///
-  /// Defaults to the [ColorScheme.shadow] of the ambient [Theme].
+  /// Defaults to [StreamColorScheme.shadowColor].
   final Color? shadowColor;
 
   /// The shape of the dialog's surface.

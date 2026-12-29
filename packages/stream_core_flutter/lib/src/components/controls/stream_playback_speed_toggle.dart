@@ -128,6 +128,7 @@ class DefaultStreamPlaybackSpeedToggle extends StatelessWidget {
     final effectiveBorderColor = themeStyle?.borderColor ?? defaults.borderColor;
     final effectiveOverlayColor = themeStyle?.overlayColor ?? defaults.overlayColor;
     final effectiveElevation = themeStyle?.elevation ?? defaults.elevation;
+    final effectiveShadowColor = themeStyle?.shadowColor ?? defaults.shadowColor;
     final effectiveTextStyle = themeStyle?.textStyle ?? defaults.textStyle;
     final effectiveShape = themeStyle?.shape ?? defaults.shape;
     final effectivePadding = themeStyle?.padding ?? defaults.padding;
@@ -147,6 +148,7 @@ class DefaultStreamPlaybackSpeedToggle extends StatelessWidget {
         foregroundColor: effectiveForegroundColor,
         overlayColor: effectiveOverlayColor,
         elevation: effectiveElevation,
+        shadowColor: effectiveShadowColor,
         side: WidgetStateProperty.resolveWith((states) {
           final color = effectiveBorderColor.resolve(states);
           if (color == null) return null;
@@ -201,6 +203,9 @@ class _StreamPlaybackSpeedToggleDefaults extends StreamPlaybackSpeedToggleStyle 
 
   @override
   WidgetStateProperty<double> get elevation => .all(0);
+
+  @override
+  WidgetStateProperty<Color> get shadowColor => .all(_colorScheme.shadowColor);
 
   @override
   WidgetStateProperty<TextStyle> get textStyle => .all(_textTheme.metadataEmphasis);

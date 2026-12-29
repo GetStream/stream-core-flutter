@@ -88,8 +88,6 @@ class StreamContextMenuThemeData with _$StreamContextMenuThemeData {
   const StreamContextMenuThemeData({this.style});
 
   /// The visual styling for the context menu container.
-  ///
-  /// Contains shape, border radius, surface color, and elevation properties.
   final StreamContextMenuStyle? style;
 
   /// Linearly interpolate between two [StreamContextMenuThemeData] values.
@@ -102,9 +100,8 @@ class StreamContextMenuThemeData with _$StreamContextMenuThemeData {
 
 /// Visual styling properties for the context menu container.
 ///
-/// Inspired by Flutter's [MenuStyle], this defines the appearance of the
-/// menu container including its shape, border radius, surface color, and
-/// material elevation.
+/// Defines the menu's background color, elevation, shadow color, shape,
+/// outline, and padding.
 ///
 /// See also:
 ///
@@ -117,6 +114,7 @@ class StreamContextMenuStyle with _$StreamContextMenuStyle {
   const StreamContextMenuStyle({
     this.backgroundColor,
     this.elevation,
+    this.shadowColor,
     this.shape,
     this.side,
     this.padding,
@@ -133,6 +131,11 @@ class StreamContextMenuStyle with _$StreamContextMenuStyle {
   ///
   /// If null, defaults to `3`.
   final double? elevation;
+
+  /// The color of the shadow the menu casts at [elevation].
+  ///
+  /// If null, defaults to [StreamColorScheme.shadowColor].
+  final Color? shadowColor;
 
   /// The shape of the menu's underlying surface.
   ///

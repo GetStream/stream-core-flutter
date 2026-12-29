@@ -180,7 +180,6 @@ class DefaultStreamBadgeCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = context.streamSpacing;
-    final boxShadow = context.streamBoxShadow;
     final textTheme = context.streamTextTheme;
 
     final badgeCountTheme = context.streamBadgeCountTheme;
@@ -190,31 +189,31 @@ class DefaultStreamBadgeCount extends StatelessWidget {
     final effectiveBackgroundColor = badgeCountTheme.backgroundColor ?? defaults.backgroundColor;
     final effectiveBorderColor = badgeCountTheme.borderColor ?? defaults.borderColor;
     final effectiveTextColor = badgeCountTheme.textColor ?? defaults.textColor;
+    final effectiveElevation = badgeCountTheme.elevation ?? defaults.elevation;
+    final effectiveShadowColor = badgeCountTheme.shadowColor ?? defaults.shadowColor;
 
     final padding = _paddingForSize(effectiveSize, spacing);
     final textStyle = _textStyleForSize(effectiveSize, textTheme).copyWith(color: effectiveTextColor);
 
     final badge = IntrinsicWidth(
-      child: AnimatedContainer(
-        height: effectiveSize.value,
-        constraints: BoxConstraints(minWidth: effectiveSize.value),
-        padding: padding,
-        alignment: Alignment.center,
+      child: Material(
+        color: effectiveBackgroundColor,
+        elevation: effectiveElevation,
+        shadowColor: effectiveShadowColor,
         clipBehavior: Clip.antiAlias,
-        duration: kThemeChangeDuration,
-        decoration: ShapeDecoration(
-          color: effectiveBackgroundColor,
-          shape: const StadiumBorder(),
-          shadows: boxShadow.elevation2,
+        shape: StadiumBorder(
+          side: effectiveBorderColor != null ? .new(color: effectiveBorderColor) : .none,
         ),
-        foregroundDecoration: ShapeDecoration(
-          shape: StadiumBorder(
-            side: effectiveBorderColor != null ? .new(color: effectiveBorderColor) : .none,
+        child: AnimatedContainer(
+          height: effectiveSize.value,
+          constraints: BoxConstraints(minWidth: effectiveSize.value),
+          padding: padding,
+          alignment: Alignment.center,
+          duration: kThemeChangeDuration,
+          child: DefaultTextStyle(
+            style: textStyle,
+            child: Text(props.label),
           ),
-        ),
-        child: DefaultTextStyle(
-          style: textStyle,
-          child: Text(props.label),
         ),
       ),
     );
@@ -279,6 +278,7 @@ class _StreamBadgeCountThemeDefaults extends StreamBadgeCountThemeData {
   final BuildContext _context;
 
   late final _colorScheme = _context.streamColorScheme;
+  late final _elevation = _context.streamElevation;
 
   @override
   StreamBadgeCountSize get size => .xs;
@@ -291,4 +291,10 @@ class _StreamBadgeCountThemeDefaults extends StreamBadgeCountThemeData {
 
   @override
   Color get textColor => _colorScheme.textPrimary;
+
+  @override
+  double get elevation => _elevation.level2;
+
+  @override
+  Color get shadowColor => _colorScheme.shadowColor;
 }

@@ -306,7 +306,6 @@ class _StreamEmojiChipThemeDefaults extends StreamEmojiChipThemeStyle {
   late final _textTheme = _context.streamTextTheme;
   late final _radius = _context.streamRadius;
   late final _spacing = _context.streamSpacing;
-  late final _materialColors = Theme.of(_context).colorScheme;
 
   @override
   double get emojiSize => 20;
@@ -315,7 +314,7 @@ class _StreamEmojiChipThemeDefaults extends StreamEmojiChipThemeStyle {
   WidgetStateProperty<double?> get elevation => .all(0);
 
   @override
-  WidgetStateProperty<Color?> get shadowColor => .all(_materialColors.shadow);
+  WidgetStateProperty<Color?> get shadowColor => .all(_colorScheme.shadowColor);
 
   @override
   Size get minimumSize => const Size(64, 32);

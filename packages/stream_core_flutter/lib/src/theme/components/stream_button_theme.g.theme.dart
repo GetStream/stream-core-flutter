@@ -236,6 +236,12 @@ mixin _$StreamButtonThemeStyle {
         t,
         lerpDouble$,
       ),
+      shadowColor: WidgetStateProperty.lerp<Color?>(
+        a.shadowColor,
+        b.shadowColor,
+        t,
+        Color.lerp,
+      ),
       iconSize: WidgetStateProperty.lerp<double?>(
         a.iconSize,
         b.iconSize,
@@ -289,6 +295,7 @@ mixin _$StreamButtonThemeStyle {
     WidgetStateProperty<Color?>? borderColor,
     WidgetStateProperty<Color?>? overlayColor,
     WidgetStateProperty<double?>? elevation,
+    WidgetStateProperty<Color?>? shadowColor,
     WidgetStateProperty<double?>? iconSize,
     WidgetStateProperty<TextStyle?>? textStyle,
     WidgetStateProperty<OutlinedBorder?>? shape,
@@ -307,6 +314,7 @@ mixin _$StreamButtonThemeStyle {
       borderColor: borderColor ?? _this.borderColor,
       overlayColor: overlayColor ?? _this.overlayColor,
       elevation: elevation ?? _this.elevation,
+      shadowColor: shadowColor ?? _this.shadowColor,
       iconSize: iconSize ?? _this.iconSize,
       textStyle: textStyle ?? _this.textStyle,
       shape: shape ?? _this.shape,
@@ -336,6 +344,7 @@ mixin _$StreamButtonThemeStyle {
       borderColor: other.borderColor,
       overlayColor: other.overlayColor,
       elevation: other.elevation,
+      shadowColor: other.shadowColor,
       iconSize: other.iconSize,
       textStyle: other.textStyle,
       shape: other.shape,
@@ -366,6 +375,7 @@ mixin _$StreamButtonThemeStyle {
         _other.borderColor == _this.borderColor &&
         _other.overlayColor == _this.overlayColor &&
         _other.elevation == _this.elevation &&
+        _other.shadowColor == _this.shadowColor &&
         _other.iconSize == _this.iconSize &&
         _other.textStyle == _this.textStyle &&
         _other.shape == _this.shape &&
@@ -388,6 +398,7 @@ mixin _$StreamButtonThemeStyle {
       _this.borderColor,
       _this.overlayColor,
       _this.elevation,
+      _this.shadowColor,
       _this.iconSize,
       _this.textStyle,
       _this.shape,

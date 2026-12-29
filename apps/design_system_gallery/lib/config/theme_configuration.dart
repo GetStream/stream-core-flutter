@@ -101,6 +101,11 @@ class ThemeConfiguration extends ChangeNotifier {
   Color? _borderSelected;
 
   // =========================================================================
+  // Shadow Colors
+  // =========================================================================
+  Color? _shadowColor;
+
+  // =========================================================================
   // System Colors
   // =========================================================================
   Color? _systemText;
@@ -196,6 +201,11 @@ class ThemeConfiguration extends ChangeNotifier {
   Color get borderWarning => _borderWarning ?? _themeData.colorScheme.borderWarning;
   Color get borderSuccess => _borderSuccess ?? _themeData.colorScheme.borderSuccess;
   Color get borderSelected => _borderSelected ?? _themeData.colorScheme.borderSelected;
+
+  // =========================================================================
+  // Getters - Shadow
+  // =========================================================================
+  Color get shadowColor => _shadowColor ?? _themeData.colorScheme.shadowColor;
 
   // =========================================================================
   // Getters - System
@@ -294,6 +304,9 @@ class ThemeConfiguration extends ChangeNotifier {
   void setBorderWarning(Color color) => _update(() => _borderWarning = color);
   void setBorderSuccess(Color color) => _update(() => _borderSuccess = color);
   void setBorderSelected(Color color) => _update(() => _borderSelected = color);
+
+  // Shadow
+  void setShadowColor(Color color) => _update(() => _shadowColor = color);
 
   // System
   void setSystemText(Color color) => _update(() => _systemText = color);
@@ -405,6 +418,9 @@ class ThemeConfiguration extends ChangeNotifier {
   bool get borderSuccessIsCustom => _borderSuccess != null;
   bool get borderSelectedIsCustom => _borderSelected != null;
 
+  // Shadow
+  bool get shadowColorIsCustom => _shadowColor != null;
+
   // System
   bool get systemTextIsCustom => _systemText != null;
   bool get systemScrollbarIsCustom => _systemScrollbar != null;
@@ -486,6 +502,9 @@ class ThemeConfiguration extends ChangeNotifier {
   void resetBorderSuccess() => _update(() => _borderSuccess = null);
   void resetBorderSelected() => _update(() => _borderSelected = null);
 
+  // Shadow
+  void resetShadowColor() => _update(() => _shadowColor = null);
+
   // System
   void resetSystemText() => _update(() => _systemText = null);
   void resetSystemScrollbar() => _update(() => _systemScrollbar = null);
@@ -566,6 +585,8 @@ class ThemeConfiguration extends ChangeNotifier {
     _borderWarning = null;
     _borderSuccess = null;
     _borderSelected = null;
+    // Shadow
+    _shadowColor = null;
     // System
     _systemText = null;
     _systemScrollbar = null;
@@ -664,6 +685,8 @@ class ThemeConfiguration extends ChangeNotifier {
       borderWarning: _borderWarning,
       borderSuccess: _borderSuccess,
       borderSelected: _borderSelected,
+      // Shadow
+      shadowColor: _shadowColor,
       // System
       systemText: _systemText,
       systemScrollbar: _systemScrollbar,

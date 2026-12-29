@@ -219,7 +219,7 @@ class _JumpToUnreadButtonThemeDefaults extends StreamJumpToUnreadButtonThemeData
   BorderSide get side => BorderSide(color: _colorScheme.borderDefault);
 
   @override
-  Color get shadowColor => Theme.of(_context).shadowColor;
+  Color get shadowColor => _colorScheme.shadowColor;
 
   @override
   EdgeInsetsGeometry get padding => EdgeInsets.all(_spacing.xxs);

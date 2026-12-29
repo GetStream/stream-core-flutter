@@ -105,6 +105,7 @@ mixin _$StreamBottomNavBarStyle {
         b.floatingElevation,
         t,
       ),
+      shadowColor: Color.lerp(a.shadowColor, b.shadowColor, t),
       backgroundColor: Color.lerp(a.backgroundColor, b.backgroundColor, t),
       floatingBackgroundColor: Color.lerp(
         a.floatingBackgroundColor,
@@ -144,6 +145,7 @@ mixin _$StreamBottomNavBarStyle {
   StreamBottomNavBarStyle copyWith({
     StreamSurfaceStyle? surfaceStyle,
     double? floatingElevation,
+    Color? shadowColor,
     Color? backgroundColor,
     Color? floatingBackgroundColor,
     Color? selectedItemColor,
@@ -159,6 +161,7 @@ mixin _$StreamBottomNavBarStyle {
     return StreamBottomNavBarStyle(
       surfaceStyle: surfaceStyle ?? _this.surfaceStyle,
       floatingElevation: floatingElevation ?? _this.floatingElevation,
+      shadowColor: shadowColor ?? _this.shadowColor,
       backgroundColor: backgroundColor ?? _this.backgroundColor,
       floatingBackgroundColor:
           floatingBackgroundColor ?? _this.floatingBackgroundColor,
@@ -186,6 +189,7 @@ mixin _$StreamBottomNavBarStyle {
     return copyWith(
       surfaceStyle: other.surfaceStyle,
       floatingElevation: other.floatingElevation,
+      shadowColor: other.shadowColor,
       backgroundColor: other.backgroundColor,
       floatingBackgroundColor: other.floatingBackgroundColor,
       selectedItemColor: other.selectedItemColor,
@@ -217,6 +221,7 @@ mixin _$StreamBottomNavBarStyle {
 
     return _other.surfaceStyle == _this.surfaceStyle &&
         _other.floatingElevation == _this.floatingElevation &&
+        _other.shadowColor == _this.shadowColor &&
         _other.backgroundColor == _this.backgroundColor &&
         _other.floatingBackgroundColor == _this.floatingBackgroundColor &&
         _other.selectedItemColor == _this.selectedItemColor &&
@@ -236,6 +241,7 @@ mixin _$StreamBottomNavBarStyle {
       runtimeType,
       _this.surfaceStyle,
       _this.floatingElevation,
+      _this.shadowColor,
       _this.backgroundColor,
       _this.floatingBackgroundColor,
       _this.selectedItemColor,
